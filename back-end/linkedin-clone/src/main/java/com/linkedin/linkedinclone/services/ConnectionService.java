@@ -69,7 +69,7 @@ public class ConnectionService {
     /** Only the person who was asked can say yes. From then on the two can write to each other. */
     @Transactional
     public LinkView accept(Long userId, Long connectionId) {
-        Connection request = connectionRepository.findById(connectionId)
+        Connection request = connectionRepository.findToAnswer(connectionId)
                 .filter((found) -> found.getUserFollowed().getId().equals(userId))
                 .orElseThrow(() -> ApiException.notFound("This request"));
         User asker = request.getUserFollowing();

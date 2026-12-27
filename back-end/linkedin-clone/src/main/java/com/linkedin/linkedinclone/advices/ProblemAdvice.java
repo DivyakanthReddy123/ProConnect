@@ -2,6 +2,10 @@ package com.linkedin.linkedinclone.advices;
 
 import com.linkedin.linkedinclone.dto.Problem;
 import com.linkedin.linkedinclone.exceptions.ApiException;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.ConcurrencyFailureException;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,6 +16,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /** Turns what went wrong into one kind of answer. Anything not listed here is a server error and says nothing about its cause. */
+@Slf4j
 @RestControllerAdvice
 public class ProblemAdvice {
 
@@ -40,6 +45,13 @@ public class ProblemAdvice {
     @ExceptionHandler
     public ResponseEntity<Problem> handle(MaxUploadSizeExceededException problem) {
         return answer(HttpStatus.BAD_REQUEST, "The photos are too large. Please choose smaller ones.");
+    }
+
+    /** Two requests at the same moment, such as two clicks on Apply: only one of them can be right. */
+    @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
+    public ResponseEntity<Problem> handleConflict(DataAccessException problem) {
+        log.info("Not saved: {}", problem.getMessage());
+        return answer(HttpStatus.CONFLICT, "This couldn’t be saved. Please reload the page and try again.");
     }
 
     private ResponseEntity<Problem> answer(HttpStatus status, String message) {

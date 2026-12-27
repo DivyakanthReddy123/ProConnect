@@ -156,6 +156,21 @@ class PeopleTest extends ApiTest {
     }
 
     @Test
+    void sayingYesTwiceAtOnceStartsOneConversation() throws Exception {
+        for (int turn = 0; turn < 5; turn++) {
+            Member maya = professional("Maya");
+            Member omar = professional("Omar");
+            maya.put("/in/{me}/new-connection/" + omar.id, body()).body();
+            String yes = "/in/{me}/notifications/" + omar.requestFrom(maya) + "/accept-connection";
+
+            for (Reply reply : atOnce(() -> omar.put(yes, body()), () -> omar.put(yes, body()))) {
+                assertTrue(reply.body().get("isAccepted").asBoolean());
+            }
+            assertEquals(1, omar.get("/in/{me}/chats").body().size());
+        }
+    }
+
+    @Test
     void someoneChangesTheirProfile() throws Exception {
         Member maya = professional("Maya");
         maya.put("/in/{me}/editJob", body("currentJob", " Designer ", "city", "Boston", "website", "maya.example")).body();

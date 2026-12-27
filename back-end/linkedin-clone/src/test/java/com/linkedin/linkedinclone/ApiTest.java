@@ -22,10 +22,16 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
@@ -258,6 +264,24 @@ public abstract class ApiTest {
 
         private String mine(String path) {
             return path.replace("{me}", String.valueOf(id));
+        }
+    }
+
+    /** Both at the same moment, the way two quick clicks arrive. */
+    protected static List<Reply> atOnce(Callable<Reply> one, Callable<Reply> other) throws Exception {
+        ExecutorService clicks = Executors.newFixedThreadPool(2);
+        try {
+            CyclicBarrier start = new CyclicBarrier(2);
+            List<Future<Reply>> replies = new ArrayList<>();
+            for (Callable<Reply> request : Arrays.asList(one, other)) {
+                replies.add(clicks.submit(() -> {
+                    start.await();
+                    return request.call();
+                }));
+            }
+            return Arrays.asList(replies.get(0).get(), replies.get(1).get());
+        } finally {
+            clicks.shutdown();
         }
     }
 

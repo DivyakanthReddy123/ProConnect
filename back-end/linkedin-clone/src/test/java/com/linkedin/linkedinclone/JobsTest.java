@@ -50,6 +50,24 @@ class JobsTest extends ApiTest {
     }
 
     @Test
+    void twoClicksOnApplyAreOneApplication() throws Exception {
+        Member daniel = recruiter("Daniel");
+        Member maya = professional("Maya");
+        for (int turn = 1; turn <= 5; turn++) {
+            long job = daniel.offer("Backend engineer " + turn);
+            String apply = "/in/{me}/jobs/make-application/" + job;
+
+            List<Reply> replies = atOnce(() -> maya.put(apply, body()), () -> maya.put(apply, body()));
+
+            assertTrue(replies.stream().anyMatch((reply) -> reply.status == 200));
+            for (Reply reply : replies) {
+                assertTrue(reply.status == 200 || reply.status < 500 && !reply.message().isEmpty(), reply.text);
+            }
+            assertEquals(1, daniel.get("/in/{me}/jobs/" + job).body().get("applicants").asInt());
+        }
+    }
+
+    @Test
     void theRecruiterSeesWhoAppliedWithTheirPublicSkills() throws Exception {
         Member daniel = recruiter("Daniel");
         Member maya = professional("Maya");
