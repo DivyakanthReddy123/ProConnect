@@ -23,15 +23,6 @@ import { PostComponent } from './post/post.component';
 import { UserService } from './services/user.service';
 import { SharedModule } from './shared/shared.module';
 import { UsersettingsComponent } from './usersettings/usersettings.component';
-import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { MatSliderModule } from '@angular/material/slider';
-import { MatInputModule } from '@angular/material/input';
-import { MatRadioModule } from '@angular/material/radio';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatGridListModule } from '@angular/material/grid-list';
-import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
-import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { NgxPaginationModule } from 'ngx-pagination';
 
 @NgModule({
   declarations: [
@@ -55,16 +46,7 @@ import { NgxPaginationModule } from 'ngx-pagination';
     AppRoutingModule,
     HttpClientModule,
     FormsModule,
-    SharedModule,
-    BrowserAnimationsModule,
-    MatSliderModule,
-    MatInputModule,
-    MatRadioModule,
-    MatFormFieldModule,
-    MatGridListModule,
-    NgbModule,
-    NgxPaginationModule,
-    TooltipModule.forRoot()
+    SharedModule
   ],
   providers: [
     UserService,
