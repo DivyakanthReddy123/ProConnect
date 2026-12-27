@@ -37,6 +37,15 @@ describe('SignupComponent', () => {
     nothingElseSent();
   }));
 
+  it('wants a password that is long enough', play(() => {
+    open();
+    fillIn().type('Password', 'short').type('Password again', 'short');
+    agree();
+    page.press('Create account');
+    expect(page.problemWith('Password')).toBe('Use 8 characters or more');
+    nothingElseSent();
+  }));
+
   it('says when there is already an account', play(() => {
     open();
     fillIn();

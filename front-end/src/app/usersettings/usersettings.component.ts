@@ -22,6 +22,8 @@ export class UsersettingsComponent {
   saving: Part = null;
   /** The form whose current password was wrong. */
   mistyped: Part = null;
+  /** Someone else signs in with the new email. */
+  taken = false;
   problem: { part: Part, text: string } = null;
 
   constructor(
@@ -38,12 +40,7 @@ export class UsersettingsComponent {
     const address = this.email.address.trim();
     this.saving = 'email';
     this.users.changeUsername({ id: this.account.id, currentPassword: this.email.password, newUsername: address }).subscribe(
-      (response) => {
-        // The address is part of the sign-in token, so the server sends a new one
-        const token = response.headers.get('Authorization');
-        this.authentication.getLoggedInUser().pipe(take(1)).subscribe((details) => {
-          this.authentication.setLoggedInUser(Object.assign(new UserDetails(), details, { token: token || details.token }));
-        });
+      () => {
         this.account.update({ username: address });
         this.saved(form, 'Email changed');
       },
@@ -63,7 +60,14 @@ export class UsersettingsComponent {
     this.users.changePassword({
       id: this.account.id, currentPassword: this.password.current, newPassword: this.password.next, passwordConfirm: this.password.again
     }).subscribe(
-      () => this.saved(form, 'Password changed'),
+      (response) => {
+        // Every token from before the change has stopped working, so the server sends a new one
+        const token = response.headers.get('Authorization');
+        this.authentication.getLoggedInUser().pipe(take(1)).subscribe((details) => {
+          this.authentication.setLoggedInUser(Object.assign(new UserDetails(), details, { token }));
+        });
+        this.saved(form, 'Password changed');
+      },
       (error) => this.fail('password', error, submit)
     );
   }
@@ -71,6 +75,7 @@ export class UsersettingsComponent {
   private cannotSave(form: NgForm, submit: Event, alsoWrong = false): boolean {
     this.problem = null;
     this.mistyped = null;
+    this.taken = false;
     if (form.invalid || alsoWrong) {
       focusFirstProblem(submit);
     }
@@ -88,9 +93,12 @@ export class UsersettingsComponent {
     const text = problemWith(error, 'This wasn’t saved. Please try again.');
     if (text === 'Wrong password!') {
       this.mistyped = part;
-      focusFirstProblem(submit);
+    } else if (text === 'Email exists already!') {
+      this.taken = true;
     } else {
       this.problem = { part, text };
+      return;
     }
+    focusFirstProblem(submit);
   }
 }

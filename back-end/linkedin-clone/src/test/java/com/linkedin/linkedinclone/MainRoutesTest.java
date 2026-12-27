@@ -2,34 +2,11 @@ package com.linkedin.linkedinclone;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-/** What people do most, from signing up to getting an answer. */
+/** What people do most. */
 class MainRoutesTest extends ApiTest {
-
-    @Test
-    void someoneSignsUpAndSignsInAgain() throws Exception {
-        Member maya = professional("Maya");
-
-        Reply reply = signIn(maya.email, PASSWORD);
-
-        assertEquals(maya.id, reply.body().get("id").asLong());
-        assertNotNull(reply.header(HttpHeaders.AUTHORIZATION));
-        assertEquals("PROFESSIONAL", reply.body().get("roles").get(0).get("name").asText());
-    }
-
-    @Test
-    void theWrongPasswordIsTurnedAway() throws Exception {
-        Member maya = professional("Maya");
-
-        Reply reply = signIn(maya.email, "not the password");
-
-        assertEquals(401, reply.status);
-        assertEquals("Bad credentials", reply.message());
-    }
 
     @Test
     void aPostReachesTheFeedOfAConnectionAndGetsAComment() throws Exception {

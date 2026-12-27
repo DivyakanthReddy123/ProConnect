@@ -15,7 +15,6 @@ import javax.persistence.Id;
 import javax.persistence.ManyToMany;
 import javax.persistence.OneToOne;
 import javax.persistence.Table;
-import javax.persistence.Transient;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 import java.util.HashSet;
@@ -41,12 +40,6 @@ public class User {
     @Column(name = "password")
     @NotBlank
     private String password;
-
-    @Transient
-    private String passwordConfirm;
-
-    @Transient
-    private String signupRole;
 
     @Column(name = "name", nullable = false)
     private String name;

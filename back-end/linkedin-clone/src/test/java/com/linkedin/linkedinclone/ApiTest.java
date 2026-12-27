@@ -101,6 +101,12 @@ public abstract class ApiTest {
         return send(withBody(request(method, path), body), null);
     }
 
+    /** What a browser asks first when a page from this address wants to change something here. */
+    protected Reply preflight(String origin, String path) throws Exception {
+        return send(request(HttpMethod.OPTIONS, path).header(HttpHeaders.ORIGIN, origin)
+                .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, HttpMethod.PUT.name()), null);
+    }
+
     protected static Map<String, Object> body(Object... namesAndValues) {
         Map<String, Object> body = new HashMap<>();
         for (int i = 0; i < namesAndValues.length; i += 2) {

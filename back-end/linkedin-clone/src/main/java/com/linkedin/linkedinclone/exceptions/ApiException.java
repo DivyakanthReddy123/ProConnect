@@ -18,6 +18,11 @@ public class ApiException extends RuntimeException {
         return new ApiException(HttpStatus.BAD_REQUEST, message);
     }
 
+    /** Whoever asks has to say who they are first. */
+    public static ApiException notSignedIn(String message) {
+        return new ApiException(HttpStatus.UNAUTHORIZED, message);
+    }
+
     public static ApiException notAllowed(String message) {
         return new ApiException(HttpStatus.FORBIDDEN, message);
     }

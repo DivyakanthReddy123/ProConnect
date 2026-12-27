@@ -5,8 +5,8 @@
     <h2 id="email-heading">Email</h2>
     <p class="muted">You sign in with <strong>{{ shown.me?.username }}</strong></p>
     <form #emailForm="ngForm" (ngSubmit)="changeEmail(emailForm, $event)" novalidate>
-      <app-field label="New email" missing="Please enter your new email" wrong="Please enter an email like name@example.com">
-        <input class="input" type="email" name="address" [(ngModel)]="email.address" required email autocomplete="email" placeholder="you@example.com">
+      <app-field label="New email" missing="Please enter your new email" wrong="Please enter an email like name@example.com" [problem]="taken ? 'Another account uses this email' : ''">
+        <input class="input" type="email" name="address" [(ngModel)]="email.address" (ngModelChange)="taken = false" required email autocomplete="email" placeholder="you@example.com">
       </app-field>
       <app-field label="Current password" missing="Please enter your current password" [problem]="mistyped === 'email' ? 'That isn’t your current password' : ''">
         <app-reveal><input class="input" type="password" name="password" [(ngModel)]="email.password" (ngModelChange)="mistyped = null" required autocomplete="current-password"></app-reveal>
@@ -17,6 +17,7 @@
 
   <section class="panel rise" aria-labelledby="password-heading">
     <h2 id="password-heading">Password</h2>
+    <p class="muted">Changing it signs you out everywhere else.</p>
     <form #passwordForm="ngForm" (ngSubmit)="changePassword(passwordForm, $event)" novalidate>
       <!-- Lets password managers know whose password this is -->
       <input class="sr-only" type="email" autocomplete="username" [value]="shown.me?.username" readonly tabindex="-1" aria-hidden="true">
@@ -24,8 +25,8 @@
         <app-reveal><input class="input" type="password" name="current" [(ngModel)]="password.current" (ngModelChange)="mistyped = null" required autocomplete="current-password"></app-reveal>
       </app-field>
       <div class="pair">
-        <app-field label="New password" missing="Please choose a new password">
-          <app-reveal><input class="input" type="password" name="next" [(ngModel)]="password.next" required autocomplete="new-password"></app-reveal>
+        <app-field label="New password" missing="Please choose a new password" hint="8 characters or more" wrong="Use 8 characters or more">
+          <app-reveal><input class="input" type="password" name="next" [(ngModel)]="password.next" required minlength="8" autocomplete="new-password"></app-reveal>
         </app-field>
         <app-field label="New password again" missing="Please type the new password again"
           [problem]="passwordForm.submitted && password.again && passwordsDiffer() ? 'The two passwords are different' : ''">

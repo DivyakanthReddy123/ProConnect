@@ -15,9 +15,16 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    /** Someone with their roles, by the email they sign in with. */
     @EntityGraph(attributePaths = "roles")
-    Optional<User> findByUsername(String username);
+    List<User> findByUsernameIgnoreCaseOrderById(String email);
+
+    /**
+     * Someone with their roles, by the email they sign in with, in capitals or not.
+     * It used to be possible to take an email that was in use. Then it belongs to who had it first.
+     */
+    default Optional<User> findByEmail(String email) {
+        return findByUsernameIgnoreCaseOrderById(email).stream().findFirst();
+    }
 
     @EntityGraph(attributePaths = "roles")
     Optional<User> findWithRolesById(Long id);

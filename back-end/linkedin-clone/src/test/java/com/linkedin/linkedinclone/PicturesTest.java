@@ -16,7 +16,6 @@ import java.util.zip.DeflaterOutputStream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /** Photos travel on their own, once, to the people who may see them. */
 class PicturesTest extends ApiTest {
@@ -41,7 +40,7 @@ class PicturesTest extends ApiTest {
         assertEquals("image/png", shown.header(HttpHeaders.CONTENT_TYPE));
         assertEquals("max-age=31536000, private", shown.header(HttpHeaders.CACHE_CONTROL));
         assertArrayEquals(photo.getBytes(), shown.bytes);
-        assertNotEquals(200, visitor(HttpMethod.GET, "/in/" + stranger.id + "/pictures/" + picture.get("id").asLong(), null).status);
+        assertEquals(401, visitor(HttpMethod.GET, "/in/" + stranger.id + "/pictures/" + picture.get("id").asLong(), null).status);
     }
 
     @Test

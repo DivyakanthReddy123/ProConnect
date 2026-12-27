@@ -29,8 +29,8 @@
       <input class="input" type="tel" name="phoneNumber" [(ngModel)]="user.phoneNumber" required autocomplete="tel">
     </app-field>
     <div class="pair">
-      <app-field label="Password" missing="Please choose a password">
-        <app-reveal><input class="input" type="password" name="password" [(ngModel)]="user.password" required autocomplete="new-password"></app-reveal>
+      <app-field label="Password" missing="Please choose a password" hint="8 characters or more" wrong="Use 8 characters or more">
+        <app-reveal><input class="input" type="password" name="password" [(ngModel)]="user.password" required minlength="8" autocomplete="new-password"></app-reveal>
       </app-field>
       <app-field label="Password again" missing="Please type your password again"
         [problem]="form.submitted && user.passwordConfirm && passwordsDiffer() ? 'The two passwords are different' : ''">
