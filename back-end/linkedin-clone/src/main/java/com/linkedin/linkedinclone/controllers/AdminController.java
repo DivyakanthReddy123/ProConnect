@@ -1,32 +1,35 @@
 package com.linkedin.linkedinclone.controllers;
 
-import com.linkedin.linkedinclone.model.User;
-import com.linkedin.linkedinclone.repositories.RoleRepository;
-import com.linkedin.linkedinclone.repositories.UserRepository;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import com.linkedin.linkedinclone.dto.AccountView;
+import com.linkedin.linkedinclone.dto.Picked;
+import com.linkedin.linkedinclone.dto.RecordView;
+import com.linkedin.linkedinclone.services.AdminService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import javax.validation.Valid;
 import java.util.List;
 
+/** For administrators only; see the rules in WebSecurity. */
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class AdminController {
 
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
+    private final AdminService adminService;
 
-    @Autowired
-    private final BCryptPasswordEncoder encoder;
-
-    @CrossOrigin(origins = "*") // CrossOrigin: For connecting with angular
     @GetMapping("/admin/users")
-    public List<User> all() {
-        List<User> users = userRepository.findAll();
-        return users;
+    public List<AccountView> getUsers() {
+        return adminService.everyone();
     }
 
+    /** The records of the people who were picked. */
+    @PostMapping("/admin/users/export")
+    public List<RecordView> exportUsers(@Valid @RequestBody Picked picked) {
+        return adminService.records(picked.getIds());
+    }
 }

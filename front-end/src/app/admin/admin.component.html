@@ -5,8 +5,13 @@
       <p class="muted" role="status" *ngIf="people">{{ people.length }} people{{ picked.size ? ', ' + picked.size + ' selected' : '' }}</p>
     </div>
     <div class="actions" *ngIf="people?.length">
-      <button type="button" class="btn btn-primary" (click)="download('json')"><app-icon name="download"></app-icon>Download JSON</button>
-      <button type="button" class="btn btn-line" (click)="download('xml')"><app-icon name="download"></app-icon>Download XML</button>
+      <button type="button" class="btn btn-primary" [class.is-busy]="busy === 'json'" [disabled]="busy" (click)="download('json')">
+        <span class="spinner" *ngIf="busy === 'json'; else icon"></span>Download JSON
+      </button>
+      <button type="button" class="btn btn-line" [class.is-busy]="busy === 'xml'" [disabled]="busy" (click)="download('xml')">
+        <span class="spinner" *ngIf="busy === 'xml'; else icon"></span>Download XML
+      </button>
+      <ng-template #icon><app-icon name="download"></app-icon></ng-template>
     </div>
   </div>
   <div role="alert"><p class="notice is-bad" *ngIf="tooEarly"><app-icon name="alert" [size]="22"></app-icon>Select at least one person first.</p></div>

@@ -25,4 +25,7 @@ public interface InterestReactionRepository extends JpaRepository<InterestReacti
     /** The likes of these people, the latest first. */
     @Query("select l from InterestReaction l join fetch l.userMadeBy person where l.post.id in :posts and person.id in :people order by l.id desc")
     List<InterestReaction> findByPostsAndPeople(@Param("posts") Collection<Long> posts, @Param("people") Collection<Long> people);
+
+    @Query("select l from InterestReaction l join fetch l.post where l.userMadeBy.id = :userId order by l.id")
+    List<InterestReaction> findByPerson(@Param("userId") Long userId);
 }

@@ -1,5 +1,6 @@
 package com.linkedin.linkedinclone.security;
 
+import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import com.linkedin.linkedinclone.services.UserDetailsServiceImp;
 import lombok.AllArgsConstructor;
@@ -36,6 +37,7 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
                 .authorizeRequests()
                 .antMatchers("/in/{id}/**","/in/{id}/*","/in/{id}")
                 .access("@guardUser.checkUserId(authentication,#id)")
+                .antMatchers("/admin/**").hasAuthority(RoleType.ADMIN.name())
                 .antMatchers("/login/**", "/signup/**", "/users/{id}",
                         "/swagger-ui/**",
                         "/swagger-ui.html",

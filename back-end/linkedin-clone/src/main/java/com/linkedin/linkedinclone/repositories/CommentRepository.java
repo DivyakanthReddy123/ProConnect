@@ -16,4 +16,7 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
     /** Post, person, and how many comments that person wrote there. */
     @Query("select c.post.id, c.userMadeBy.id, count(c) from Comment c where c.post.id in :posts group by c.post.id, c.userMadeBy.id")
     List<Object[]> countByPostsAndPeople(@Param("posts") Collection<Long> posts);
+
+    @Query("select c from Comment c join fetch c.post where c.userMadeBy.id = :userId order by c.id")
+    List<Comment> findByWriter(@Param("userId") Long userId);
 }

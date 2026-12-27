@@ -2,6 +2,10 @@ package com.linkedin.linkedinclone;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.linkedin.linkedinclone.enumerations.RoleType;
+import com.linkedin.linkedinclone.model.User;
+import com.linkedin.linkedinclone.repositories.RoleRepository;
+import com.linkedin.linkedinclone.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -40,6 +44,10 @@ public abstract class ApiTest {
     private MockMvc server;
     @Autowired
     private ObjectMapper json;
+    @Autowired
+    private RoleRepository roleRepository;
+    @Autowired
+    private UserRepository userRepository;
 
     protected Member professional(String name) throws Exception {
         return signUp(name, "PROFESSIONAL");
@@ -47,6 +55,15 @@ public abstract class ApiTest {
 
     protected Member recruiter(String name) throws Exception {
         return signUp(name, "RECRUITER");
+    }
+
+    /** Nobody can sign up as an administrator, so this puts it in the database. */
+    protected Member admin(String name) throws Exception {
+        Member member = professional(name);
+        User user = userRepository.findById(member.id).orElseThrow(AssertionError::new);
+        user.getRoles().add(roleRepository.findByName(RoleType.ADMIN));
+        userRepository.save(user);
+        return member;
     }
 
     private Member signUp(String name, String role) throws Exception {

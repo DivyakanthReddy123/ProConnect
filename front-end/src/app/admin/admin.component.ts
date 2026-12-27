@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { finalize, switchMap } from 'rxjs/operators';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
 import { AdminService } from '../services/admin.service';
-import { fullName } from '../shared/people';
 import { ToastService } from '../shared/toast/toast.service';
 
 const AT_ONCE = 12;
@@ -27,6 +27,8 @@ export class AdminComponent implements OnInit {
   failed = false;
   /** Someone asked for a download before picking anyone. */
   tooEarly = false;
+  /** The download that is on its way. */
+  busy: 'json' | 'xml' = null;
 
   constructor(private account: AccountService, private api: AdminService, private router: Router, private toast: ToastService) {}
 
@@ -42,7 +44,7 @@ export class AdminComponent implements OnInit {
     this.failed = false;
     this.api.getUsers().subscribe(
       (people) => {
-        this.people = people.sort((a, b) => fullName(a).localeCompare(fullName(b)));
+        this.people = people;
         this.members = this.people.filter((person) => !isAdmin(person));
       },
       () => this.failed = true
@@ -68,17 +70,16 @@ export class AdminComponent implements OnInit {
     this.shown += AT_ONCE;
   }
 
-  async download(type: 'json' | 'xml'): Promise<void> {
+  download(type: 'json' | 'xml'): void {
     this.tooEarly = !this.picked.size;
-    if (this.tooEarly) {
+    if (this.tooEarly || this.busy) {
       return;
     }
-    try {
-      const records = JSON.stringify(Array.from(this.picked));
-      saveAs(type, type === 'xml' ? await toXml(records) : records);
-    } catch {
-      this.toast.error('The download didn’t start. Please try again.');
-    }
+    this.busy = type;
+    this.api.getRecords(Array.from(this.picked).map((person) => person.id)).pipe(
+      switchMap(async (records) => saveAs(type, type === 'xml' ? await toXml(records) : JSON.stringify(records, null, 2))),
+      finalize(() => this.busy = null)
+    ).subscribe({ error: () => this.toast.error('The download didn’t start. Please try again.') });
   }
 
   byId(_: number, person: User): number {
@@ -87,9 +88,9 @@ export class AdminComponent implements OnInit {
 }
 
 /** The code for XML is only loaded when someone asks for it. */
-async function toXml(records: string): Promise<string> {
+async function toXml(records: object[]): Promise<string> {
   const { parse } = await import('js2xmlparser');
-  return parse('user', JSON.parse(records));
+  return parse('users', { user: records });
 }
 
 function saveAs(type: string, text: string): void {
