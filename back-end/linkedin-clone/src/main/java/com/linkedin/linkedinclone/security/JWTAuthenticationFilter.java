@@ -3,6 +3,7 @@ package com.linkedin.linkedinclone.security;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.linkedin.linkedinclone.dto.AccountView;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -71,8 +72,7 @@ public class JWTAuthenticationFilter extends UsernamePasswordAuthenticationFilte
         PrintWriter out = res.getWriter();
         String username = ((User) auth.getPrincipal()).getUsername();
         com.linkedin.linkedinclone.model.User user = userRepository.findByUsername(username).orElseThrow(()-> new UsernameNotFoundException(username));
-        user.setPassword(null);
-        String userJsonString = new ObjectMapper().writeValueAsString(user);
+        String userJsonString = new ObjectMapper().writeValueAsString(new AccountView(user));
         out.print(userJsonString);
         out.flush();
     }

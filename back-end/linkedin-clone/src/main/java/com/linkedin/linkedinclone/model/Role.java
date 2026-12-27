@@ -1,32 +1,32 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.linkedin.linkedinclone.enumerations.RoleType;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
-import javax.persistence.*;
-import java.util.HashSet;
-import java.util.Set;
+import javax.persistence.Entity;
+import javax.persistence.EnumType;
+import javax.persistence.Enumerated;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
 
+/** What someone may do. */
 @Entity
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-@RequiredArgsConstructor
 @Table(name = "role")
+@Getter
+@NoArgsConstructor
 public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.AUTO)
     private Long id;
 
-    @Enumerated(EnumType.STRING) @NonNull
+    @Enumerated(EnumType.STRING)
     private RoleType name;
 
-    @ManyToMany(mappedBy = "roles")
-    @JsonIgnoreProperties("roles")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Set<User> users = new HashSet<User>();
-
+    public Role(RoleType name) {
+        this.name = name;
+    }
 }

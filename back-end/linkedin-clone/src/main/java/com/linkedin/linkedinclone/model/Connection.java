@@ -1,41 +1,38 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import javax.persistence.*;
-import java.util.HashSet;
-import java.util.Set;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
 
+/** Someone asked someone else to connect, and maybe got a yes. */
 @Entity
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @Table(name = "connection")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Connection {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Boolean isAccepted=false;
+    private Boolean isAccepted = false;
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"usersFollowing","userFollowedBy","posts","comments","notifications","interestReactions","jobsCreated","interactions","jobApplied","messages","chats"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    /** The one who asked. */
+    @ManyToOne(fetch = FetchType.LAZY)
     private User userFollowing;
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"usersFollowing","userFollowedBy","posts","comments","notifications","interestReactions","jobsCreated","interactions","jobApplied","messages","chats"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    /** The one who was asked. */
+    @ManyToOne(fetch = FetchType.LAZY)
     private User userFollowed;
-
-    @OneToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"connection_request"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Notification notification;
 
     public Connection(User userFollowing, User userFollowed) {
         this.userFollowing = userFollowing;

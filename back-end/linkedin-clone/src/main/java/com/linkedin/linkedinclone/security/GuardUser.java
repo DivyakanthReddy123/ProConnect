@@ -1,7 +1,6 @@
 package com.linkedin.linkedinclone.security;
 
 
-import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
@@ -15,7 +14,6 @@ public class GuardUser {
 
     public boolean checkUserId(Authentication authentication, int id) {
         String name = authentication.getName();
-        User result = userRepository.findUserByUsername(name);
-        return result != null && result.getId() == id;
+        return userRepository.findByUsername(name).filter((user) -> user.getId() == id).isPresent();
     }
 }

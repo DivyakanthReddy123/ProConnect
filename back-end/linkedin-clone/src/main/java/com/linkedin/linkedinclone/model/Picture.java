@@ -1,61 +1,48 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.Table;
 
+/** A profile photo, or one that belongs to a post. */
 @Entity
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @Table(name = "picture")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Picture {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @JsonIgnore
-    @Column(name = "isCompressed") @NonNull
-    private boolean isCompressed=false;
+    /** Not used anymore, but older databases insist on a value. */
+    @Column(name = "isCompressed")
+    private boolean isCompressed = false;
 
-    @JsonIgnore
-    @Column(name = "type") @NonNull
+    @Column(name = "type")
     private String type;
 
-    @JsonIgnore
-    @Column(name = "name") @NonNull
+    @Column(name = "name")
     private String name;
 
-    @JsonIgnore
-    @Column(name = "bytes", length = 200000) @NonNull
+    @Column(name = "bytes", length = 200000)
     private byte[] bytes;
 
-    // ---------- RELATIONS ---------- //
-
-    @OneToOne(cascade = CascadeType.ALL,mappedBy = "profilePicture")
-    @JsonIgnoreProperties("profilePicture")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private User user;
-
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties("pictures")
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    /** Empty for a profile photo. */
+    @ManyToOne(fetch = FetchType.LAZY)
     private Post post;
 
-    // ---------- CONSTRUCTORS ---------- //
-    public Picture(Long id, String name, String type, byte[] bytes){
-        this.id = id;
-        this.name = name;
-        this.type = type;
-        this.bytes = bytes;
-    }
-
-    public Picture(String name, String type, byte[] bytes){
+    public Picture(String name, String type, byte[] bytes) {
         this.name = name;
         this.type = type;
         this.bytes = bytes;

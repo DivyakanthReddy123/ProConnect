@@ -4,10 +4,10 @@ import com.linkedin.linkedinclone.delivery.Recipient;
 import com.linkedin.linkedinclone.dto.PersonView;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.model.User;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.Collection;
 import java.util.List;
@@ -15,14 +15,14 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    @Query("SELECT u FROM User u WHERE u.username  = :email ")
-    User findUserByUsername(@PathVariable String email);
+    /** Someone with their roles, by the email they sign in with. */
+    @EntityGraph(attributePaths = "roles")
+    Optional<User> findByUsername(String username);
 
-    @Query("SELECT u FROM User u WHERE u.username  = :email ")
-    Optional<User> findByUsername(@PathVariable String email);
+    @EntityGraph(attributePaths = "roles")
+    Optional<User> findWithRolesById(Long id);
 
-    @Query("SELECT u FROM User u JOIN u.roles r WHERE r.name = :name ")
-    List<User> findByRole(@PathVariable RoleType name);
+    boolean existsByRolesName(RoleType role);
 
     /** Everyone but this person and the administrators, with no more than a list shows. */
     @Query("select new com.linkedin.linkedinclone.dto.PersonView(u.id, u.name, u.surname, u.city, u.currentJob, u.currentCompany, p.id) "

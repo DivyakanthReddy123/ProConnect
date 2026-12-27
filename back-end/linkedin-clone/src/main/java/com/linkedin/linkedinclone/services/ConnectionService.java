@@ -2,7 +2,6 @@ package com.linkedin.linkedinclone.services;
 
 import com.linkedin.linkedinclone.delivery.Letter;
 import com.linkedin.linkedinclone.dto.LinkView;
-import com.linkedin.linkedinclone.enumerations.NotificationType;
 import com.linkedin.linkedinclone.exceptions.ApiException;
 import com.linkedin.linkedinclone.model.Chat;
 import com.linkedin.linkedinclone.model.Connection;
@@ -62,7 +61,7 @@ public class ConnectionService {
         }
         User user = userRepository.getById(userId);
         Connection request = connectionRepository.save(new Connection(user, other));
-        notificationRepository.save(new Notification(NotificationType.CONNECTION_REQUEST, other, request));
+        notificationRepository.save(new Notification(other, request));
         events.publishEvent(Letter.aboutRequest(user, other));
         return LinkView.of(request);
     }

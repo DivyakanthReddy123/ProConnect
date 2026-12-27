@@ -60,7 +60,7 @@ public abstract class ApiTest {
     /** Nobody can sign up as an administrator, so this puts it in the database. */
     protected Member admin(String name) throws Exception {
         Member member = professional(name);
-        User user = userRepository.findById(member.id).orElseThrow(AssertionError::new);
+        User user = userRepository.findWithRolesById(member.id).orElseThrow(AssertionError::new);
         user.getRoles().add(roleRepository.findByName(RoleType.ADMIN));
         userRepository.save(user);
         return member;

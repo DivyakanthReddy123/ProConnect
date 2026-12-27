@@ -1,18 +1,27 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToMany;
+import javax.persistence.Table;
 import java.sql.Timestamp;
 import java.util.HashSet;
 import java.util.Set;
 
+/** A conversation between two people. */
 @Entity
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @Table(name = "chat")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Chat {
 
     @Id
@@ -22,18 +31,6 @@ public class Chat {
     @Column(name = "timestamp")
     private Timestamp timestamp;
 
-
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"chats","messages"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    @ManyToMany(fetch = FetchType.LAZY)
     private Set<User> users = new HashSet<>();
-
-    @OneToMany(fetch = FetchType.EAGER, mappedBy="chat")
-    @JsonIgnoreProperties(value = {"chat","jobApplied","jobsCreated","comments", "posts","usersFollowing","userFollowedBy","posts","comments","notifications","interestReactions","jobsCreated","interactions","jobApplied","messages","chats"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Set<Message> messages = new HashSet<>();
-
-
 }

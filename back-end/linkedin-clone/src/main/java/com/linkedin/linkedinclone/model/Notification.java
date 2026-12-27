@@ -1,17 +1,26 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.linkedin.linkedinclone.enumerations.NotificationType;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import javax.persistence.*;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
+import javax.persistence.OneToOne;
+import javax.persistence.Table;
 
+/** Something that happened and concerns someone. It is about one of the four things below. */
 @Entity
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
-@RequiredArgsConstructor
 @Table(name = "notification")
+@Getter
+@Setter
+@NoArgsConstructor
 public class Notification {
 
     @Id
@@ -19,63 +28,50 @@ public class Notification {
     private Long id;
 
     @Column(name = "isShown")
-    private Boolean isShown=false;
+    private Boolean isShown = false;
 
-    @Column(name = "type", nullable = false) @NonNull
+    @Column(name = "type", nullable = false)
     private NotificationType type;
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"usersFollowing","userFollowedBy","posts","comments","notifications","interestReactions","jobsCreated","interactions","jobApplied","messages","chats"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
     private User user;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"notification"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Connection connection_request = null;
+    // The names of these four are also the names of their columns
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"notification"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Comment new_comment = null;
+    @OneToOne(fetch = FetchType.LAZY)
+    private Connection connection_request;
 
-    @OneToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"notification"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private InterestReaction new_interest = null;
+    @OneToOne(fetch = FetchType.LAZY)
+    private Comment new_comment;
 
-    @ManyToOne
-    @JsonIgnoreProperties(value = {"usersApplied","recommendedTo","userMadeBy"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Job new_job = null;
+    @OneToOne(fetch = FetchType.LAZY)
+    private InterestReaction new_interest;
 
-    public Notification(@NonNull NotificationType type, User user, Connection connection_request) {
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Job new_job;
+
+    private Notification(NotificationType type, User user) {
         this.type = type;
         this.user = user;
-        this.connection_request = connection_request;
     }
 
-    public Notification(@NonNull NotificationType type, User user, Comment new_comment) {
-        this.type = type;
-        this.user = user;
-        this.new_comment = new_comment;
+    public Notification(User user, Connection request) {
+        this(NotificationType.CONNECTION_REQUEST, user);
+        this.connection_request = request;
     }
 
-    public Notification(@NonNull NotificationType type, User user, InterestReaction new_interest) {
-        this.type = type;
-        this.user = user;
-        this.new_interest = new_interest;
+    public Notification(User user, Comment comment) {
+        this(NotificationType.COMMENT, user);
+        this.new_comment = comment;
     }
 
-    public Notification(@NonNull NotificationType type, User user, Job new_job) {
-        this.type = type;
-        this.user = user;
-        this.new_job = new_job;
+    public Notification(User user, InterestReaction like) {
+        this(NotificationType.INTEREST, user);
+        this.new_interest = like;
     }
 
+    public Notification(User user, Job job) {
+        this(NotificationType.JOB_POST, user);
+        this.new_job = job;
+    }
 }

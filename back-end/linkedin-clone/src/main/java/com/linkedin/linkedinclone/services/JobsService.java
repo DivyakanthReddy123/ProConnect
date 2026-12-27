@@ -8,7 +8,6 @@ import com.linkedin.linkedinclone.dto.EntryView;
 import com.linkedin.linkedinclone.dto.JobDetails;
 import com.linkedin.linkedinclone.dto.JobView;
 import com.linkedin.linkedinclone.dto.PersonView;
-import com.linkedin.linkedinclone.enumerations.NotificationType;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.exceptions.ApiException;
 import com.linkedin.linkedinclone.model.Job;
@@ -125,7 +124,7 @@ public class JobsService {
         }
         jobsRepository.save(job);
         for (Recipient person : userRepository.findRecipients(RoleType.PROFESSIONAL, userId)) {
-            notificationRepository.save(new Notification(NotificationType.JOB_POST, userRepository.getById(person.getId()), job));
+            notificationRepository.save(new Notification(userRepository.getById(person.getId()), job));
             events.publishEvent(Letter.aboutJob(job, person));
         }
         return show(userId, job);

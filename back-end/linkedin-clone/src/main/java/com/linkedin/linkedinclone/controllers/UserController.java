@@ -2,6 +2,7 @@ package com.linkedin.linkedinclone.controllers;
 
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.linkedin.linkedinclone.dto.AccountView;
 import com.linkedin.linkedinclone.dto.EntryView;
 import com.linkedin.linkedinclone.dto.MeView;
 import com.linkedin.linkedinclone.dto.NewEntry;
@@ -48,7 +49,7 @@ public class UserController {
     @CrossOrigin(origins = "*")
     @PostMapping(value = "/signup", consumes = {MediaType.MULTIPART_FORM_DATA_VALUE})
     public ResponseEntity<?> signup(@RequestPart("object") User user, @RequestPart(value = "imageFile", required = false) MultipartFile file) throws IOException {
-        if(userRepository.findUserByUsername(user.getUsername()) == null) {
+        if(!userRepository.findByUsername(user.getUsername()).isPresent()) {
             if (user.getPassword().equals(user.getPasswordConfirm())) {
                 user.setPassword(encoder.encode(user.getPassword()));
                 Set<Role> roles = new HashSet<>();
@@ -87,9 +88,8 @@ public class UserController {
         HttpHeaders responseHeaders = new HttpHeaders();
         responseHeaders.set(SecurityConstants.HEADER_STRING, SecurityConstants.TOKEN_PREFIX + token);
         responseHeaders.set("Content-Type","application/json");
-        user.setPassword(null);
 
-        return ResponseEntity.ok().headers(responseHeaders).body(user);
+        return ResponseEntity.ok().headers(responseHeaders).body(new AccountView(user));
     }
 
     @CrossOrigin(origins = "*")

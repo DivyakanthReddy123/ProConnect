@@ -5,7 +5,6 @@ import com.linkedin.linkedinclone.dto.LikesView;
 import com.linkedin.linkedinclone.dto.PersonView;
 import com.linkedin.linkedinclone.dto.PostView;
 import com.linkedin.linkedinclone.dto.Ref;
-import com.linkedin.linkedinclone.enumerations.NotificationType;
 import com.linkedin.linkedinclone.exceptions.ApiException;
 import com.linkedin.linkedinclone.model.Comment;
 import com.linkedin.linkedinclone.model.InterestReaction;
@@ -119,7 +118,7 @@ public class FeedService {
             like.setTimestamp(now());
             likeRepository.save(like);
             if (!post.getOwner().getId().equals(userId)) {
-                notificationRepository.save(new Notification(NotificationType.INTEREST, post.getOwner(), like));
+                notificationRepository.save(new Notification(post.getOwner(), like));
             }
         } else {
             mine.forEach((like) -> notificationRepository.deleteAboutLike(like.getId()));
@@ -145,7 +144,7 @@ public class FeedService {
         comment.setTimestamp(now());
         commentRepository.save(comment);
         if (!post.getOwner().getId().equals(userId)) {
-            notificationRepository.save(new Notification(NotificationType.COMMENT, post.getOwner(), comment));
+            notificationRepository.save(new Notification(post.getOwner(), comment));
         }
         return CommentView.of(comment);
     }

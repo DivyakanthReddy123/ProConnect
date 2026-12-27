@@ -1,52 +1,53 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.linkedin.linkedinclone.enumerations.PublicOrPrivate;
 import com.linkedin.linkedinclone.enumerations.SkillType;
-import lombok.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
-import javax.persistence.*;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Enumerated;
+import javax.persistence.FetchType;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.ManyToOne;
 
-@Data
+/** One line on a profile: a job, a school or a skill. Which one decides in which of the three columns its owner is. */
 @Entity
-@AllArgsConstructor
-@RequiredArgsConstructor
+@Getter
+@Setter
 @NoArgsConstructor
 public class SkillsAndExperience {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Enumerated
-    @Column(name = "type") @NonNull
+    @Column(name = "type")
     private SkillType type;
 
-    @Column(name = "description") @NonNull
+    @Column(name = "description")
     private String description;
 
-    @Column(name = "isPublic") @NonNull
+    /** 1 when everyone may see it, 0 when it is private. */
+    @Column(name = "isPublic")
     private Integer isPublic;
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"education","workExperience","skills"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
     private User userExp;
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"education","workExperience","skills"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
     private User userEdu;
 
-
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"education","workExperience","skills"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
+    @ManyToOne(fetch = FetchType.LAZY)
     private User userSk;
 
+    public SkillsAndExperience(SkillType type, String description, Integer isPublic) {
+        this.type = type;
+        this.description = description;
+        this.isPublic = isPublic;
+    }
 }

@@ -26,10 +26,8 @@ public class UserDetailsServiceImp implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws EmailNotFoundException {
-        com.linkedin.linkedinclone.model.User applicationUser = applicationUserRepository.findUserByUsername(username);
-        if (applicationUser == null) {
-            throw new UsernameNotFoundException(username);
-        }
+        com.linkedin.linkedinclone.model.User applicationUser = applicationUserRepository.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException(username));
 
         Set<GrantedAuthority> grantedAuthorities = new HashSet<>();
         for (Role role : applicationUser.getRoles())

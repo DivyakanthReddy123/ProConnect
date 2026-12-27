@@ -30,7 +30,7 @@ public class FirstStart implements ApplicationRunner {
                 roleRepository.save(new Role(type));
             }
         }
-        if (userRepository.findByRole(RoleType.ADMIN).isEmpty()) {
+        if (!userRepository.existsByRolesName(RoleType.ADMIN)) {
             User admin = new User("admin@mail.com", encoder.encode("012345"), "admin", "admin");
             admin.setRoles(new HashSet<>(Arrays.asList(roleRepository.findByName(RoleType.ADMIN), roleRepository.findByName(RoleType.PROFESSIONAL))));
             userRepository.save(admin);
