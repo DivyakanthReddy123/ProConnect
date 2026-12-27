@@ -1,6 +1,5 @@
 <p>
     <a><img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" /></a>
-    <a><img src="https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white" /></a>
     <a><img src="https://img.shields.io/badge/SpringBoot-239120?style=for-the-badge&logo=javascript&logoColor=white" /></a>
     <a><img src="https://img.shields.io/badge/Angular-E34F26.svg?&style=for-the-badge&logo=xampp&logoColor=white" /></a>
     <a><img src="https://img.shields.io/badge/MySQL-00000F?style=for-the-badge&logo=mysql&logoColor=white" /></a>
@@ -33,6 +32,8 @@ This project made by <a href="https://github.com/DivyakanthReddy123">Divyakanth 
 __Front:__  ```ng serve```  ✅ 
 
 __Back:__   ```JetBrains run``` ☑️
+
+__Front-end tests:__  ```ng test```
 
 !! SSL/TLS browser security must be disabled for localhost: ```chrome://flags/#allow-insecure-localhost```
 
