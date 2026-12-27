@@ -84,6 +84,12 @@ describe('NetworkComponent', () => {
     expect(page.address).toBe('/jobs?q=zzz');
   }));
 
+  it('finds names with marks on their letters', play(() => {
+    open('/network?q=' + encodeURIComponent('प्रिया!'));
+    page.answer('GET', '/in/1/search/' + encodeURIComponent('प्रिया'), [person(6, 'प्रिया नायर')]);
+    expect(people()).toEqual(['प्रिया नायर']);
+  }));
+
   it('says when my network didn’t load', play(() => {
     open('/network');
     page.refuse('GET', '/in/1');

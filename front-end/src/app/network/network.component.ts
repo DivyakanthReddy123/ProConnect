@@ -96,8 +96,8 @@ export class NetworkComponent implements OnInit, OnDestroy {
   }
 
   private find(query: string) {
-    // The server only takes plain words
-    const words = query.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    // The server only takes plain words. In many scripts the vowels are marks on a letter, so those belong to them.
+    const words = query.replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
     if (!words) {
       return of([] as User[]);
     }
