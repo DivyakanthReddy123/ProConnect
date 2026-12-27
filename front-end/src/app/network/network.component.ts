@@ -1,163 +1,104 @@
-import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { AuthenticationService } from '../authentication.service';
+import { combineLatest, of, Subscription } from 'rxjs';
+import { catchError, distinctUntilChanged, map, switchMap, take, tap } from 'rxjs/operators';
 import { User } from '../model/user';
-import { UserDetails } from '../model/user-details';
+import { AccountService } from '../services/account.service';
 import { NetworkService } from '../services/network.service';
-import { UserService } from '../services/user.service';
+import { RecentService } from '../services/recent.service';
+import { connectionsOf, matchPeople, peopleToMeet, requestsTo, Suggestion } from '../shared/people';
+
+const STEP = 10;
 
 @Component({
   selector: 'app-network',
   templateUrl: './network.component.html',
   styleUrls: ['./network.component.css']
 })
-export class NetworkComponent implements OnInit {
+export class NetworkComponent implements OnInit, OnDestroy {
+  readonly connections = connectionsOf;
+  readonly requests = requestsTo;
+  typed = '';
+  query = '';
+  /** Null while searching. */
+  results: User[] = null;
+  most = STEP;
+  failed = false;
+  suggestions: Suggestion[] = [];
 
-  startPage : number;
-  paginationLimit:number; 
-  userQuery:string;
-  userDetails: UserDetails;
-  network: User[] = new Array<User>();
-  searchResults: User[] = new Array<User>();
-  user: User = new User();
+  private subscription: Subscription;
 
   constructor(
+    public account: AccountService,
+    private network: NetworkService,
+    private recent: RecentService,
     private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private authenticationService: AuthenticationService,
-    private networkService: NetworkService,
-    private domSanitizer: DomSanitizer,
-    private userService: UserService
-  ) { }
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
-    this.authenticationService.getLoggedInUser().subscribe((userDetails) => {
-      this.userDetails = userDetails;
-    });
+    this.subscription = this.route.queryParamMap.pipe(
+      map((params) => (params.get('q') || '').trim()),
+      distinctUntilChanged(),
+      tap((query) => {
+        this.typed = this.query = query;
+        this.results = null;
+        this.most = STEP;
+        this.failed = false;
+      }),
+      switchMap((query) => this.find(query))
+    ).subscribe((people) => this.results = people);
 
-    this.userService.getUser(this.userDetails.id.toString()).subscribe((user1) => {
-      Object.assign(this.user , user1);
-    },
-      error => {
-        alert(error.message);
-      }
-    );
-
-    this.networkService.getNetwork(this.userDetails.id).subscribe(
-      (network) => {
-        Object.assign(this.network , network);
-      }
-    );
-
-    this.startPage = 0;
-    this.paginationLimit = 8;
-
-    this.route.queryParams.subscribe(params => {
-      if (params['q']) {
-        this.userQuery = params['q'];
-        setTimeout(() => this.search(), 0);
-      }
-    });
+    // My own record as it was when the page opened: someone you just asked stays in the list
+    combineLatest([this.account.me$.pipe(take(1)), this.recent.load('network', this.network.getNetwork(this.account.id))])
+      .subscribe(([me, network]) => this.suggestions = peopleToMeet(me, network).slice(0, 8), () => null);
   }
 
-  addConnection(user: User) {
-    this.networkService.addNewConnection(this.userDetails.id,user.id).subscribe(
-      responce => {},
-      error => {
-        alert(error.message);
-      }      
-    );
-
-    this.networkService.getNetwork(this.userDetails.id).subscribe(
-      (network) => {
-        Object.assign(this.network , network);
-      }
-    );
-
-    this.reloadCurrentRoute();
-      
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
   }
 
-  reloadCurrentRoute() {
-    let currentUrl = this.router.url;
-    this.router.navigateByUrl('/', {skipLocationChange: true}).then(() => {
-        this.router.navigate([currentUrl]);
-    });
+  search(): void {
+    const q = this.typed.trim();
+    this.router.navigate([], { queryParams: { q: q || null } });
   }
 
-  displayProfilePhoto(user: User): any{
-    if(user.profilePicture) {
-      if (user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + user.profilePicture.bytes);
-      else if (user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + user.profilePicture.bytes);
+  again(): void {
+    const query = this.query;
+    this.failed = false;
+    this.results = null;
+    this.find(query).subscribe((people) => this.results = query === this.query ? people : this.results);
+  }
+
+  more(): void {
+    this.most += STEP;
+  }
+
+  shared(count: number): string {
+    return `${count} shared connection${count === 1 ? '' : 's'}`;
+  }
+
+  byId(_: number, person: User): number {
+    return person.id;
+  }
+
+  byUser(_: number, suggestion: Suggestion): number {
+    return suggestion.user.id;
+  }
+
+  private find(query: string) {
+    // The server only takes plain words
+    const words = query.replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+    if (!words) {
+      return of([] as User[]);
     }
-    return null;
-  }
-
-  goToProfile(user: User) {
-    this.router.navigate(['/users/' + user.id.toString()]).then(() => {
-      location.reload();
-    });   
-  }
-
-  startConversation(user: User) {
-    // alert("here");
-    this.router.navigate(['/messaging/' + user.id.toString()]).then(() => {
-      location.reload();
-    });
-  }
-
-  connected(id: number): boolean {
-    for (let u of this.network) {
-      if(u.id == id)
-        return true;
-    }
-    return false;    
-  }
-
-  hasRequestPending(id: number): boolean {
-
-    let flag=false;
-
-    this.user.usersFollowing.forEach(
-      con => {
-        if(con.userFollowed.id == id && !con.isAccepted)
-          flag=true;
-      }
+    return this.network.search(this.account.id, words).pipe(
+      // It sends back nearly everyone, so the matching happens here
+      map((people) => matchPeople(people.filter((person) => person.id !== this.account.id), words)),
+      catchError(() => {
+        this.failed = true;
+        return of([] as User[]);
+      })
     );
-
-    this.user.userFollowedBy.forEach(
-      con => {
-        if(con.userFollowing.id == id && !con.isAccepted)
-          flag=true;
-      }
-    );
-
-    return flag;
-  }
-
-   
-  showMoreItems(){
-      this.paginationLimit = Number(this.paginationLimit) + 4;        
-  }
-
-  search() {
-    
-    if (!this.userQuery || !this.userQuery.trim()) {
-      this.searchResults = new Array<User>();
-      return;
-    }
-
-    this.searchResults = new Array<User>();
-    this.networkService.search(this.userDetails.id,this.userQuery.trim()).subscribe(
-      (searchResults) => {
-        Object.assign(this.searchResults , searchResults);
-      }
-    );
-
   }
 }

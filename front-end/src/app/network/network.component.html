@@ -1,77 +1,53 @@
-
-<div class="container network-page">
-  <div class="network-search-wrap">
-    <div class="input-group network-search-box">
-      <input type="text" (keydown.enter)="search()" [(ngModel)]="userQuery" class="form-control search-area" placeholder="Search network" />
-      <button [disabled]="!userQuery" class="btn search-button" type="button" (click)="search()" aria-label="Search network">
-        <i class="fas fa-search"></i>
-      </button>
+<div class="page" *ngIf="{ me: account.me$ | async } as shown">
+  <div class="page-head">
+    <div class="title">
+      <h1>{{ query ? 'People matching “' + query + '”' : 'Your network' }}</h1>
+      <a *ngIf="query" routerLink="/network">Clear search</a>
     </div>
+    <form class="search" role="search" (ngSubmit)="search()">
+      <input class="input" name="typed" [(ngModel)]="typed" aria-label="Search people by name, work or city" placeholder="Name, work or city" autocomplete="off" enterkeyhint="search">
+      <button type="submit" class="btn btn-soft btn-round" aria-label="Search people"><app-icon name="search"></app-icon></button>
+    </form>
   </div>
 
-  <section *ngIf="searchResults.length != 0" class="network-section">
-    <div class="page-header centered-header">
-      <div>
-        <h1>Search results</h1>
-        <p class="muted">People matching your search.</p>
-      </div>
+  <ng-container *ngIf="query; else mine">
+    <app-skeleton *ngIf="!results && !failed" [rows]="4"></app-skeleton>
+    <div class="rows-two" *ngIf="results?.length">
+      <app-person class="rise" *ngFor="let person of results | slice: 0:most; trackBy: byId" [person]="person"><app-connect [person]="person"></app-connect></app-person>
     </div>
+    <p class="more" *ngIf="results?.length > most"><button type="button" class="btn btn-line" (click)="more()">Show more</button></p>
+    <app-empty-state *ngIf="failed" heading="The search didn’t work" text="Please check your connection and try again.">
+      <button type="button" class="btn btn-line" (click)="again()">Try again</button>
+    </app-empty-state>
+    <app-empty-state *ngIf="results && !results.length && !failed" [heading]="'Nobody matches “' + query + '”'" text="Try a first name, a job title or a company.">
+      <a class="btn btn-soft" routerLink="/jobs" [queryParams]="{ q: query }">Search jobs instead</a>
+    </app-empty-state>
+  </ng-container>
 
-    <div class="people-grid">
-      <div *ngFor="let user of searchResults | slice : startPage:paginationLimit" class="card people-card-clean">
-        <button type="button" class="avatar-button" (click)="goToProfile(user)" aria-label="Open profile">
-          <app-avatar [user]="user" [size]="72"></app-avatar>
-        </button>
-        <h3>{{user.name}} {{user.surname}}</h3>
-        <p class="muted role-line" *ngIf="user.currentJob">{{user.currentJob}} at {{user.currentCompany}}</p>
-        <p class="muted role-line" *ngIf="!user.currentJob">ProConnect member</p>
+  <ng-template #mine>
+    <app-skeleton *ngIf="!shown.me" [rows]="5"></app-skeleton>
+    <ng-container *ngIf="shown.me as me">
+      <section class="waiting panel rise" *ngIf="requests(me) as asking" [hidden]="!asking.length">
+        <h2>{{ asking.length === 1 ? '1 person wants to connect' : asking.length + ' people want to connect' }}</h2>
+        <app-person *ngFor="let person of asking; trackBy: byId" [person]="person"><app-connect [person]="person"></app-connect></app-person>
+      </section>
 
-        <div class="card-actions">
-          <button *ngIf="connected(user.id) && !hasRequestPending(user.id)" type="button" class="btn btn-outline-primary" disabled>
-            <i class="fas fa-check"></i> Connected
-          </button>
-          <button *ngIf="!connected(user.id) && !hasRequestPending(user.id)" (click)="addConnection(user)" type="button" class="btn btn-primary">
-            <i class="fas fa-plus"></i> Connect
-          </button>
-          <button *ngIf="hasRequestPending(user.id)" type="button" class="btn btn-outline-primary" disabled>
-            <i class="fas fa-clock"></i> Pending
-          </button>
-          <button [routerLink]="['/users/',user.id]" type="button" class="btn btn-outline-primary">Show profile</button>
+      <section class="rise" *ngIf="connections(me) as known">
+        <p class="muted" *ngIf="known.length">{{ known.length === 1 ? '1 connection' : known.length + ' connections' }}</p>
+        <div class="rows-two" *ngIf="known.length; else nobody">
+          <app-person *ngFor="let person of known; trackBy: byId" [person]="person"><app-connect [person]="person"></app-connect></app-person>
         </div>
-      </div>
-    </div>
+        <ng-template #nobody>
+          <app-empty-state heading="No connections yet" text="Search for someone you know. Once they accept, their posts show up in your feed."></app-empty-state>
+        </ng-template>
+      </section>
 
-    <div class="text-center mt-4">
-      <button class="btn btn-outline-primary btn-sm" *ngIf="paginationLimit < searchResults.length" (click)="showMoreItems()">Show more</button>
-    </div>
-  </section>
-
-  <section class="network-section">
-    <div class="page-header centered-header">
-      <div>
-        <h1>Your network</h1>
-        <p class="muted">Your accepted connections are shown here.</p>
-      </div>
-    </div>
-
-    <app-empty-state *ngIf="network.length == 0" heading="Build your network" text="Find people you know and start building your feed."></app-empty-state>
-
-    <div *ngIf="network.length" class="people-grid">
-      <div *ngFor="let user of network" class="card people-card-clean">
-        <button type="button" class="avatar-button" (click)="goToProfile(user)" aria-label="Open profile">
-          <app-avatar [user]="user" [size]="72"></app-avatar>
-        </button>
-        <h3>{{user.name}} {{user.surname}}</h3>
-        <p class="muted role-line" *ngIf="user.currentJob">{{user.currentJob}} at {{user.currentCompany}}</p>
-        <p class="muted role-line" *ngIf="!user.currentJob">Connection</p>
-        <p class="muted mutual-line">Mutual connections will appear here</p>
-
-        <div class="card-actions">
-          <button (click)="goToProfile(user)" type="button" class="btn btn-primary">Show profile</button>
-          <button (click)="startConversation(user)" type="button" class="btn btn-outline-primary">Message</button>
+      <section class="section rise" *ngIf="suggestions.length">
+        <h2>People you may know</h2>
+        <div class="rows-two">
+          <app-person *ngFor="let suggestion of suggestions; trackBy: byUser" [person]="suggestion.user" [note]="shared(suggestion.shared)"><app-connect [person]="suggestion.user"></app-connect></app-person>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    </ng-container>
+  </ng-template>
 </div>
-
