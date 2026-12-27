@@ -14,13 +14,12 @@ header { margin-bottom: 40px; }
 .lead { margin-top: 6px; overflow-wrap: anywhere; }
 .where { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 8px; }
 .where span { display: inline-flex; align-items: center; gap: 7px; }
-.where app-icon { color: var(--icon); }
 
 .side-main { display: grid; gap: 34px; }
 .section-head { min-height: 44px; margin-bottom: 4px; }
 li { display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--line); }
 li:last-child { border: 0; }
-li > app-icon { color: var(--icon); }
+.where app-icon, li > app-icon { color: var(--icon); }
 li > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 8px 0; }
 li > div > span:first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
 .secret { display: inline-flex; align-items: center; gap: 6px; }
