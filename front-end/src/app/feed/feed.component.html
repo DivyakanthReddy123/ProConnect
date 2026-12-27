@@ -11,8 +11,8 @@
       </div>
     </div>
 
-    <app-post class="rise" *ngFor="let post of posts; trackBy: byId" [post]="post" [wanted]="post.id === wanted"></app-post>
-    <p class="more" *ngIf="more && posts">
+    <app-post class="rise" *ngFor="let post of posts; trackBy: byId" [post]="post" [wanted]="post.id === wanted" (changed)="touch(post)"></app-post>
+    <p class="more" *ngIf="more && posts && !refreshing">
       <button type="button" class="btn btn-line" [class.is-busy]="loadingMore" [disabled]="loadingMore" (click)="showMore()"><span class="spinner" *ngIf="loadingMore"></span>Show more</button>
     </p>
 

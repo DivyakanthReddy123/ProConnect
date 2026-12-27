@@ -1,9 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { Post } from '../model/post';
 import { AccountService } from '../services/account.service';
 import { FeedService, POSTS_AT_ONCE } from '../services/feed.service';
 import { RecentService } from '../services/recent.service';
+import { together } from '../shared/lists';
 import { ToastService } from '../shared/toast/toast.service';
 
 type Order = 'latest' | 'relevant';
@@ -24,7 +27,12 @@ export class FeedComponent implements OnInit {
   /** Whether there are older posts than the ones on the page. */
   more = false;
   loadingMore = false;
+  /** The list on the page can be the one from last time, and the server’s is on its way. */
+  refreshing = false;
+  private loading = Subscription.EMPTY;
   private pages = 1;
+  /** The posts I did something to in the meantime. A list that left the server before that doesn’t know about it. */
+  private readonly touched = new Set<number>();
 
   constructor(
     public account: AccountService,
@@ -56,21 +64,29 @@ export class FeedComponent implements OnInit {
   }
 
   load(wanted = 0): void {
-    const order = this.order;
-    const latest = order === 'latest';
+    const { id } = this.account;
+    const latest = this.order === 'latest';
+    this.loading.unsubscribe();
     this.failed = false;
-    this.recent
-      .load(`posts.${order}`, latest ? this.feed.getFeedPosts(this.account.id, wanted) : this.feed.getRecommendedPosts(this.account.id))
+    this.refreshing = true;
+    this.touched.clear();
+    this.loading = this.recent
+      .load(`posts.${this.order}`, latest ? this.feed.getFeedPosts(id, wanted) : this.feed.getRecommendedPosts(id))
+      .pipe(finalize(() => this.refreshing = false))
       .subscribe(
         (posts) => {
-          if (order === this.order) {
-            this.posts = posts;
-            this.pages = 1;
-            this.more = latest && posts.length >= POSTS_AT_ONCE;
-          }
+          posts.forEach((post) => this.keep(post));
+          this.posts = posts;
+          this.pages = 1;
+          this.more = latest && posts.length >= POSTS_AT_ONCE;
         },
-        () => this.failed = this.failed || (order === this.order && !this.posts)
+        () => this.failed = !this.posts
       );
+  }
+
+  /** Remembers that I liked a post or wrote a comment. */
+  touch(post: Post): void {
+    this.touched.add(post.id);
   }
 
   showMore(): void {
@@ -96,5 +112,18 @@ export class FeedComponent implements OnInit {
 
   byId(_: number, post: Post): number {
     return post.id;
+  }
+
+  /** A newer list doesn’t take away the comments that are on the page, nor a like it doesn’t know about. */
+  private keep(post: Post): void {
+    const shown = (this.posts || []).find((each) => each.id === post.id);
+    if (shown) {
+      post.comments = together(shown.comments, post.comments);
+      post.commentCount = Math.max(post.commentCount, shown.commentCount);
+      if (this.touched.has(post.id)) {
+        post.liked = shown.liked;
+        post.likes = shown.likes;
+      }
+    }
   }
 }

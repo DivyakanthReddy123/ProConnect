@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { Comment } from '../model/comment';
 import { Post } from '../model/post';
 import { AccountService } from '../services/account.service';
@@ -19,6 +19,8 @@ export class PostComponent implements OnInit {
   @Input() post: Post;
   /** Opened from a notification: brings the post into view with its comments. */
   @Input() wanted = false;
+  /** I liked it or wrote a comment. */
+  @Output() changed = new EventEmitter<void>();
   /** Plays the small jump of the heart, only when it was just pressed. */
   popped = false;
   open = false;
@@ -114,5 +116,6 @@ export class PostComponent implements OnInit {
 
   private show(change: Partial<Post>): void {
     Object.assign(this.post, change);
+    this.changed.emit();
   }
 }

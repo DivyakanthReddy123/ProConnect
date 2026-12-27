@@ -1,22 +1,30 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Page, play, setUp, signIn, toast } from '../../testing/page';
-import { job, person, post } from '../../testing/samples';
+import { at, job, person, post } from '../../testing/samples';
 import { CreatePostComponent } from '../create-post/create-post.component';
 import { Post } from '../model/post';
 import { FeedComponent } from './feed.component';
 import { HighlightComponent } from './highlight/highlight.component';
 import { SuggestionsComponent } from './suggestions/suggestions.component';
 
-@Component({ selector: 'app-post', template: '{{ post.content }}{{ wanted ? " (wanted)" : "" }}' })
+@Component({ selector: 'app-post', template: '{{ post.content }}{{ wanted ? " (wanted)" : "" }}<button (click)="like()">Like {{ post.content }}</button>' })
 class PostStubComponent {
   @Input() post: Post;
   @Input() wanted: boolean;
+  @Output() changed = new EventEmitter<void>();
+
+  like(): void {
+    Object.assign(this.post, { liked: true, likes: this.post.likes + 1 });
+    this.changed.emit();
+  }
 }
 
 describe('FeedComponent', () => {
   const [me, priya, tomas] = [person(1, 'Maya Rao'), person(2, 'Priya Nair'), person(3, 'Tomas Berg')];
   let page: Page;
 
+  const some = (from: number, to: number) => Array.from({ length: from - to + 1 }, (_, i) => post(from - i, `Post ${from - i}`, priya));
+  const posts = () => page.texts('app-post').map((text) => text.split('Like ')[0]);
   const open = (address = '/feed', ...roles: string[]) => {
     signIn(1, ...(roles.length ? roles : ['PROFESSIONAL']));
     setUp([{ path: 'feed', component: FeedComponent }], [FeedComponent, HighlightComponent, SuggestionsComponent, CreatePostComponent, PostStubComponent]);
@@ -27,26 +35,45 @@ describe('FeedComponent', () => {
     open('/feed?post=1');
     page.load(me).answer('GET', '/in/1/feed-posts?with=1', [post(2, 'Newer', priya), post(1, 'Older', priya)]);
     expect(page.find('h1').textContent).toBe('Welcome back, Maya');
-    expect(page.texts('app-post')).toEqual(['Newer', 'Older (wanted)']);
+    expect(posts()).toEqual(['Newer', 'Older (wanted)']);
   }));
 
   it('shows older posts on request, each of them once', play(() => {
-    const posts = (from: number, to: number) => Array.from({ length: from - to + 1 }, (_, i) => post(from - i, `Post ${from - i}`, priya));
     open();
-    page.answer('GET', '/in/1/feed-posts', posts(40, 11)).press('Show more').refuse('GET', '/in/1/feed-posts?page=1');
+    page.answer('GET', '/in/1/feed-posts', some(40, 11)).press('Show more').refuse('GET', '/in/1/feed-posts?page=1');
     expect(toast()).toBe('The older posts didn’t load. Please try again.');
     // One post was written since, so the last one of the first page comes again
-    page.press('Show more').answer('GET', '/in/1/feed-posts?page=1', posts(11, 1));
-    expect(page.texts('app-post').length).toBe(40);
-    expect(page.texts('app-post').pop()).toBe('Post 1');
+    page.press('Show more').answer('GET', '/in/1/feed-posts?page=1', some(11, 1));
+    expect(posts().length).toBe(40);
+    expect(posts().pop()).toBe('Post 1');
     expect(page.control('Show more')).toBeUndefined();
+  }));
+
+  it('offers older posts once the list is the latest one', play(() => {
+    open();
+    page.answer('GET', '/in/1/feed-posts', some(40, 11)).visit('/elsewhere').visit('/feed');
+    expect(posts().length).toBe(30);
+    expect(page.control('Show more')).toBeUndefined();
+    page.answer('GET', '/in/1/feed-posts', some(41, 12));
+    expect(page.control('Show more')).toBeTruthy();
+  }));
+
+  it('keeps what I did when a list arrives that doesn’t know about it', play(() => {
+    const comment = (id: number) => ({ id, content: `Comment ${id}`, timestamp: at(id), userMadeBy: tomas });
+    const [first, second] = [post(2, 'Newer', priya, { comments: [comment(1), comment(2)] }), post(1, 'Older', priya)];
+    open();
+    page.answer('GET', '/in/1/feed-posts', [first, second]).visit('/elsewhere').visit('/feed').press('Like Newer');
+    const newer = [post(2, 'Newer', priya, { comments: [comment(2)], commentCount: 2 }), post(1, 'Older', priya, { likes: 5 })];
+    page.answer('GET', '/in/1/feed-posts', newer);
+    expect([newer[0].liked, newer[0].likes, newer[0].comments.length]).toEqual([true, 1, 2]);
+    expect(newer[1].likes).toBe(5);
   }));
 
   it('keeps the order of the server for relevant posts', play(() => {
     open();
     page.answer('GET', '/in/1/feed-posts', [post(1, 'Older', priya)]).press('Relevant');
     page.answer('GET', '/in/1/recommended-posts', [post(1, 'Older', priya), post(2, 'Newer', priya)]);
-    expect(page.texts('app-post')).toEqual(['Older', 'Newer']);
+    expect(posts()).toEqual(['Older', 'Newer']);
   }));
 
   it('brings in the new post after sharing', play(() => {
@@ -55,7 +82,7 @@ describe('FeedComponent', () => {
     expect(page.text).toContain('Nothing here yet');
     page.type('Write a post', 'Hello').press('Share').answer('POST', '/in/1/feed/new-post', null);
     page.answer('GET', '/in/1/feed-posts', [post(3, 'Hello', me)]);
-    expect(page.texts('app-post')).toEqual(['Hello']);
+    expect(posts()).toEqual(['Hello']);
   }));
 
   it('offers to try again', play(() => {
@@ -63,7 +90,7 @@ describe('FeedComponent', () => {
     page.refuse('GET', '/in/1/feed-posts');
     expect(page.text).toContain('Your feed didn’t load');
     page.press('Try again').answer('GET', '/in/1/feed-posts', [post(1, 'Hello', priya)]);
-    expect(page.texts('app-post')).toEqual(['Hello']);
+    expect(posts()).toEqual(['Hello']);
   }));
 
   it('suggests people my connections know', play(() => {
