@@ -1,105 +1,93 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { FormControl, Validators, FormGroup } from '@angular/forms';
-import {AuthenticationService} from '../../authentication.service';
+import { NgForm } from '@angular/forms';
+import { Router } from '@angular/router';
+import { AuthenticationService } from '../../authentication.service';
 import { User } from '../../model/user';
-import {UserDetails} from '../../model/user-details';
+import { UserDetails } from '../../model/user-details';
+import { AccountService } from '../../services/account.service';
+import { focusFirstProblem, problemWith } from '../../shared/forms';
+import { fitPhoto, isPhoto } from '../../shared/pictures';
 
 @Component({
   selector: 'app-signup',
   templateUrl: './signup.component.html',
-  styleUrls: ['./signup.component.css'],
+  styleUrls: ['./signup.component.css']
 })
 export class SignupComponent implements OnInit {
-  user: User = new User();
+  readonly roles = [
+    { value: 'PROFESSIONAL', name: 'A professional', about: 'Share your work and find jobs' },
+    { value: 'RECRUITER', name: 'A recruiter', about: 'Post jobs and meet applicants' }
+  ];
+  user = new User();
+  role = 'PROFESSIONAL';
+  agreed = false;
+  photo: File = null;
+  photoUrl: string = null;
+  photoProblem = '';
   loading = false;
-  returnUrl: string;
-  signuperror: any ;
-  dangerBox = false;
-  submitattempt = false;
-  profilePhoto: File;
-  signupRole = 'PROFESSIONAL';
+  problem = '';
 
   constructor(
     private router: Router,
-    private authenticationService: AuthenticationService
+    private authentication: AuthenticationService,
+    private account: AccountService
   ) {}
 
-  ngOnInit() {
-    document.body.className = 'selector';
-    this.authenticationService.getLoggedInUser().subscribe((userDetails) => {
-      if (userDetails) {
-        this.router.navigate([this.redirect(userDetails)]);
+  ngOnInit(): void {
+    if (this.account.signedIn) {
+      this.router.navigateByUrl(this.account.startPage, { replaceUrl: true });
+    }
+  }
+
+  passwordsDiffer(): boolean {
+    return this.user.password !== this.user.passwordConfirm;
+  }
+
+  async choosePhoto(input: HTMLInputElement): Promise<void> {
+    const file = input.files[0];
+    input.value = '';
+    if (file) {
+      this.photoProblem = isPhoto(file) ? '' : 'Please choose a JPEG or PNG photo';
+      this.setPhoto(isPhoto(file) ? await fitPhoto(file) : null);
+    }
+  }
+
+  setPhoto(file: File): void {
+    if (this.photoUrl) {
+      URL.revokeObjectURL(this.photoUrl);
+    }
+    this.photo = file;
+    this.photoUrl = file ? URL.createObjectURL(file) : null;
+  }
+
+  signup(form: NgForm, submit: Event): void {
+    this.problem = '';
+    if (form.invalid || this.passwordsDiffer() || this.loading) {
+      focusFirstProblem(submit);
+      return;
+    }
+    this.user.signupRole = this.role;
+    const data = new FormData();
+    if (this.photo) {
+      data.append('imageFile', this.photo, 'profilePhoto');
+    }
+    data.append('object', new Blob([JSON.stringify(this.user)], { type: 'application/json' }));
+
+    this.loading = true;
+    this.authentication.signup(data).subscribe(
+      (response) => {
+        const details = new UserDetails();
+        details.id = response.body.id;
+        details.token = response.headers.get('Authorization');
+        details.roles = response.body.roles.map((role) => role.name);
+        this.authentication.setLoggedInUser(details);
+        this.router.navigateByUrl(this.account.startPage, { state: { isNew: true } });
+      },
+      (error) => {
+        this.loading = false;
+        const said = problemWith(error, 'We couldn’t create your account. Please try again in a moment.');
+        this.problem = said === 'Email exists already!' ? 'There is already an account with this email. Try signing in instead.' : said;
       }
-    });
-  }
-
-  redirect(userDetails: UserDetails): string{
-    let redirectUrl: string = null;
-    if(this.hasRole('ADMIN', userDetails))
-      redirectUrl = '/admin';
-    else if(this.hasRole('RECRUITER', userDetails))
-      redirectUrl = '/recruiter/dashboard';
-    else if(this.hasRole('PROFESSIONAL', userDetails)) 
-      redirectUrl = '/feed';
-
-    return redirectUrl;
-  }
-
-  hasRole(rolename: string , userDetails: UserDetails): boolean{
-    let flag = false;
-    if(userDetails) {
-      userDetails.roles.forEach((role) => {
-        if (role === rolename)
-          flag = true;
-      });
-    }
-    return flag;
-  }
-
-  setProfilePhoto(inputElement){
-    this.profilePhoto = inputElement.files[0];
-  }
-  
-  signup(signupForm) {
-    if (signupForm.form.valid  && (this.user.password === this.user.passwordConfirm)) {
-      this.user.signupRole = this.signupRole;
-
-      const formWrapper = new FormData();
-      
-      const userBlob = new Blob([JSON.stringify(this.user)], { type: 'application/json'});
-      if (this.profilePhoto) {
-        formWrapper.append('imageFile' , this.profilePhoto , 'profilePhoto');
-      }
-      
-      formWrapper.append('object', userBlob );
-      this.loading = true;
-      this.authenticationService.signup(formWrapper)
-        .subscribe(
-          response => {
-            const userDetails = new UserDetails();
-            this.user = response.body;
-            userDetails.token = response.headers.get('Authorization');
-            userDetails.id = this.user.id;
-            this.user.roles.forEach( (role) => {
-              userDetails.roles.push(role.name);
-            } );
-            this.authenticationService.setLoggedInUser(userDetails);
-            this.router.navigate([this.redirect(userDetails)]);
-          },
-          error => {
-            this.loading = false;
-            this.signuperror = error;
-            this.dangerBox = true;
-            this.user.roles = [];
-            this.submitattempt = true;
-          }
-        );
-    }
-    else{
-      this.submitattempt = true;
-      this.dangerBox = false;
-    }
+    );
   }
 }

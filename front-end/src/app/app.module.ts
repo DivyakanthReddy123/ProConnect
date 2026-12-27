@@ -9,6 +9,7 @@ import { ErrorInterceptor } from './auth/helpers/error.interceptor';
 import { JwtInterceptor } from './auth/helpers/jwt.interceptor';
 import { LoginComponent } from './auth/login/login.component';
 import { SignupComponent } from './auth/signup/signup.component';
+import { WelcomeComponent } from './auth/welcome/welcome.component';
 import { AuthenticationService } from './authentication.service';
 import { CreatePostComponent } from './create-post/create-post.component';
 import { FeedComponent } from './feed/feed.component';
@@ -64,7 +65,8 @@ import { ProfileCardComponent } from './profile-card/profile-card.component';
     NetworkComponent,
     NotificationsComponent,
     SignupComponent,
-    UsersettingsComponent
+    UsersettingsComponent,
+    WelcomeComponent
   ],
   imports: [
     BrowserModule,
