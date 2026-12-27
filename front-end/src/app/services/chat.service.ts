@@ -7,6 +7,9 @@ import { Message } from '../model/message';
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
+  /** What was being written in each conversation when it was left. */
+  readonly drafts = new Map<number, string>();
+
   constructor(private http: HttpClient) {}
 
   /** Every conversation with its last message only. */

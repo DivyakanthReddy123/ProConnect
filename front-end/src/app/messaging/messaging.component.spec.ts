@@ -163,6 +163,12 @@ describe('MessagingComponent', () => {
     expect(said().pop()).toBe('See you there');
   }));
 
+  it('keeps what I was writing while I look at another page', play(() => {
+    open('/messaging/2');
+    page.type('Write to Priya Nair', 'Dear Priya').visit('/elsewhere').visit('/messaging/2');
+    expect(page.field('Write to Priya Nair').value).toBe('Dear Priya');
+  }));
+
   it('says when you are not connected with someone yet', play(() => {
     open('/messaging/99');
     expect(page.text).toContain('You’re not connected yet');

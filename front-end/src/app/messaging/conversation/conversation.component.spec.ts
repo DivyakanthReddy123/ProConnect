@@ -69,6 +69,12 @@ describe('ConversationComponent', () => {
     expect(toast()).toBe('Your message wasn’t sent. Please try again.');
   }));
 
+  it('gives the words back when I had moved on before it failed', play(() => {
+    page = new Page(TwoConversationsComponent).settle().type('Write to Priya Nair', 'See you there').press('Send').press('Tomas');
+    page.refuse('POST', '/in/1/chat/10/new-message').press('Priya');
+    expect(page.field('Write to Priya Nair').value).toBe('See you there');
+  }));
+
   it('keeps what you were writing to each person apart', play(() => {
     page = new Page(TwoConversationsComponent).settle().type('Write to Priya Nair', 'Dear Priya').press('Tomas');
     expect(page.field('Write to Tomas Berg').value).toBe('');

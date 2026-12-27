@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnChanges, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Chat } from '../../model/chat';
 import { Message } from '../../model/message';
 import { User } from '../../model/user';
@@ -23,7 +23,7 @@ const PAUSE = 10 * 60 * 1000;
   templateUrl: './conversation.component.html',
   styleUrls: ['./conversation.component.css']
 })
-export class ConversationComponent implements OnChanges {
+export class ConversationComponent implements OnChanges, OnDestroy {
   /** The most the server keeps. */
   readonly longest = 255;
   @Input() chat: Chat;
@@ -44,17 +44,16 @@ export class ConversationComponent implements OnChanges {
   latest: Message = null;
 
   @ViewChild('scroll') private scroll: ElementRef<HTMLElement>;
-  /** What was being written to each person. */
-  private readonly drafts = new Map<number, string>();
+  private closed = false;
 
   constructor(private account: AccountService, private api: ChatService, private toast: ToastService) {}
 
   ngOnChanges({ chat, messages }: SimpleChanges): void {
     if (chat && (!chat.previousValue || chat.previousValue.id !== this.chat.id)) {
       if (chat.previousValue) {
-        this.drafts.set(chat.previousValue.id, this.draft);
+        this.keepDraft(chat.previousValue);
       }
-      this.draft = this.drafts.get(this.chat.id) || '';
+      this.draft = this.api.drafts.get(this.chat.id) || '';
       this.latest = null;
       this.waiting = this.messages.length === 1;
       this.showNewest();
@@ -64,6 +63,11 @@ export class ConversationComponent implements OnChanges {
     // What someone can see already stays while the others are on their way
     this.waiting = this.waiting && this.part === 'loading';
     this.runs = runsOf(this.messages, this.account.id);
+  }
+
+  ngOnDestroy(): void {
+    this.closed = true;
+    this.keepDraft(this.chat);
   }
 
   /** Enter sends and Shift with Enter starts a new line. */
@@ -81,12 +85,13 @@ export class ConversationComponent implements OnChanges {
     if (!content || this.sending) {
       return;
     }
+    const stillOpen = () => !this.closed && chat.id === this.chat.id;
     this.sending = true;
+    this.api.drafts.delete(chat.id);
     this.api.newMessage(content, this.account.id, chat.id).subscribe(
       (message) => {
         this.sending = false;
-        this.drafts.delete(chat.id);
-        if (chat.id === this.chat.id) {
+        if (stillOpen()) {
           this.draft = '';
           this.showNewest();
         }
@@ -94,6 +99,9 @@ export class ConversationComponent implements OnChanges {
       },
       () => {
         this.sending = false;
+        if (!stillOpen()) {
+          this.api.drafts.set(chat.id, content);
+        }
         this.toast.error('Your message wasn’t sent. Please try again.');
       }
     );
@@ -105,6 +113,13 @@ export class ConversationComponent implements OnChanges {
 
   byId(_: number, message: Message): number {
     return message.id;
+  }
+
+  /** What was being written waits for the next time, unless it is on its way. */
+  private keepDraft(chat: Chat): void {
+    if (!this.sending) {
+      this.api.drafts.set(chat.id, this.draft);
+    }
   }
 
   /** The list is anchored at its end, so its newest message is at zero. */
