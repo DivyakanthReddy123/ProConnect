@@ -1,23 +1,29 @@
 package com.linkedin.linkedinclone.recommendation;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 /** Compares what someone can do with what a number of texts are about. */
 final class Words {
 
-    private final List<Set<String>> texts;
+    /** Every word in the texts once, because comparing takes long, and where the words of each text are among them. */
+    private final List<String> all;
+    private final List<int[]> texts;
     /** For each word that was asked about, how far it is from the nearest word in every text. */
     private final Map<String, double[]> nearest = new HashMap<>();
 
     Words(List<String> texts) {
-        this.texts = texts.stream().map((text) -> new HashSet<>(of(text))).collect(Collectors.toList());
+        Map<String, Integer> places = new LinkedHashMap<>();
+        this.texts = texts.stream()
+                .map((text) -> of(text).stream().mapToInt((word) -> places.computeIfAbsent(word, (added) -> places.size())).toArray())
+                .collect(Collectors.toList());
+        this.all = new ArrayList<>(places.keySet());
     }
 
     static List<String> of(String text) {
@@ -36,7 +42,8 @@ final class Words {
     }
 
     private double[] toNearest(String word) {
-        return texts.stream().mapToDouble((text) -> text.contains(word) ? 0 : text.stream().mapToDouble((other) -> apart(word, other)).min().orElse(1)).toArray();
+        double[] apart = all.stream().mapToDouble((other) -> apart(word, other)).toArray();
+        return texts.stream().mapToDouble((text) -> Arrays.stream(text).mapToDouble((place) -> apart[place]).min().orElse(1)).toArray();
     }
 
     /** The share of letters that differ. */

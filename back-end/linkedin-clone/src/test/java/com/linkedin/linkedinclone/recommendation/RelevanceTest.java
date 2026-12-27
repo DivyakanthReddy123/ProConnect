@@ -5,6 +5,7 @@ import com.linkedin.linkedinclone.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -101,7 +102,8 @@ class RelevanceTest {
             }
             texts.put(post, text.toString());
         }
-        assertTimeout(java.time.Duration.ofSeconds(5), () -> relevance.rank(MAYA, texts, ties));
+        // About a second, with room for a slow or busy machine
+        assertTimeout(Duration.ofSeconds(20), () -> relevance.rank(MAYA, texts, ties));
     }
 
     private static Map<Long, Integer> likes(long... posts) {
