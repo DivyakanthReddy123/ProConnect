@@ -9,6 +9,8 @@ header time { align-self: flex-start; }
 .tools .btn { gap: 8px; padding: 0 14px; }
 .is-on { color: var(--mark); }
 
+/* Room for the edges of a button and for the mark around what has the focus */
+.fold > div { margin: 0 -6px 0 -18px; padding: 0 6px 0 18px; }
 .earlier { margin: 6px 0 0 -12px; padding: 0 14px; }
 ul { padding-top: 6px; }
 li { display: flex; gap: 12px; padding: 10px 0; }
