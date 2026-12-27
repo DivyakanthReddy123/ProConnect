@@ -64,6 +64,19 @@ class MainRoutesTest extends ApiTest {
     }
 
     @Test
+    void aRecruiterOffersAJobAndSomeoneApplies() throws Exception {
+        Member daniel = recruiter("Daniel");
+        Member maya = professional("Maya");
+        long job = daniel.offer("Backend engineer");
+
+        maya.put("/in/{me}/jobs/make-application/" + job, body()).body();
+
+        assertEquals("Daniel", find(maya.get("/in/{me}/jobs").body(), "id", String.valueOf(job)).get("userMadeBy").get("name").asText());
+        assertEquals("[Maya]", all(daniel.get("/in/{me}/jobs/" + job + "/applicants").body(), "name").toString());
+        assertEquals(403, maya.post("/in/{me}/new-job", body("title", "Mine", "description", "Not allowed")).status);
+    }
+
+    @Test
     void strangersAreNotInTheNetwork() throws Exception {
         Member maya = professional("Maya");
         Member omar = professional("Omar");

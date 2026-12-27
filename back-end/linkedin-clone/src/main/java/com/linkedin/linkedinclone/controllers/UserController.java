@@ -60,11 +60,7 @@ public class UserController {
                 if (user.getSignupRole() != null && user.getSignupRole().equalsIgnoreCase("RECRUITER")) {
                     selectedRole = RoleType.RECRUITER;
                 }
-                Role r = roleRepository.findByName(selectedRole);
-                if (r == null) {
-                    r = roleRepository.findByName(RoleType.PROFESSIONAL);
-                }
-                roles.add(r);
+                roles.add(roleRepository.findByName(selectedRole));
                 user.setRoles(roles);
                 if(file!=null){
                     Picture pic = new Picture(file.getOriginalFilename() ,file.getContentType() ,compressBytes(file.getBytes()));
