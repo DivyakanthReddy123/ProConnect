@@ -1,0 +1,31 @@
+<header>
+  <button type="button" class="btn btn-quiet btn-round split-back" aria-label="All messages" (click)="back.emit()"><app-icon name="back"></app-icon></button>
+  <app-avatar [user]="person" [size]="44"></app-avatar>
+  <div class="row-text">
+    <h2 class="clip"><a class="plain-link" [routerLink]="['/users', person.id]">{{ person | fullName }}</a></h2>
+    <span class="muted clip">{{ person | roleLine }}</span>
+  </div>
+</header>
+
+<div #scroll class="scroll" tabindex="0" role="log" [attr.aria-label]="'Messages with ' + (person | fullName)">
+  <div class="talk">
+    <app-empty-state *ngIf="!runs.length" [heading]="'Say hello to ' + person.name" text="You’re connected, so you can write to each other."></app-empty-state>
+    <ng-container *ngFor="let run of runs; trackBy: byFirst">
+      <p class="day muted small" *ngIf="run.day">{{ run.day }}</p>
+      <div class="run" [class.is-mine]="run.mine">
+        <span class="sr-only">{{ run.mine ? 'You' : person.name }}</span>
+        <p *ngFor="let message of run.messages; trackBy: byId" class="prose" [class.is-latest]="message === latest">{{ message.content }}</p>
+        <time class="muted small" [attr.datetime]="run.messages[run.messages.length - 1].timestamp">{{ run.messages[run.messages.length - 1].timestamp | date: 'shortTime' }}</time>
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<form (ngSubmit)="send()">
+  <textarea appGrow class="input" rows="1" name="draft" [(ngModel)]="draft" [maxLength]="longest" [readOnly]="sending" (keydown.enter)="sendOnEnter($event)"
+    [attr.aria-label]="'Write to ' + (person | fullName)" placeholder="Write a message" enterkeyhint="send"></textarea>
+  <span class="left muted small" *ngIf="draft.length > 200">{{ longest - draft.length }} left</span>
+  <button type="submit" class="btn btn-primary btn-lg btn-round" aria-label="Send" [class.is-busy]="sending" [disabled]="!draft.trim() || sending">
+    <span class="spinner" *ngIf="sending; else arrow"></span><ng-template #arrow><app-icon name="send"></app-icon></ng-template>
+  </button>
+</form>

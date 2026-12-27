@@ -7,7 +7,6 @@ import { FeedComponent } from './feed/feed.component';
 import { NetworkComponent } from './network/network.component';
 import { NotificationsComponent } from './notifications/notifications.component';
 import { UsersettingsComponent } from './usersettings/usersettings.component';
-import { MessagingComponent } from './messaging/messaging.component';
 import { UserDetailsComponent } from './user-details/user-details.component';
 import { RecruiterApplicantsComponent } from './recruiter/recruiter-applicants/recruiter-applicants.component';
 import { RecruiterDashboardComponent } from './recruiter/recruiter-dashboard/recruiter-dashboard.component';
@@ -23,8 +22,7 @@ const routes: Routes = [
   { path: 'feed', component: FeedComponent, data: { title: 'Home' } },
   { path: 'network', component: NetworkComponent, data: { title: 'Network' } },
   { path: 'jobs', loadChildren: () => import('./jobs/jobs.module').then((area) => area.JobsModule) },
-  { path: 'messaging/:id', component: MessagingComponent, data: { title: 'Messages' } },
-  { path: 'messaging', component: MessagingComponent, data: { title: 'Messages' } },
+  { path: 'messaging', loadChildren: () => import('./messaging/messaging.module').then((area) => area.MessagingModule) },
   { path: 'notifications', component: NotificationsComponent, data: { title: 'Notifications' } },
   { path: 'users/:id', component: UserDetailsComponent, data: { title: 'Profile' } },
   { path: 'settings', component: UsersettingsComponent, data: { title: 'Settings' } },

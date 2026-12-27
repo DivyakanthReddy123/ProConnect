@@ -1,0 +1,129 @@
+import { Component, ElementRef, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Chat } from '../../model/chat';
+import { Message } from '../../model/message';
+import { User } from '../../model/user';
+import { AccountService } from '../../services/account.service';
+import { ChatService } from '../../services/chat.service';
+import { dayName } from '../../shared/dates';
+import { ToastService } from '../../shared/toast/toast.service';
+
+/** Messages one person sent shortly after each other. The time is written once, below them. */
+interface Run {
+  /** Only on the first messages of a day. */
+  day: string;
+  mine: boolean;
+  messages: Message[];
+}
+
+export interface SentMessage {
+  message: Message;
+  chatId: number;
+}
+
+const PAUSE = 10 * 60 * 1000;
+
+/** One conversation: who it is with, what was said and a place to write. */
+@Component({
+  selector: 'app-conversation',
+  templateUrl: './conversation.component.html',
+  styleUrls: ['./conversation.component.css']
+})
+export class ConversationComponent implements OnChanges {
+  /** The most the server keeps. */
+  readonly longest = 255;
+  @Input() chat: Chat;
+  @Input() messages: Message[];
+  @Input() person: User;
+  @Output() sent = new EventEmitter<SentMessage>();
+  @Output() back = new EventEmitter<void>();
+  runs: Run[] = [];
+  draft = '';
+  sending = false;
+  /** The message that was just sent, which moves into place. */
+  latest: Message = null;
+
+  @ViewChild('scroll') private scroll: ElementRef<HTMLElement>;
+  /** What was being written to each person. */
+  private readonly drafts = new Map<number, string>();
+
+  constructor(private account: AccountService, private api: ChatService, private toast: ToastService) {}
+
+  ngOnChanges({ chat }: SimpleChanges): void {
+    if (chat && (!chat.previousValue || chat.previousValue.id !== this.chat.id)) {
+      if (chat.previousValue) {
+        this.drafts.set(chat.previousValue.id, this.draft);
+      }
+      this.draft = this.drafts.get(this.chat.id) || '';
+      this.latest = null;
+      this.showNewest();
+    }
+    this.runs = runsOf(this.messages, this.account.id);
+  }
+
+  /** Enter sends and Shift with Enter starts a new line. */
+  sendOnEnter(event: Event): void {
+    // Some languages use Enter to finish a word
+    if (!(event as KeyboardEvent).isComposing) {
+      event.preventDefault();
+      this.send();
+    }
+  }
+
+  send(): void {
+    const chat = this.chat;
+    const content = this.draft.trim();
+    if (!content || this.sending) {
+      return;
+    }
+    this.sending = true;
+    this.api.newMessage({ content, timestamp: new Date() }, this.account.id, chat.id).subscribe(
+      (message) => {
+        this.sending = false;
+        this.drafts.delete(chat.id);
+        if (chat.id === this.chat.id) {
+          this.draft = '';
+          this.latest = message;
+          this.showNewest();
+        }
+        this.sent.emit({ message, chatId: chat.id });
+      },
+      () => {
+        this.sending = false;
+        this.toast.error('Your message wasn’t sent. Please try again.');
+      }
+    );
+  }
+
+  byFirst(_: number, run: Run): number {
+    return run.messages[0].id;
+  }
+
+  byId(_: number, message: Message): number {
+    return message.id;
+  }
+
+  /** The list is anchored at its end, so its newest message is at zero. */
+  private showNewest(): void {
+    if (this.scroll) {
+      this.scroll.nativeElement.scrollTop = 0;
+    }
+  }
+}
+
+function runsOf(messages: Message[], myId: number): Run[] {
+  const runs: Run[] = [];
+  messages.forEach((message, index) => {
+    const mine = message.userMadeBy.id === myId;
+    const before = messages[index - 1];
+    const day = dayName(message.timestamp);
+    const newDay = !before || dayName(before.timestamp) !== day;
+    const run = runs[runs.length - 1];
+    const later = before && new Date(message.timestamp).getTime() - new Date(before.timestamp).getTime() > PAUSE;
+    if (newDay || later || run.mine !== mine) {
+      runs.push({ day: newDay ? day : '', mine, messages: [message] });
+    } else {
+      run.messages.push(message);
+    }
+  });
+  return runs;
+}

@@ -1,0 +1,28 @@
+:host { display: flex; flex-direction: column; min-height: 0; }
+header { display: flex; align-items: center; gap: 14px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+.split-back { margin: 0 -8px 0 -12px; }
+
+/* Anchored at the end: opens on the newest message and stays there */
+.scroll { flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; overflow-y: auto; padding: 0 28px; }
+.scroll:focus-visible { outline-offset: -3px; }
+.talk { width: 100%; max-width: 860px; margin: 0 auto; padding: 24px 0 10px; }
+.day { margin: 20px 0 14px; text-align: center; }
+.run { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 18px; }
+.run p { max-width: min(82%, 560px); padding: 10px 17px; border-radius: 20px 20px 20px 6px; background: var(--chip); }
+.run p + p { border-top-left-radius: 6px; }
+.run time { padding: 0 6px; }
+.is-mine { align-items: flex-end; }
+.is-mine p { border-radius: 20px 20px 6px 20px; background: var(--button); color: var(--on-button); }
+.is-mine p + p { border-top-left-radius: 20px; border-top-right-radius: 6px; }
+.is-latest { transform-origin: 100% 100%; animation: say .32s var(--ease); }
+@keyframes say { from { opacity: 0; transform: translateY(18px) scale(.92); } }
+
+form { display: flex; align-items: flex-end; gap: 10px; width: 100%; max-width: 916px; margin: 0 auto; padding: 10px 28px 24px; }
+textarea.input { flex: 1; min-width: 0; min-height: 50px; max-height: 170px; padding: 11px 20px; border-radius: 25px; resize: none; }
+.left { align-self: center; }
+
+@media (max-width: 860px) {
+  header { gap: 12px; padding: 10px 20px; }
+  .scroll { padding: 0 20px; }
+  form { padding: 8px 16px 12px; }
+}
