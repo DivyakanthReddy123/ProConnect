@@ -1,98 +1,143 @@
-import { Component, OnInit } from '@angular/core';
-import {AuthenticationService} from '../authentication.service';
-import {NavigationEnd, Router} from '@angular/router';
-import {ActivatedRoute} from '@angular/router';
-import {UserDetails} from '../model/user-details';
-import { User } from '../model/user';
-import { UserService } from '../services/user.service';
-import { PostsinfeedComponent } from '../postsinfeed/postsinfeed.component';
-import {DomSanitizer} from '@angular/platform-browser';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { AuthenticationService } from '../authentication.service';
+import { AccountService, Unread } from '../services/account.service';
+import { IconName } from '../shared/icon/icon.component';
 
+interface NavItem {
+  label: string;
+  icon: IconName;
+  link: string;
+  /** Pages under this address belong to the item too. */
+  area: string;
+}
+
+interface SearchPlace {
+  label: string;
+  icon: IconName;
+  link: string;
+}
+
+const HOME: NavItem = { label: 'Home', icon: 'home', link: '/feed', area: '/feed' };
+const NETWORK: NavItem = { label: 'Network', icon: 'network', link: '/network', area: '/network' };
+const JOBS: NavItem = { label: 'Jobs', icon: 'jobs', link: '/jobs', area: '/jobs' };
+const MESSAGES: NavItem = { label: 'Messages', icon: 'messages', link: '/messaging', area: '/messaging' };
+const RECRUITING: NavItem = { label: 'Recruiting', icon: 'chart', link: '/recruiter/dashboard', area: '/recruiter' };
+const USERS: NavItem = { label: 'Users', icon: 'user', link: '/admin', area: '/admin' };
+
+const FIND_JOBS: SearchPlace = { label: 'Jobs matching', icon: 'jobs', link: '/jobs' };
+const FIND_PEOPLE: SearchPlace = { label: 'People matching', icon: 'network', link: '/network' };
+
+/** The menu: a column on the left, or a top bar with tabs at the bottom on phones. */
 @Component({
   selector: 'app-navbar',
-  templateUrl: './navbar.component.html',
-  styleUrls: ['./navbar.component.css']
+  templateUrl: './navbar.component.html'
 })
-export class NavbarComponent implements OnInit {
+export class NavbarComponent implements OnInit, OnDestroy {
+  items: NavItem[] = [];
+  /** The highlighted item. Keeps its last place while hidden, so it does not jump on the way back. */
+  at = 0;
+  highlighted = false;
+  adminArea = false;
+  path = '';
+  query = '';
+  places: SearchPlace[] = [FIND_JOBS, FIND_PEOPLE];
+  menuOpen = false;
 
-  userDetails: UserDetails;
-  redirectUrl: string;
-  user: User = new User();
-  searchTerm: string = "";
+  @ViewChild('accountButton') private accountButton: ElementRef;
+  private loadedAt = 0;
+  private subscription: Subscription;
 
-  constructor(private authService: AuthenticationService, private router: Router,private userService: UserService, private route: ActivatedRoute, private domSanitizer: DomSanitizer) { }
+  constructor(
+    public account: AccountService,
+    private authentication: AuthenticationService,
+    private router: Router,
+    private host: ElementRef
+  ) {}
 
   ngOnInit(): void {
-    this.authService.getLoggedInUser().subscribe((userDetails) => {
-      this.userDetails = userDetails;
-      });
-    
-    this.userService.getUser(this.userDetails.id.toString()).subscribe((user) => {
-        Object.assign(this.user , user);
-      },
-      error => {
-        if(this.userDetails)
-          this.router.navigate(['/in', this.userDetails.id.toString()]).then(() =>{
-            location.reload();
-          });
-        else
-          this.router.navigate(['/feed']).then(() => {
-            location.reload();
-          });
-      }
-    );
+    this.moveTo(this.router.url);
+    this.subscription = this.router.events
+      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .subscribe((event) => this.moveTo(event.urlAfterRedirects));
   }
 
-  logout(){
-    this.authService.logout();
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
   }
 
-  makeRedirectUrl(userDetails: UserDetails): string {
-    let redirectUrl: string = null;
-    if (this.hasRole('ADMIN', userDetails)) redirectUrl = '/admin';
-    else if (this.hasRole('RECRUITER', userDetails)) redirectUrl = '/recruiter/dashboard';
-    else if (this.hasRole('PROFESSIONAL', userDetails)) redirectUrl = '/feed';
-    else redirectUrl = '/login';
-
-    return redirectUrl;
+  label(item: NavItem, unread: Unread): string {
+    const waiting = this.badge(item, unread);
+    return waiting ? `${item.label}, ${waiting} unread` : item.label;
   }
 
-  hasRole(rolename: string, userDetails: UserDetails): boolean {
-    let flag = false;
-    if (userDetails) {
-      userDetails.roles.forEach((role) => {
-        if (role === rolename) flag = true;
-      });
+  badge(item: NavItem, unread: Unread): number {
+    return item === MESSAGES && unread ? unread.messages : 0;
+  }
+
+  search(place: SearchPlace): void {
+    const q = this.query.trim();
+    if (q) {
+      this.router.navigate([place.link], { queryParams: { q } });
+      this.query = '';
+      (document.activeElement as HTMLElement).blur();
     }
-    return flag;
   }
 
-  isRecruiter(): boolean {
-    return this.hasRole('RECRUITER', this.userDetails);
+  logout(): void {
+    this.authentication.logout();
   }
 
-  goToProfile(){
-    this.router.navigate(['/users/' + this.userDetails.id.toString()]).then(() => {
-      location.reload();
-    });
+  @HostListener('document:click', ['$event.target'])
+  closeMenu(target: Node): void {
+    if (this.menuOpen && !this.host.nativeElement.querySelector('.account').contains(target)) {
+      this.menuOpen = false;
+    }
   }
 
+  @HostListener('keydown.escape')
+  escape(): void {
+    if (this.menuOpen) {
+      this.menuOpen = false;
+      this.accountButton.nativeElement.focus();
+    }
+  }
 
-  submitSearch(): void {
-    const query = (this.searchTerm || '').trim();
-    if (!query) {
+  private moveTo(url: string): void {
+    this.path = url.split(/[?#]/)[0];
+    this.menuOpen = false;
+    this.chooseItems();
+
+    const found = this.items.findIndex((item) => this.path === item.area || this.path.startsWith(`${item.area}/`));
+    this.highlighted = found !== -1;
+    this.at = this.highlighted ? found : this.at;
+    this.places = this.path === NETWORK.link ? [FIND_PEOPLE, FIND_JOBS] : [FIND_JOBS, FIND_PEOPLE];
+    this.loadAccount();
+  }
+
+  private chooseItems(): void {
+    const admin = this.account.hasRole('ADMIN');
+    this.adminArea = admin && /^\/(admin|users|settings)(\/|$)/.test(this.path);
+    if (this.adminArea) {
+      this.items = [USERS];
       return;
     }
-    this.router.navigate(['/network'], { queryParams: { q: query } });
+    this.items = [HOME, NETWORK, JOBS, MESSAGES];
+    if (this.account.hasRole('RECRUITER')) {
+      this.items.push(RECRUITING);
+    }
+    if (admin) {
+      this.items.push(USERS);
+    }
   }
 
-  displayProfilePhoto(): any{
-    if(this.user.profilePicture) {
-      if (this.user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + this.user.profilePicture.bytes);
-      else if (this.user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + this.user.profilePicture.bytes);
+  /** Loads the name, photo and unread counts, and brings them up to date while moving between pages. */
+  private loadAccount(): void {
+    if (Date.now() - this.loadedAt > 30 * 1000) {
+      this.loadedAt = Date.now();
+      this.account.refresh().subscribe({ error: () => this.loadedAt = 0 });
     }
-    return null;
   }
 }
