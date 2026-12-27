@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
+import { problemWith } from '../shared/forms';
 import { isPhoto } from '../shared/pictures';
 import { ToastService } from '../shared/toast/toast.service';
 
@@ -59,9 +60,9 @@ export class CreatePostComponent implements OnDestroy {
         this.toast.success('Post shared');
         this.shared.emit();
       },
-      () => {
+      (error) => {
         this.sending = false;
-        this.toast.error('Your post wasn’t shared. Please try again.');
+        this.toast.error(problemWith(error, 'Your post wasn’t shared. Please try again.'));
       }
     );
   }

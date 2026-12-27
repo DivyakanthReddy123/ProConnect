@@ -58,10 +58,10 @@ export class PostComponent implements OnInit {
         this.liking = false;
         this.show(now);
       },
-      () => {
+      (error) => {
         this.liking = false;
         this.show({ liked, likes });
-        this.toast.error('That didn’t work. Please try again.');
+        this.toast.error(problemWith(error, 'That didn’t work. Please try again.'));
       }
     );
   }
@@ -101,9 +101,9 @@ export class PostComponent implements OnInit {
         this.comment = '';
         this.show({ comments: together(this.post.comments, [comment]), commentCount: this.post.commentCount + 1 });
       },
-      () => {
+      (error) => {
         this.sending = false;
-        this.toast.error('Your comment wasn’t sent. Please try again.');
+        this.toast.error(problemWith(error, 'Your comment wasn’t sent. Please try again.'));
       }
     );
   }

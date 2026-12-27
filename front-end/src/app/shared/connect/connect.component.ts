@@ -3,6 +3,7 @@ import { Connection } from '../../model/connection';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { NetworkService } from '../../services/network.service';
+import { problemWith } from '../forms';
 import { Link, linkBetween } from '../people';
 import { ToastService } from '../toast/toast.service';
 
@@ -35,7 +36,7 @@ export class ConnectComponent {
     }
     const person = this.person;
     this.busy = true;
-    this.network.connect(me.id, person.id).subscribe((link) => this.done(person, link), () => this.fail());
+    this.network.connect(me.id, person.id).subscribe((link) => this.done(person, link), (error) => this.fail(error));
   }
 
   accept(me: User, connectionId: number): void {
@@ -44,7 +45,7 @@ export class ConnectComponent {
     }
     const person = this.person;
     this.busy = true;
-    this.network.accept(me.id, connectionId).subscribe((link) => this.done(person, link), () => this.fail());
+    this.network.accept(me.id, connectionId).subscribe((link) => this.done(person, link), (error) => this.fail(error));
   }
 
   private done(person: User, link: Connection): void {
@@ -53,8 +54,8 @@ export class ConnectComponent {
     this.toast.success(link.isAccepted ? `You and ${person.name} are now connected` : `Request sent to ${person.name}`);
   }
 
-  private fail(): void {
+  private fail(error: any): void {
     this.busy = false;
-    this.toast.error('That didn’t work. Please try again.');
+    this.toast.error(problemWith(error, 'That didn’t work. Please try again.'));
   }
 }

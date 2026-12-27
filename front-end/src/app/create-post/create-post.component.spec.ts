@@ -33,6 +33,8 @@ describe('CreatePostComponent', () => {
     page = new Page(CreatePostComponent).settle().type('Write a post', 'We shipped it').press('Share').refuse('POST', '/in/1/feed/new-post');
     expect(toast()).toBe('Your post wasn’t shared. Please try again.');
     expect(page.field('Write a post').value).toBe('We shipped it');
+    page.press('Share').refuse('POST', '/in/1/feed/new-post', 400, 'Photos need to be JPEG or PNG');
+    expect(toast()).toBe('Photos need to be JPEG or PNG');
   }));
 
   it('takes only JPEG and PNG photos, and sends them along', async () => {

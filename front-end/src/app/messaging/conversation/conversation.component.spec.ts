@@ -76,6 +76,8 @@ describe('ConversationComponent', () => {
     page.refuse('POST', '/in/1/chat/10/new-message');
     expect(page.field('Write to Priya Nair').value).toBe('See you there');
     expect(toast()).toBe('Your message wasn’t sent. Please try again.');
+    page.press('Send').refuse('POST', '/in/1/chat/10/new-message', 404, 'This conversation wasn’t found');
+    expect(toast()).toBe('This conversation wasn’t found');
   }));
 
   it('gives the words back when I had moved on before it failed', play(() => {

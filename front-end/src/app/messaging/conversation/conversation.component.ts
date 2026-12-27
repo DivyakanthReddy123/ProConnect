@@ -5,6 +5,7 @@ import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { ChatService } from '../../services/chat.service';
 import { dayName } from '../../shared/dates';
+import { problemWith } from '../../shared/forms';
 import { ToastService } from '../../shared/toast/toast.service';
 
 /** Messages one person sent shortly after each other. The time is written once, below them. */
@@ -98,12 +99,12 @@ export class ConversationComponent implements OnChanges, OnDestroy {
         }
         this.sent.emit(message);
       },
-      () => {
+      (error) => {
         this.sending = false;
         if (!stillOpen()) {
           this.api.drafts.set(chat.id, content);
         }
-        this.toast.error('Your message wasn’t sent. Please try again.');
+        this.toast.error(problemWith(error, 'Your message wasn’t sent. Please try again.'));
       }
     );
   }
