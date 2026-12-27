@@ -1,14 +1,12 @@
-import { HttpClient } from '@angular/common/http';
 import { Component, OnInit } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AuthenticationService } from '../authentication.service';
 import { User } from '../model/user';
-import { Notification } from '../model/notification';
-
-import { UserDetails } from '../model/user-details';
-import { NetworkService } from '../services/network.service';
+import { AccountService } from '../services/account.service';
 import { NotificationsService } from '../services/notifications.service';
+import { RecentService } from '../services/recent.service';
+import { requestsTo } from '../shared/people';
+import { News, newsFrom } from './news';
+
+const STEP = 20;
 
 @Component({
   selector: 'app-notifications',
@@ -16,97 +14,39 @@ import { NotificationsService } from '../services/notifications.service';
   styleUrls: ['./notifications.component.css']
 })
 export class NotificationsComponent implements OnInit {
-  userDetails: UserDetails;
-  notifications: Notification[] = new Array<Notification>();
-  connRequests: Notification[] = new Array<Notification>();
-  postNotifications: Notification[] = new Array<Notification>();
-  jobNotifications: Notification[] = new Array<Notification>();
+  readonly requests = requestsTo;
+  fresh: News[] = [];
+  earlier: News[] = null;
+  most = STEP;
+  failed = false;
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private http: HttpClient,
-    private authenticationService: AuthenticationService,
-    private notificationService: NotificationsService,
-    private domSanitizer: DomSanitizer
-  ) { }
+  /** What was new when the page opened stays marked while it is open. */
+  private readonly lastSeen = this.account.lastNotificationSeen;
+
+  constructor(public account: AccountService, private api: NotificationsService, private recent: RecentService) {}
 
   ngOnInit(): void {
-    this.authenticationService.getLoggedInUser().subscribe((userDetails) => {
-      this.userDetails = userDetails;
-    });
-
-    this.notificationService.getNotifications(this.userDetails.id).subscribe(
-      (notifications) => {
-        Object.assign(this.notifications , notifications);
-        this.notifications.forEach(
-          (notif) => {
-            if(notif.type === 'CONNECTION_REQUEST') {
-              this.connRequests.push(notif);
-            } else if (notif.type === 'COMMENT' || notif.type === 'INTEREST'){
-              this.postNotifications.push(notif);
-            } else if (notif.type === 'JOB_POST') {
-              this.jobNotifications.push(notif);
-            } 
-          }
-        );
-      }
-    );
-
+    this.load();
   }
 
-  getType(type: string): Number {
-    // alert(type);
-    if(type === 'CONNECTION_REQUEST')
-      return 0;
-    else if(type === 'COMMENT')
-      return 1;
-    else if(type === 'INTEREST')
-      return 2;
-    else
-      return 3;
-  }
-
-
-  filterNotifications() {
-    this.notifications.forEach(
-      (notif) => {
-        if(notif.type === 'CONNECTION_REQUEST') {
-           this.connRequests.push(notif);
-        } else if (notif.type === 'COMMENT' || notif.type === 'INTEREST'){
-          this.postNotifications.push(notif);
-        } else if (notif.type === 'JOB_POST') {
-          this.jobNotifications.push(notif);
-        } 
-      }
+  load(): void {
+    this.failed = false;
+    this.recent.load('notifications', this.api.getNotifications(this.account.id)).subscribe(
+      (notes) => {
+        const news = newsFrom(notes, this.lastSeen);
+        this.fresh = news.filter((item) => item.isNew);
+        this.earlier = news.filter((item) => !item.isNew);
+        this.account.sawNotifications(notes);
+      },
+      () => this.failed = !this.earlier
     );
   }
 
-  acceptConnection(conId: number) {
-    
-    this.notificationService.acceptConnection(this.userDetails.id,conId).subscribe(
-      responce => {},
-      error => {
-        alert(error.message);
-      }      
-    );
-    location.reload();
+  more(): void {
+    this.most += STEP;
   }
 
-  goToProfile(user: User) {
-    this.router.navigate(['/users/' + user.id.toString()]).then(() => {
-      location.reload();
-    });   
+  byId(_: number, item: News | User): number {
+    return item.id;
   }
-
-  displayProfilePhoto(user: User): any{
-    if(user.profilePicture) {
-      if (user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + user.profilePicture.bytes);
-      else if (user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + user.profilePicture.bytes);
-    }
-    return null;
-  }
-
 }

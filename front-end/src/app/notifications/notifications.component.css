@@ -1,0 +1,16 @@
+h1 { margin-bottom: 24px; }
+section { margin-bottom: 32px; }
+section > h2 { margin-bottom: 8px; }
+.waiting { padding-bottom: 12px; }
+.waiting app-person:last-child { border: 0; }
+
+.option { width: auto; margin: 0 -16px; align-items: flex-start; }
+.option strong { font-size: 16px; }
+.face { position: relative; }
+.kind {
+  position: absolute; right: -8px; bottom: -6px; display: grid; place-items: center; width: 28px; height: 28px;
+  border: 3px solid var(--paper); border-radius: 50%; background: var(--button); color: var(--gold);
+}
+.new { flex: none; align-self: center; width: 10px; height: 10px; border-radius: 50%; background: var(--gold-deep); }
+.tag { margin-left: 10px; }
+.more { margin-top: 16px; text-align: center; }
