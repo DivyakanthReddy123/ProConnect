@@ -1,0 +1,49 @@
+/* Black and gold: every color in the app, named by the job it does. */
+:root {
+  --ink: #171613;
+  --muted: #5e594f;
+  --placeholder: #626770;
+  --paper: #ffffff;
+  --wash: #f7f5f0;
+  --selected: #f5ecd6;
+  --line: #e8e5de;
+  --edge: #dfdbd1;
+  --edge-strong: #c4beb0;
+  --edge-input: #bab4a6;
+
+  /* Dark surfaces: menu, sign-in panel, highlight card, toast */
+  --night: #121110;
+  --night-field: #2b2925;
+  --on-night: #ffffff;
+  --on-night-soft: #e0dcd3;
+  --on-night-muted: #bfb9ac;
+  --night-bar: #48433d;
+  --gold: #e8ce8c;
+  --gold-deep: #c19c46;
+  --on-gold: #1a1812;
+
+  /* Buttons, links and small marks */
+  --button: #191815;
+  --button-hover: #3a362d;
+  --button-busy: #544e47;
+  --on-button: #ffffff;
+  --mark: #7d5b14;
+  --icon: #6f5a22;
+  --soft: #f3e6c4;
+  --on-soft: #46370f;
+  --chip: #f3f0e9;
+  --on-chip: #3d392f;
+  --danger: #a3291b;
+  --danger-soft: #fbece8;
+
+  /* Backgrounds behind initials */
+  --tint-0: #f3e6c8;
+  --tint-1: #e3e6ea;
+  --tint-2: #ece7dd;
+  --tint-3: #e9e1ea;
+
+  --font: 'Figtree', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --glide: cubic-bezier(.3, 1.15, .4, 1);
+  --ring: 0 0 0 4px #19181526;
+}

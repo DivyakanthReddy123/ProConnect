@@ -1,0 +1,163 @@
+/* Pages ---------------------------------------------------------------- */
+.page { max-width: 1040px; margin: 0 auto; padding: 40px 32px 64px; }
+.page-narrow { max-width: 760px; }
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 22px;
+}
+.page-head > :first-child { min-width: 0; }
+.section { margin-top: 36px; }
+.section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; }
+
+/* Main column with a smaller one beside it */
+.with-side { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 40px; }
+.with-side > .side-main { flex: 3 1 440px; min-width: 0; }
+.with-side > .side-extra { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; gap: 28px; }
+
+/* List on the left, the chosen item on the right */
+.split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 28px; }
+.split-list { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.split-detail { flex: 1.4 1 340px; min-width: 0; }
+.split-back { display: none; margin: -8px 0 10px -14px; padding: 0 14px; color: var(--mark); }
+
+/* Surfaces ------------------------------------------------------------- */
+.panel { padding: clamp(22px, 3vw, 30px); border: 1px solid var(--edge); border-radius: 24px; background: var(--paper); }
+.night-card { padding: 22px; border-radius: 20px; background: var(--night); color: var(--on-night); }
+.night-card h2 { margin-bottom: 4px; font-size: 18px; overflow-wrap: anywhere; }
+.night-card p { color: var(--on-night-muted); font-size: 15px; }
+.night-card a, .night-card .text-button { color: var(--gold); }
+.night-card :focus-visible { outline-color: var(--gold); }
+
+/* A selectable row (jobs, conversations) */
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  font: 15px/1.5 var(--font);
+  text-align: left;
+  text-decoration: none;
+  transition: background .25s;
+}
+.option strong { font-size: 17px; line-height: 1.35; }
+.option-text { flex: 1; min-width: 0; }
+.option-text > * { display: block; overflow-wrap: anywhere; }
+@media (hover: hover) { .option:hover { background: var(--wash); color: var(--ink); } }
+.option.is-on { background: var(--selected); }
+
+/* A person or job with something to do on the right */
+.row { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-bottom: 1px solid var(--line); }
+.row-text { flex: 1; min-width: 0; font-size: 15px; }
+.row-text strong { font-size: 16px; overflow-wrap: anywhere; }
+.row-text > * { display: block; overflow-wrap: anywhere; }
+.row-end { flex: none; display: flex; align-items: center; gap: 8px; }
+.rows-two { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); column-gap: 40px; }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.facts dt { font-size: 14px; color: var(--muted); }
+.facts dd { font-weight: 600; overflow-wrap: anywhere; }
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--on-soft);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.tag.is-off { background: var(--chip); color: var(--muted); }
+
+.count {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 24px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 24px;
+  text-align: center;
+}
+
+.done {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 50px;
+  background: var(--soft);
+  color: var(--on-soft);
+  font-weight: 600;
+  font-size: 15px;
+}
+.done.is-lg { min-height: 50px; padding: 0 24px; font-size: 16px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Dialogs -------------------------------------------------------------- */
+.dialog {
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  padding: 28px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+}
+.dialog::backdrop { background: #121110a8; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: -8px -10px 14px 0; }
+
+@media (max-width: 860px) {
+  .page { padding-bottom: 116px; }
+  .split-list, .split-detail { flex-basis: 100%; }
+  .split .option { padding-left: 0; padding-right: 0; background: none; }
+  .split.is-open .split-list, .split:not(.is-open) .split-detail { display: none; }
+  .split-back { display: inline-flex; }
+}
+@media (max-width: 560px) {
+  .page { padding: 28px 20px 116px; }
+  /* Beside a name there is room for the icon only */
+  .row-end .can-shrink { justify-content: center; width: 44px; padding: 0; }
+  .row-end .btn-primary { padding: 0 18px; }
+  .row-end .btn-primary app-icon { display: none; }
+  .row-end .words { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .dialog { width: 100%; max-width: 100%; margin: auto 0 0; padding: 24px 20px 28px; border-radius: 24px 24px 0 0; }
+}
+
+/* Sign in and sign up -------------------------------------------------- */
+.door { display: flex; flex-wrap: wrap; min-height: 100vh; }
+.door > app-welcome { flex: 1.1 1 420px; min-width: 0; background: var(--night); color: var(--on-night); }
+.door-form {
+  flex: 1 1 360px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px clamp(24px, 6vw, 88px);
+}
+.door-form h1 { margin-bottom: 6px; font-size: 36px; }
+.door-form .intro { margin-bottom: 30px; }
+.door-form .btn { width: 100%; min-height: 52px; font-size: 16px; }
+.door-form .btn-primary { margin-top: 10px; }
+.door-form .btn-round { width: 44px; min-height: 44px; }
+/* Two fields beside each other where there is room */
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(180px, 36%), 1fr)); column-gap: 14px; }
+@media (max-width: 860px) {
+  .door { flex-direction: column; flex-wrap: nowrap; }
+  .door > app-welcome { flex: none; }
+  .door-form { justify-content: flex-start; padding-top: 36px; }
+}

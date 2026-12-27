@@ -1,0 +1,216 @@
+/* The frame: menu on the left, page on the right ----------------------- */
+.shell { display: flex; align-items: stretch; min-height: 100vh; min-height: 100dvh; }
+.shell > app-navbar { flex: 0 0 240px; min-width: 0; background: var(--night); }
+.shell > main { position: relative; flex: 1 1 0; min-width: 0; outline: 0; }
+
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 50;
+  padding: 12px 20px;
+  border-radius: 24px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-weight: 600;
+  transform: translateY(-80px);
+}
+.skip:focus { transform: none; }
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  height: 100vh;
+  padding: 28px 16px 20px;
+  overflow-y: auto;
+  background: var(--night);
+  color: var(--on-night);
+}
+.side :focus-visible { outline-color: var(--gold); }
+.side a { text-decoration: none; }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--on-night);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+.brand:hover { color: var(--on-night); }
+
+/* Search --------------------------------------------------------------- */
+.find { position: relative; }
+.find-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--night-field);
+  color: var(--on-night-muted);
+  transition: box-shadow .18s;
+}
+.find-box:focus-within { box-shadow: 0 0 0 2px var(--gold); }
+.find-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--on-night); }
+.find-box input::placeholder { color: var(--on-night-muted); }
+.find-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 4;
+  display: none;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--night-field);
+  box-shadow: 0 12px 32px #00000066, 0 0 0 1px var(--night-bar);
+}
+.find:focus-within .find-menu { display: block; animation: rise .25s var(--ease); }
+.find-menu button, .account-menu a, .account-menu button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--on-night-soft);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.find-menu span { min-width: 0; }
+.find-menu button:hover, .account-menu a:hover, .account-menu button:hover,
+.find-menu button:focus-visible, .account-menu a:focus-visible, .account-menu button:focus-visible { background: var(--night-bar); color: var(--on-night); }
+
+/* Places --------------------------------------------------------------- */
+.tabs { position: relative; display: flex; flex-direction: column; }
+.tabs a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: var(--on-night-soft);
+  font-weight: 600;
+  transition: color .25s, background .2s;
+}
+.tabs a.is-on { color: var(--on-gold); }
+.tabs a:not(.is-on):hover, .side-link:not(.is-on):hover { color: var(--on-night); background: var(--night-field); }
+.tabs .count, .side-link .count { margin-left: auto; }
+.tabs a.is-on .count, .side-link.is-on .count { background: var(--on-gold); color: var(--gold); }
+.tabs-mark {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--gold);
+  opacity: 0;
+  transform: translateY(calc(var(--at) * 48px));
+  transition: transform .4s var(--glide), opacity .2s;
+}
+.tabs-mark.is-on { opacity: 1; }
+
+/* Notifications and the account ---------------------------------------- */
+.side-end { display: flex; flex-direction: column; gap: 6px; margin-top: auto; }
+.side-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--on-night-soft);
+  font-weight: 600;
+  text-align: left;
+  transition: background .2s, color .2s;
+}
+.side-link.is-on { background: var(--gold); color: var(--on-gold); }
+.account { position: relative; }
+.account-button { min-height: 60px; padding: 8px 12px; color: var(--on-night); }
+.account-name { flex: 1; min-width: 0; font-size: 15px; line-height: 1.4; }
+.account-name > * { display: block; }
+.account-name small { font-size: 14px; font-weight: 400; color: var(--on-night-muted); }
+.turn { color: var(--on-night-muted); transition: transform .25s; }
+.turn.is-open { transform: rotate(180deg); }
+.account-menu {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 4;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--night-field);
+  box-shadow: 0 12px 32px #00000066, 0 0 0 1px var(--night-bar);
+  animation: rise .25s var(--ease);
+}
+
+@media (max-width: 860px) {
+  /* Whatever gets the focus scrolls clear of the bar at the bottom */
+  html { scroll-padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .shell { flex-direction: column; }
+  .shell > app-navbar { flex: none; }
+  .side { position: relative; z-index: 20; gap: 8px; height: auto; padding: 8px 16px 12px; overflow: visible; }
+  .brand { padding: 0; margin-right: 108px; }
+  .wide-only { display: none !important; }
+
+  .tabs {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: repeat(var(--of), minmax(0, 1fr));
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--night);
+  }
+  .tabs a { flex-direction: column; justify-content: center; gap: 2px; height: 52px; padding: 0; font-size: 12px; }
+  .tabs a:not(.is-on):hover { background: none; }
+  .tabs-mark {
+    top: 6px;
+    left: 8px;
+    right: auto;
+    width: calc((100% - 16px) / var(--of));
+    height: 52px;
+    transform: translateX(calc(var(--at) * 100%));
+  }
+  .tabs .count, .side-link .count {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 5px);
+    min-width: 18px;
+    height: 18px;
+    margin: 0;
+    padding: 0 4px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .side-end { position: absolute; top: 8px; right: 12px; flex-direction: row; gap: 4px; margin: 0; }
+  .side-link { justify-content: center; width: 44px; min-height: 44px; padding: 0; }
+  .side-link .count { left: auto; right: 1px; }
+  .account-menu { top: calc(100% + 8px); bottom: auto; left: auto; width: 220px; }
+}

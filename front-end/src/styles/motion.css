@@ -1,0 +1,35 @@
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+@keyframes pop { 40% { transform: scale(1.35); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes breathe { 50% { opacity: .5; } }
+/* Two names for one movement, so choosing another item plays it again */
+@keyframes swap-a { from { opacity: .2; transform: translateX(12px); } }
+@keyframes swap-b { from { opacity: .2; transform: translateX(12px); } }
+
+.rise { animation: rise .5s var(--ease) backwards; }
+.rise:nth-child(2) { animation-delay: .06s; }
+.rise:nth-child(3) { animation-delay: .12s; }
+.rise:nth-child(4) { animation-delay: .18s; }
+.rise:nth-child(5) { animation-delay: .24s; }
+.rise:nth-child(n + 6) { animation-delay: .3s; }
+.grow { transform-origin: left; animation: grow .9s var(--ease); }
+.pop { animation: pop .38s cubic-bezier(.2, .9, .3, 1.4); }
+.swap-a { animation: swap-a .38s var(--ease); }
+.swap-b { animation: swap-b .38s var(--ease); }
+
+.dialog[open] { animation: rise .35s var(--ease); }
+.dialog[open]::backdrop { animation: fade .25s; }
+
+/* Opens and closes to the height of its content */
+.fold { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s var(--ease); }
+.fold > * { min-height: 0; overflow: hidden; visibility: hidden; transition: visibility .3s; }
+.fold.is-open { grid-template-rows: 1fr; }
+/* Visible right away, so the cursor can go to a field inside even while a slow phone is busy */
+.fold.is-open > * { visibility: visible; transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  *::backdrop { animation: none !important; }
+}
