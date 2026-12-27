@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { map } from 'rxjs/operators';
-import { Job } from '../../model/job';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { lastApplication } from '../../jobs/kept-jobs';
@@ -44,7 +43,7 @@ function forProfessional(me: User): Highlight {
       action: 'See the job', link: '/jobs', query: { job: sent.id }
     };
   }
-  const job = newestJobAlert(me);
+  const job = me.newestJob;
   if (job) {
     return {
       heading: job.title, text: job.companyName ? `New at ${job.companyName}` : 'New on ProConnect',
@@ -52,9 +51,4 @@ function forProfessional(me: User): Highlight {
     };
   }
   return { heading: 'Find your next role', text: 'See who is hiring right now.', action: 'See open jobs', link: '/jobs' };
-}
-
-function newestJobAlert(me: User): Job {
-  const alerts = (me.notifications || []).filter((note) => note.type === 'JOB_POST' && note.new_job && isOpen(note.new_job));
-  return alerts.length ? alerts.sort((a, b) => b.id - a.id)[0].new_job : null;
 }

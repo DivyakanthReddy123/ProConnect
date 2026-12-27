@@ -1,4 +1,4 @@
-<div class="page" *ngIf="{ me: account.me$ | async } as shown">
+<div class="page">
   <ng-container *ngIf="person">
     <header class="rise">
       <svg class="cover" viewBox="0 0 640 140" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
@@ -16,7 +16,7 @@
           <p class="lead" *ngIf="person.currentJob || person.currentCompany">{{ person | roleLine }}</p>
           <p class="where muted">
             <span *ngIf="person.city"><app-icon name="pin" [size]="18"></app-icon>{{ person.city }}</span>
-            <span><app-icon name="network" [size]="18"></app-icon><a *ngIf="mine; else count" routerLink="/network">{{ connections(person, shown.me) }}</a><ng-template #count>{{ connections(person, shown.me) }}</ng-template></span>
+            <span><app-icon name="network" [size]="18"></app-icon><a *ngIf="mine; else count" routerLink="/network">{{ connections(person) }}</a><ng-template #count>{{ connections(person) }}</ng-template></span>
           </p>
         </div>
         <button *ngIf="mine" type="button" class="btn btn-primary btn-lg" (click)="edit()"><app-icon name="edit"></app-icon>Edit profile</button>
@@ -27,14 +27,14 @@
     <div class="with-side rise">
       <div class="side-main">
         <ng-container *ngFor="let part of parts">
-          <section *ngIf="visible(part, shown.me) as entries" [hidden]="!mine && !entries.length">
+          <section *ngIf="mine || person[part.list].length">
             <div class="section-head">
               <h2>{{ part.heading }}</h2>
               <button *ngIf="mine" type="button" class="btn btn-soft" [attr.aria-label]="part.action" (click)="add(part)"><app-icon name="plus"></app-icon>Add</button>
             </div>
-            <p class="muted" *ngIf="mine && !entries.length">{{ part.nothing }}</p>
+            <p class="muted" *ngIf="!person[part.list].length">{{ part.nothing }}</p>
             <ul [class.skills]="part.type === 'SKILL'">
-              <li *ngFor="let entry of entries">
+              <li *ngFor="let entry of person[part.list]">
                 <app-icon *ngIf="part.type !== 'SKILL'" [name]="part.icon"></app-icon>
                 <span>{{ entry.description }}</span>
                 <span class="secret muted small" *ngIf="mine && !entry.isPublic"><app-icon name="lock" [size]="15"></app-icon>{{ part.secret }}</span>
@@ -42,7 +42,7 @@
             </ul>
           </section>
         </ng-container>
-        <p class="muted" *ngIf="shown.me && isEmpty(shown.me)">{{ person.name }} hasn’t added any experience or skills yet.</p>
+        <p class="muted" *ngIf="!mine && isEmpty(person)">{{ person.name }} hasn’t added any experience or skills yet.</p>
       </div>
 
       <aside class="side-extra">

@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
@@ -13,4 +14,18 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     @Query("select case when c.userFollowing.id = :id then c.userFollowed.id else c.userFollowing.id end from Connection c "
             + "where c.isAccepted = true and (c.userFollowing.id = :id or c.userFollowed.id = :id)")
     List<Long> findConnectedIds(@Param("id") Long id);
+
+    /** Someone's connections and requests, sent and received. */
+    @Query("select c from Connection c join fetch c.userFollowing asker join fetch c.userFollowed asked "
+            + "where asker.id = :id or asked.id = :id order by c.id")
+    List<Connection> findAllOf(@Param("id") Long id);
+
+    @Query("select c from Connection c where (c.userFollowing.id = :one and c.userFollowed.id = :other) "
+            + "or (c.userFollowing.id = :other and c.userFollowed.id = :one) order by c.id")
+    List<Connection> findBetween(@Param("one") Long one, @Param("other") Long other);
+
+    /** Who the given people are connected with, as pairs of ids. */
+    @Query("select c.userFollowing.id, c.userFollowed.id from Connection c "
+            + "where c.isAccepted = true and (c.userFollowing.id in :ids or c.userFollowed.id in :ids)")
+    List<Object[]> findPairsAround(@Param("ids") Collection<Long> ids);
 }

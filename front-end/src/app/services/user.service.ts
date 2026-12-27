@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
 import { User } from '../model/user';
 import { UserSettings } from '../model/usersettings';
-import { lightProfile } from '../shared/light';
 import { environment } from '../../environments/environment';
 
 @Injectable({
@@ -19,8 +17,7 @@ export class UserService {
   }
 
   getOtherUser(id: string, otherId: string): Observable<User> {
-    return this.http.get<User>(environment.apiUrl + '/in/' + id + '/user-profile/' + otherId)
-      .pipe(map(lightProfile));
+    return this.http.get<User>(environment.apiUrl + '/in/' + id + '/user-profile/' + otherId);
   }
 
   changeUsername(usersettings: Partial<UserSettings>): Observable<HttpResponse<any>> {

@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { sent } from '../../testing/page';
-import { chat, person } from '../../testing/samples';
+import { person } from '../../testing/samples';
 import { User } from '../model/user';
 import { UserService } from './user.service';
 
@@ -13,15 +13,15 @@ describe('UserService', () => {
     api = TestBed.inject(UserService);
   });
 
-  it('gets my whole record, and only the profile of someone else', () => {
+  it('gets my own record and the profile of someone else', () => {
     let user: User;
     api.getUser('1').subscribe((found) => user = found);
-    sent('GET', '/in/1').flush(person(1, 'Maya Rao', { chats: [chat(1, [], [])] }));
-    expect(user.chats.length).toBe(1);
+    sent('GET', '/in/1').flush(person(1, 'Maya Rao'));
+    expect(user.name).toBe('Maya');
 
     api.getOtherUser('1', '2').subscribe((found) => user = found);
-    sent('GET', '/in/1/user-profile/2').flush(person(2, 'Priya Nair', { website: 'priya.dev', chats: [chat(1, [], [])] }));
-    expect([user.website, user.chats]).toEqual(['priya.dev', undefined]);
+    sent('GET', '/in/1/user-profile/2').flush(person(2, 'Priya Nair'));
+    expect(user.name).toBe('Priya');
   });
 
   it('changes the sign-in details and the profile', () => {

@@ -1,4 +1,3 @@
-import { Connection } from '../model/connection';
 import { Job } from '../model/job';
 import { Post } from '../model/post';
 import { User } from '../model/user';
@@ -16,25 +15,10 @@ export function lightUser(user: User): User {
   return { id, name, surname, username, city, currentJob, currentCompany, profilePicture, roles } as User;
 }
 
-/** A person along with who they know. */
-export function lightNeighbor(user: User): User {
-  const link = (connection: Connection): Connection => ({
-    id: connection.id,
-    isAccepted: connection.isAccepted,
-    userFollowed: lightUser(connection.userFollowed),
-    userFollowing: lightUser(connection.userFollowing)
-  });
-  return {
-    ...lightUser(user),
-    usersFollowing: (user.usersFollowing || []).map(link),
-    userFollowedBy: (user.userFollowedBy || []).map(link)
-  } as User;
-}
-
 /** A person with everything their profile shows. */
 export function lightProfile(user: User): User {
   const { website, github, twitter, workExperience, education, skills } = user;
-  return { ...lightNeighbor(user), website, github, twitter, workExperience, education, skills } as User;
+  return { ...lightUser(user), website, github, twitter, workExperience, education, skills } as User;
 }
 
 export function lightPost(post: Post): Post {

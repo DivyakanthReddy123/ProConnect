@@ -10,11 +10,15 @@ import { User } from '../app/model/user';
 
 export function person(id: number, fullName: string, more: Partial<User> = {}): User {
   const [name, surname] = fullName.split(' ');
-  return { id, name, surname, roles: [role('PROFESSIONAL')], ...more } as User;
+  return {
+    id, name, surname, roles: [role('PROFESSIONAL')], usersFollowing: [], userFollowedBy: [], workExperience: [], education: [], skills: [], ...more
+  } as User;
 }
 
 export const role = (name: string): Role => ({ name } as Role);
 
+/** What the server says about two people, the one who asked first. */
+export const link = (id: number, userFollowing: User, userFollowed: User, isAccepted = false): Connection => ({ id, isAccepted, userFollowing, userFollowed });
 /** I asked them. */
 export const asked = (id: number, userFollowed: User, isAccepted = false): Connection => ({ id, isAccepted, userFollowed } as Connection);
 /** They asked me. */

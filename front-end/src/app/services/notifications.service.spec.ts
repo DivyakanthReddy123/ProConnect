@@ -15,9 +15,4 @@ describe('NotificationsService', () => {
     api.saw(1, 12).subscribe();
     expect(sent('PUT', '/in/1/notifications/seen').request.body).toEqual({ upTo: 12 });
   });
-
-  it('accepts a request to connect', () => {
-    api.acceptConnection(1, 12).subscribe();
-    expect(sent('PUT', '/in/1/notifications/12/accept-connection')).toBeTruthy();
-  });
 });

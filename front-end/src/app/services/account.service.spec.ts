@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { sent, signIn } from '../../testing/page';
-import { asked, askedBy, person } from '../../testing/samples';
+import { asked, askedBy, link, person } from '../../testing/samples';
 import { AuthenticationService } from '../authentication.service';
 import { User } from '../model/user';
 import { AccountService } from './account.service';
@@ -36,23 +36,31 @@ describe('AccountService', () => {
     expect([account.signedIn, account.id, account.startPage]).toEqual([false, null, '/login']);
   });
 
-  it('shows a change at once and loads the record again after a request is accepted', () => {
+  it('shows a change at once', () => {
     start(1, 'PROFESSIONAL');
-    load({ userFollowedBy: [askedBy(3, priya)] });
+    load({});
     account.update({ city: 'Boston' });
     expect(me.city).toBe('Boston');
+  });
 
-    account.accepted(3);
-    expect(me.userFollowedBy[0].isAccepted).toBeTrue();
-    sent('GET', '/in/1').flush(person(1, 'Maya Rao', { city: 'Chicago' }));
-    expect(me.city).toBe('Chicago');
+  it('keeps one link with each person', () => {
+    start(1, 'PROFESSIONAL');
+    const omar = person(5, 'Omar Haddad');
+    // Two requests with Priya, one each way, from before the server put an end to that
+    load({ usersFollowing: [asked(3, priya), asked(6, omar)], userFollowedBy: [askedBy(4, priya)] });
+    account.linked(link(4, priya, me, true));
+    expect(me.usersFollowing.map((each) => each.id)).toEqual([6]);
+    expect(me.userFollowedBy).toEqual([link(4, priya, jasmine.any(Object) as any, true)]);
+
+    account.linked(link(9, me, person(7, 'Ana Diaz')));
+    expect(me.usersFollowing.map((each) => each.id)).toEqual([6, 9]);
   });
 
   it('does not let an older reply undo a change', () => {
     start(1, 'PROFESSIONAL');
     load({});
     account.refresh().subscribe();
-    account.asked(priya);
+    account.linked(link(4, me, priya));
     sent('GET', '/in/1').flush(person(1, 'Maya Rao'));
     expect(me.usersFollowing.length).toBe(1);
     sent('GET', '/in/1').flush(person(1, 'Maya Rao', { city: 'Boston', usersFollowing: [asked(4, priya)] }));

@@ -2,9 +2,10 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, defer, Observable, of } from 'rxjs';
 import { filter, finalize, share, switchMap, take, tap, timeout } from 'rxjs/operators';
 import { AuthenticationService } from '../authentication.service';
+import { Connection } from '../model/connection';
 import { User } from '../model/user';
 import { UserDetails } from '../model/user-details';
-import { lightUser } from '../shared/light';
+import { otherIn } from '../shared/people';
 import { PATIENCE } from './recent.service';
 import { UserService } from './user.service';
 
@@ -77,18 +78,18 @@ export class AccountService {
     }
   }
 
-  /** Someone was asked to connect. */
-  asked(person: User): void {
-    const request = { id: null, isAccepted: false, userFollowed: lightUser(person), userFollowing: null };
-    this.update({ usersFollowing: [...(this.me.value.usersFollowing || []), request] });
-  }
-
-  /** A request was accepted. The server also opened a conversation for it, so the record is loaded again. */
-  accepted(connectionId: number): void {
-    this.update({
-      userFollowedBy: this.me.value.userFollowedBy.map((link) => link.id === connectionId ? { ...link, isAccepted: true } : link)
-    });
-    this.refresh().subscribe({ error: () => null });
+  /** Someone was asked to connect or got a yes. This is now the one link between the two. */
+  linked(link: Connection): void {
+    const me = this.me.value;
+    if (me) {
+      const person = otherIn(link, me.id).id;
+      const others = (links: Connection[]) => (links || []).filter((each) => otherIn(each, me.id).id !== person);
+      const sent = link.userFollowing.id === me.id;
+      this.update({
+        usersFollowing: [...others(me.usersFollowing), ...(sent ? [link] : [])],
+        userFollowedBy: [...others(me.userFollowedBy), ...(sent ? [] : [link])]
+      });
+    }
   }
 
   /** A reply that left the server before a change was made here would undo it, so the record is asked for once more. */

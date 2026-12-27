@@ -1,8 +1,8 @@
 import { Component, Input } from '@angular/core';
+import { Connection } from '../../model/connection';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { NetworkService } from '../../services/network.service';
-import { NotificationsService } from '../../services/notifications.service';
 import { Link, linkBetween } from '../people';
 import { ToastService } from '../toast/toast.service';
 
@@ -22,7 +22,6 @@ export class ConnectComponent {
   constructor(
     public account: AccountService,
     private network: NetworkService,
-    private notifications: NotificationsService,
     private toast: ToastService
   ) {}
 
@@ -36,14 +35,7 @@ export class ConnectComponent {
     }
     const person = this.person;
     this.busy = true;
-    this.network.addNewConnection(me.id, person.id).subscribe(
-      () => {
-        this.busy = false;
-        this.account.asked(person);
-        this.toast.success(`Request sent to ${person.name}`);
-      },
-      () => this.fail()
-    );
+    this.network.connect(me.id, person.id).subscribe((link) => this.done(person, link), () => this.fail());
   }
 
   accept(me: User, connectionId: number): void {
@@ -52,14 +44,13 @@ export class ConnectComponent {
     }
     const person = this.person;
     this.busy = true;
-    this.notifications.acceptConnection(me.id, connectionId).subscribe(
-      () => {
-        this.busy = false;
-        this.account.accepted(connectionId);
-        this.toast.success(`You and ${person.name} are now connected`);
-      },
-      () => this.fail()
-    );
+    this.network.accept(me.id, connectionId).subscribe((link) => this.done(person, link), () => this.fail());
+  }
+
+  private done(person: User, link: Connection): void {
+    this.busy = false;
+    this.account.linked(link);
+    this.toast.success(link.isAccepted ? `You and ${person.name} are now connected` : `Request sent to ${person.name}`);
   }
 
   private fail(): void {

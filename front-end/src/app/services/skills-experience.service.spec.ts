@@ -7,7 +7,9 @@ describe('SkillsExperienceService', () => {
   it('adds an entry to the profile', () => {
     TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
     const skill = { type: 'SKILL', description: 'Research', isPublic: 1 };
-    TestBed.inject(SkillsExperienceService).addSkill(skill, 1).subscribe();
-    expect(sent('PUT', '/in/1/profile/new-info').request.body).toBe(skill);
+    TestBed.inject(SkillsExperienceService).add(skill, 1).subscribe((entry) => expect(entry.id).toBe(7));
+    const request = sent('PUT', '/in/1/profile/new-info');
+    expect(request.request.body).toBe(skill);
+    request.flush({ ...skill, id: 7 });
   });
 });

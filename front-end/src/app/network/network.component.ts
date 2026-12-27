@@ -1,12 +1,13 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { combineLatest, of, Subscription } from 'rxjs';
-import { catchError, distinctUntilChanged, map, switchMap, take, tap } from 'rxjs/operators';
+import { of, Subscription } from 'rxjs';
+import { catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
+import { Suggestion } from '../model/suggestion';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
 import { NetworkService } from '../services/network.service';
 import { RecentService } from '../services/recent.service';
-import { connectionsOf, matchPeople, peopleToMeet, requestsTo, Suggestion } from '../shared/people';
+import { connectionsOf, requestsTo } from '../shared/people';
 
 const STEP = 10;
 
@@ -49,9 +50,9 @@ export class NetworkComponent implements OnInit, OnDestroy {
       switchMap((query) => this.find(query))
     ).subscribe((people) => this.results = people);
 
-    // My own record as it was when the page opened: someone you just asked stays in the list
-    combineLatest([this.account.me$.pipe(take(1)), this.recent.load('network', this.network.getNetwork(this.account.id))])
-      .subscribe(([me, network]) => this.suggestions = peopleToMeet(me, network).slice(0, 8), () => null);
+    // Someone you just asked stays in the list with the words "Request sent"
+    this.recent.load('suggestions', this.network.getSuggestions(this.account.id))
+      .subscribe((suggestions) => this.suggestions = suggestions, () => null);
   }
 
   ngOnDestroy(): void {
@@ -93,8 +94,6 @@ export class NetworkComponent implements OnInit, OnDestroy {
       return of([] as User[]);
     }
     return this.network.search(this.account.id, words).pipe(
-      // It sends back nearly everyone, so the matching happens here
-      map((people) => matchPeople(people.filter((person) => person.id !== this.account.id), words)),
       catchError(() => {
         this.failed = true;
         return of([] as User[]);

@@ -1,10 +1,8 @@
 import { Component, OnInit } from '@angular/core';
-import { combineLatest } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Suggestion } from '../../model/suggestion';
 import { AccountService } from '../../services/account.service';
 import { NetworkService } from '../../services/network.service';
 import { RecentService } from '../../services/recent.service';
-import { peopleToMeet, Suggestion } from '../../shared/people';
 
 /** People the member's connections know. */
 @Component({
@@ -39,9 +37,9 @@ export class SuggestionsComponent implements OnInit {
   constructor(private account: AccountService, private network: NetworkService, private recent: RecentService) {}
 
   ngOnInit(): void {
-    // My own record as it was when the page opened: someone you just asked stays in the list with a check mark
-    combineLatest([this.account.me$.pipe(take(1)), this.recent.load('network', this.network.getNetwork(this.account.id))])
-      .subscribe(([me, network]) => this.people = peopleToMeet(me, network).slice(0, 3), () => this.people = this.people || []);
+    // Someone you just asked stays in the list with a check mark
+    this.recent.load('suggestions', this.network.getSuggestions(this.account.id))
+      .subscribe((people) => this.people = people.slice(0, 3), () => this.people = this.people || []);
   }
 
   byUser(_: number, suggestion: Suggestion): number {

@@ -2,8 +2,6 @@ import { Picture } from './picture';
 import { Role } from './role';
 import { SkillsAndExperience } from './skills-experience';
 import { Connection } from './connection';
-import { Chat } from './chat';
-import { Notification } from './notification';
 import { Job } from './job';
 
 export class User {
@@ -22,15 +20,17 @@ export class User {
   currentCompany: string;
   usersFollowing:  Array<Connection> = new Array<Connection>();
   userFollowedBy:  Array<Connection> = new Array<Connection>();
-  numOfConnections: number;
+  /** On someone else's profile: how many people they know, and how many of those I know too. */
+  connections: number;
+  shared: number;
   education: Array <SkillsAndExperience> = new Array <SkillsAndExperience>();
   workExperience: Array <SkillsAndExperience> = new Array <SkillsAndExperience>();
   skills: Array <SkillsAndExperience> = new Array <SkillsAndExperience>();
   website: string;
   twitter: string;
   github: string;
-  chats: Array <Chat> = new Array <Chat>();
-  notifications: Array <Notification> = new Array <Notification>();
   jobsCreated: Array <Job> = new Array <Job>();
+  /** On my own record: the latest job someone can apply to. */
+  newestJob: Job;
 
 }

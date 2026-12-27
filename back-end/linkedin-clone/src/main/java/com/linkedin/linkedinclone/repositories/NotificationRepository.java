@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 
@@ -25,6 +24,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("update Notification n set n.isShown = true where n.user.id = :userId and n.id <= :upTo and n.isShown = false")
     void markSeen(@Param("userId") Long userId, @Param("upTo") Long upTo);
 
-    @Query("SELECT n FROM Notification n WHERE n.connection_request.id  = :id ")
-    Optional<Notification> findByConnectionId(@Param("id") Long id);
+    @Modifying
+    @Query("update Notification n set n.isShown = true where n.connection_request.id = :connectionId")
+    void markAnswered(@Param("connectionId") Long connectionId);
 }

@@ -1,19 +1,23 @@
 package com.linkedin.linkedinclone.controllers;
 
-import com.linkedin.linkedinclone.services.PictureService;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.linkedin.linkedinclone.dto.EntryView;
+import com.linkedin.linkedinclone.dto.MeView;
+import com.linkedin.linkedinclone.dto.NewEntry;
 import com.linkedin.linkedinclone.dto.NewUserInfo;
-import com.linkedin.linkedinclone.enumerations.SkillType;
-import com.linkedin.linkedinclone.model.SkillsAndExperience;
+import com.linkedin.linkedinclone.dto.ProfileChanges;
+import com.linkedin.linkedinclone.dto.ProfileView;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.Role;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.repositories.RoleRepository;
-import com.linkedin.linkedinclone.repositories.SkillsAndExperienceRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import com.linkedin.linkedinclone.security.SecurityConstants;
+import com.linkedin.linkedinclone.services.PeopleService;
+import com.linkedin.linkedinclone.services.PictureService;
+import com.linkedin.linkedinclone.services.ProfileService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -23,6 +27,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.Valid;
 import java.io.IOException;
 import java.util.*;
 
@@ -34,7 +39,8 @@ public class UserController {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final PictureService pictureService;
-    private final SkillsAndExperienceRepository skillsAndExperienceRepository;
+    private final PeopleService peopleService;
+    private final ProfileService profileService;
 
     @Autowired
     private final BCryptPasswordEncoder encoder;
@@ -88,69 +94,27 @@ public class UserController {
 
     @CrossOrigin(origins = "*")
     @GetMapping("/in/{id}")
-    public User getProfile(@PathVariable Long id) {
-        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        return user;
+    public MeView getProfile(@PathVariable Long id) {
+        return peopleService.me(id);
     }
 
     @CrossOrigin(origins = "*")
-    @GetMapping("/in/{id}/user-profile/{otherId}")
-    public User getPersonalProfile(@PathVariable Long id,@PathVariable Long otherId) {
-        User user = userRepository.findById(otherId).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        return user;
+    @GetMapping({"/in/{id}/user-profile/{otherId}", "/in/{id}/profile/{otherId}"})
+    public ProfileView getPersonalProfile(@PathVariable Long id, @PathVariable Long otherId) {
+        return peopleService.profile(id, otherId);
     }
 
     @CrossOrigin(origins = "*")
     @PutMapping("/in/{id}/profile/new-info")
-    public ResponseEntity informPersonalProfile(@PathVariable Long id, @RequestBody SkillsAndExperience skill) {
-        System.out.println("\n\n> informPersonalProfile");
-        System.out.println(skill);
-        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        Set<SkillsAndExperience> skillsList;
-        if(skill.getType() == SkillType.EXPERIENCE){
-            skill.setUserExp(user);
-        } else if(skill.getType() == SkillType.SKILL) {
-            skill.setUserSk(user);
-        } else if(skill.getType() == SkillType.EDUCATION) {
-            skill.setUserEdu(user);
-        }
-
-        skillsAndExperienceRepository.save(skill);
-        System.out.println(user);
-        System.out.println("> All changes made with success!");
-        return ResponseEntity.ok("\"All changes made with success!\"");
+    public EntryView informPersonalProfile(@PathVariable Long id, @Valid @RequestBody NewEntry entry) {
+        return profileService.add(id, entry);
     }
 
     @CrossOrigin(origins = "*")
     @PutMapping("/in/{id}/editJob")
-    public ResponseEntity editUserJob(@PathVariable Long id, @RequestBody User user) {
-
-        System.out.println("\n\n> Edit User's Job");
-        User newUser = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-
-        if(user.getCurrentJob()!= null )
-            newUser.setCurrentJob(user.getCurrentJob());
-        if(user.getCurrentCompany()!= null)
-            newUser.setCurrentCompany(user.getCurrentCompany());
-        if(user.getCity()!= null)
-            newUser.setCity(user.getCity());
-        if(user.getWebsite()!= null )
-            newUser.setWebsite(user.getWebsite());
-        if(user.getGithub()!= null )
-            newUser.setGithub(user.getGithub());
-        if(user.getTwitter()!= null )
-            newUser.setTwitter(user.getTwitter());
-
-        userRepository.save(newUser);
+    public ResponseEntity<String> editUserJob(@PathVariable Long id, @Valid @RequestBody ProfileChanges changes) {
+        profileService.change(id, changes);
         return ResponseEntity.ok("\"All changes made with success!\"");
-    }
-
-    @CrossOrigin(origins = "*")
-    @GetMapping("/in/{id}/profile/{otherUserId}")
-    public User showProfile(@PathVariable Long id, @PathVariable Long otherUserId) {
-        User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        User userPreview = userRepository.findById(otherUserId).orElseThrow(() -> new UserNotFoundException("User with id "+otherUserId+"doesn't exist"));
-        return userPreview;
     }
 
     @CrossOrigin(origins = "*")

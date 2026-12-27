@@ -1,34 +1,37 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { sent } from '../../testing/page';
-import { asked, person } from '../../testing/samples';
-import { User } from '../model/user';
+import { link, person } from '../../testing/samples';
 import { NetworkService } from './network.service';
 
 describe('NetworkService', () => {
-  const [priya, tomas] = [person(2, 'Priya Nair'), person(3, 'Tomas Berg')];
+  const [me, priya] = [person(1, 'Maya Rao'), person(2, 'Priya Nair')];
   let api: NetworkService;
-  let people: User[];
+  let found: any;
 
   beforeEach(() => {
     TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
     api = TestBed.inject(NetworkService);
   });
 
-  it('gets my connections along with who they know', () => {
-    api.getNetwork(1).subscribe((found) => people = found);
-    sent('GET', '/in/1/network').flush([{ ...priya, usersFollowing: [asked(9, tomas, true)] }]);
-    expect(people[0].usersFollowing[0].userFollowed.name).toBe('Tomas');
+  it('gets the people I may know', () => {
+    api.getSuggestions(1).subscribe((suggestions) => found = suggestions);
+    sent('GET', '/in/1/network/suggestions').flush([{ user: priya, shared: 2 }]);
+    expect(found).toEqual([{ user: priya, shared: 2 }]);
   });
 
   it('searches for words that are safe in an address', () => {
-    api.search(1, 'josé garcía').subscribe((found) => people = found);
+    api.search(1, 'josé garcía').subscribe((people) => found = people);
     sent('GET', '/in/1/search/jos%C3%A9%20garc%C3%ADa').flush([priya]);
-    expect(people.length).toBe(1);
+    expect(found.length).toBe(1);
   });
 
-  it('asks someone to connect', () => {
-    api.addNewConnection(1, 3).subscribe();
-    expect(sent('PUT', '/in/1/new-connection/3')).toBeTruthy();
+  it('asks someone to connect and accepts a request', () => {
+    api.connect(1, 2).subscribe((connection) => found = connection);
+    sent('PUT', '/in/1/new-connection/2').flush(link(3, me, priya));
+    expect(found.isAccepted).toBeFalse();
+    api.accept(1, 4).subscribe((connection) => found = connection);
+    sent('PUT', '/in/1/notifications/4/accept-connection').flush(link(4, priya, me, true));
+    expect(found.isAccepted).toBeTrue();
   });
 });

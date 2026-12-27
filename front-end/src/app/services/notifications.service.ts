@@ -17,8 +17,4 @@ export class NotificationsService {
   saw(userId: number, upTo: number): Observable<void> {
     return this.http.put<void>(`${environment.apiUrl}/in/${userId}/notifications/seen`, { upTo });
   }
-
-  acceptConnection(userId: number, connectionId: number): Observable<string> {
-    return this.http.put<string>(`${environment.apiUrl}/in/${userId}/notifications/${connectionId}/accept-connection`, {});
-  }
 }

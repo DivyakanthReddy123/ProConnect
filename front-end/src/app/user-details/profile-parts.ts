@@ -1,4 +1,3 @@
-import { SkillsAndExperience } from '../model/skills-experience';
 import { User } from '../model/user';
 import { IconName } from '../shared/icon/icon.component';
 
@@ -35,13 +34,6 @@ export const PROFILE_PARTS: ProfilePart[] = [
     secret: 'You and your connections', added: 'Skill added'
   }
 ];
-
-/** What this visitor may see, in the order it was added. Private skills are shared with connections. */
-export function visibleEntries(person: User, part: ProfilePart, mine: boolean, connected: boolean): SkillsAndExperience[] {
-  return (person[part.list] || [])
-    .filter((entry) => mine || entry.isPublic === 1 || (part.type === 'SKILL' && connected))
-    .sort((a, b) => (a.id || Infinity) - (b.id || Infinity));
-}
 
 export const isRecruiter = (person: User): boolean => (person.roles || []).some((role) => role.name === 'RECRUITER');
 

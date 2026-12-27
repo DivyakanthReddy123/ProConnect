@@ -1,23 +1,15 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import {HttpClient, HttpHeaders, HttpResponse} from '@angular/common/http';
-import {BehaviorSubject, Observable} from 'rxjs';
-import { SkillsAndExperience } from '../model/skills-experience';
-import { User } from '../model/user';
+import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { SkillsAndExperience } from '../model/skills-experience';
 
-const httpOptions = {
-  headers: new HttpHeaders({ 'Content-Type': 'application/json', Accept: 'application/json' })
-};
-
-@Injectable({
-  providedIn: 'root'
-})
+/** The jobs, schools and skills on my profile. */
+@Injectable({ providedIn: 'root' })
 export class SkillsExperienceService {
-
   constructor(private http: HttpClient) {}
 
-  addSkill(skillsexperience: SkillsAndExperience ,userId: number): Observable <HttpResponse<string>>{
-    return this.http.put<string>(environment.apiUrl + '/in/' + userId.toString() + '/profile/new-info', skillsexperience, {observe : 'response'});
+  add(entry: SkillsAndExperience, userId: number): Observable<SkillsAndExperience> {
+    return this.http.put<SkillsAndExperience>(`${environment.apiUrl}/in/${userId}/profile/new-info`, entry);
   }
-  
 }

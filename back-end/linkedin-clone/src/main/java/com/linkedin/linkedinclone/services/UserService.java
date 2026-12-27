@@ -19,25 +19,7 @@ public class UserService {
     private final PostRepository postRepository;
     private final CommentRepository commentRepository;
     private final NotificationRepository notificationRepository;
-    private final ConnectionRepository connectionRepository;
     private final InterestReactionRepository interestReactionRepository;
-    private final NotificationDeliveryService notificationDeliveryService;
-
-    /* --------- NETWORK --------- */
-
-    public void newConnection(User user,Long userFollowingId) {
-        System.out.println(user.getId()+" wants to connect with "+userFollowingId);
-        User userToBeFollowed = userRepository.findById(userFollowingId).orElseThrow(()-> new UserNotFoundException("Id: "+userFollowingId));
-        Connection newConnection = new Connection(user,userToBeFollowed);
-        Notification notification = new Notification(CONNECTION_REQUEST,userToBeFollowed,newConnection);
-
-        System.out.println("Save connection");
-        System.out.println(notification);
-        System.out.println(newConnection);
-        notificationRepository.save(notification);
-        connectionRepository.save(newConnection);
-        notificationDeliveryService.sendConnectionRequestNotification(user, userToBeFollowed);
-    }
 
     /* --------- FEED --------- */
 
@@ -95,32 +77,6 @@ public class UserService {
             notificationRepository.save(notification);
         }
         commentRepository.save(comment);
-    }
-
-    public Set<User> getUserNetwork(User currentUser) {
-        Set<User> network = new HashSet<>();
-
-        Set<Connection> connectionsFollowing = currentUser.getUsersFollowing();
-        System.out.println("connectionsFollowing");
-        for(Connection con: connectionsFollowing) {
-            if(con.getIsAccepted()){
-                User userinNetwork = con.getUserFollowed();
-                System.out.println(userinNetwork.getName());
-                network.add(userinNetwork);
-            }
-        }
-
-        Set<Connection> connectionsFollowedBy = currentUser.getUserFollowedBy();
-        System.out.println("connectionsFollowedBy");
-        for(Connection con: connectionsFollowedBy) {
-            if(con.getIsAccepted()){
-                User userinNetwork = con.getUserFollowing();
-                System.out.println(userinNetwork.getName());
-                network.add(userinNetwork);
-            }
-        }
-
-        return network;
     }
 
     public List<User> getAllUsers(){

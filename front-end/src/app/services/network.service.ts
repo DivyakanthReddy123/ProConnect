@@ -1,34 +1,31 @@
-import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { User } from '../model/user';
-import { lightNeighbor, lightUser } from '../shared/light';
 import { environment } from '../../environments/environment';
+import { Connection } from '../model/connection';
+import { Suggestion } from '../model/suggestion';
+import { User } from '../model/user';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class NetworkService {
-
   constructor(private http: HttpClient) {}
 
-  addNewConnection(userId: number,connId: number): Observable<string> {
-    return this.http.put<string>(environment.apiUrl + '/in/' + userId.toString() + '/new-connection/' + connId.toString(), {observe : 'response'});
+  /** People by name, work or city. */
+  search(userId: number, words: string): Observable<User[]> {
+    return this.http.get<User[]>(`${environment.apiUrl}/in/${userId}/search/${encodeURIComponent(words)}`);
   }
 
-  getNetwork(userId: number): Observable<User[]> {
-    return this.http.get<User[]>(environment.apiUrl + '/in/' + userId.toString() + '/network')
-      .pipe(map((people) => people.map(lightNeighbor)));
+  /** People my connections know and I do not, the best known first. */
+  getSuggestions(userId: number): Observable<Suggestion[]> {
+    return this.http.get<Suggestion[]>(`${environment.apiUrl}/in/${userId}/network/suggestions`);
   }
 
-  search(userId: number,searchQuery: string): Observable<User[]> {
-    return this.http.get<User[]>(environment.apiUrl + '/in/' + userId.toString() + '/search/' + encodeURIComponent(searchQuery))
-      .pipe(map((people) => people.map(lightUser)));
+  /** Asks someone to connect. If they asked first, this is a yes. */
+  connect(userId: number, otherId: number): Observable<Connection> {
+    return this.http.put<Connection>(`${environment.apiUrl}/in/${userId}/new-connection/${otherId}`, {});
   }
 
-  hasSendRequest(mainUserId: number, otherUserId: number): Observable<boolean>{
-    return this.http.get<boolean>(environment.apiUrl + '/in/' + mainUserId.toString() + '/request/'+otherUserId.toString());
+  accept(userId: number, connectionId: number): Observable<Connection> {
+    return this.http.put<Connection>(`${environment.apiUrl}/in/${userId}/notifications/${connectionId}/accept-connection`, {});
   }
-
 }

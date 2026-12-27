@@ -1,9 +1,8 @@
 import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { EMPTY, Observable, Subscription } from 'rxjs';
-import { catchError, distinctUntilChanged, map, switchMap, take } from 'rxjs/operators';
-import { SkillsAndExperience } from '../model/skills-experience';
+import { EMPTY, merge, Observable, Subject, Subscription } from 'rxjs';
+import { catchError, distinctUntilChanged, map, skip, startWith, switchMap, take } from 'rxjs/operators';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
 import { RecentService } from '../services/recent.service';
@@ -13,7 +12,7 @@ import { DialogComponent } from '../shared/dialog/dialog.component';
 import { focusFirstProblem, problemWith } from '../shared/forms';
 import { connectionsOf, linkBetween } from '../shared/people';
 import { ToastService } from '../shared/toast/toast.service';
-import { contactOf, isRecruiter, ProfilePart, PROFILE_PARTS, visibleEntries } from './profile-parts';
+import { contactOf, isRecruiter, ProfilePart, PROFILE_PARTS } from './profile-parts';
 
 type Details = Pick<User, 'currentJob' | 'currentCompany' | 'city' | 'website' | 'github' | 'twitter'>;
 
@@ -44,6 +43,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
 
   @ViewChild('editor') private editor: DialogComponent;
   @ViewChild('adder') private adder: DialogComponent;
+  private readonly retry = new Subject<void>();
   private id: number;
   private subscription: Subscription;
 
@@ -63,7 +63,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
       switchMap((id) => {
         this.id = id;
         this.mine = id === this.account.id;
-        return this.find();
+        return this.retry.pipe(startWith(null as void), switchMap(() => this.find()));
       })
     ).subscribe((person) => this.person = person);
   }
@@ -73,23 +73,17 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   }
 
   again(): void {
-    this.find().subscribe((person) => this.person = person);
+    this.retry.next();
   }
 
-  connections(person: User, me: User): string {
-    const theirs = connectionsOf(person);
-    const all = `${theirs.length} connection${theirs.length === 1 ? '' : 's'}`;
-    const known = new Set(this.mine || !me ? [] : connectionsOf(me).map((user) => user.id));
-    const shared = theirs.filter((user) => known.has(user.id)).length;
-    return shared ? `${all}, ${shared} shared` : all;
+  connections(person: User): string {
+    const count = this.mine ? connectionsOf(person).length : person.connections;
+    const all = `${count} connection${count === 1 ? '' : 's'}`;
+    return !this.mine && person.shared ? `${all}, ${person.shared} shared` : all;
   }
 
-  visible(part: ProfilePart, me: User): SkillsAndExperience[] {
-    return visibleEntries(this.person, part, this.mine, linkBetween(me, this.person.id).state === 'connected');
-  }
-
-  isEmpty(me: User): boolean {
-    return !this.mine && this.parts.every((part) => !this.visible(part, me).length);
+  isEmpty(person: User): boolean {
+    return this.parts.every((part) => !person[part.list].length);
   }
 
   edit(): void {
@@ -127,10 +121,10 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     const part = this.part;
     const entry = { ...this.entry, description: this.entry.description.trim(), type: part.type };
     this.saving = true;
-    this.entries.addSkill(entry, this.account.id).subscribe(
+    this.entries.add(entry, this.account.id).subscribe(
       // My own list, because someone else's profile may be open by now
-      () => this.account.me$.pipe(take(1)).subscribe((me) =>
-        this.saved(this.adder, { [part.list]: [...(me[part.list] || []), entry] }, part.added)),
+      (added) => this.account.me$.pipe(take(1)).subscribe((me) =>
+        this.saved(this.adder, { [part.list]: [...me[part.list], added] }, part.added)),
       (error) => this.fail(error)
     );
   }
@@ -160,9 +154,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   private find(): Observable<User> {
     this.person = null;
     this.problem = null;
-    const person$ = this.mine ? this.account.load()
-      : this.recent.load(`person.${this.id}`, this.users.getOtherUser(String(this.account.id), String(this.id)));
-    return person$.pipe(
+    return (this.mine ? this.account.load() : this.someoneElse(this.id)).pipe(
       catchError((error) => {
         if (!this.person) {
           this.problem = error && error.status === 404 ? 'missing' : 'failed';
@@ -170,5 +162,12 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
         return EMPTY;
       })
     );
+  }
+
+  /** People show more to their connections, so a profile is loaded again once we are connected. */
+  private someoneElse(id: number): Observable<User> {
+    const latest = this.recent.load(`person.${id}`, this.users.getOtherUser(String(this.account.id), String(id)));
+    const connected = this.account.me$.pipe(map((me) => linkBetween(me, id).state === 'connected'), distinctUntilChanged(), skip(1));
+    return merge(latest, connected.pipe(switchMap(() => latest)));
   }
 }

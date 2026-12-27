@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { Page, play, setUp, signIn } from '../../testing/page';
-import { asked, job, person, post } from '../../testing/samples';
+import { job, person, post } from '../../testing/samples';
 import { CreatePostComponent } from '../create-post/create-post.component';
 import { keepApplication } from '../jobs/kept-jobs';
 import { Post } from '../model/post';
@@ -57,9 +57,8 @@ describe('FeedComponent', () => {
 
   it('suggests people my connections know', play(() => {
     open();
-    page.load(person(1, 'Maya Rao', { usersFollowing: [asked(9, priya, true)] }));
-    page.answer('GET', '/in/1/network', [{ ...priya, usersFollowing: [asked(8, tomas, true)] }]);
-    expect(page.texts('app-suggestions li strong')).toEqual(['Tomas Berg']);
+    page.load(me).answer('GET', '/in/1/network/suggestions', [tomas, priya, person(4, 'Grace Kim'), person(5, 'Ben Lee')].map((user) => ({ user, shared: 1 })));
+    expect(page.texts('app-suggestions li strong')).toEqual(['Tomas Berg', 'Priya Nair', 'Grace Kim']);
   }));
 
   it('says how the last application is doing', play(() => {
@@ -70,6 +69,14 @@ describe('FeedComponent', () => {
     expect(page.find('app-highlight').innerText).toContain('Your application to Northwind');
     page.press('See the job');
     expect(page.address).toBe('/jobs?job=5');
+  }));
+
+  it('points out the newest job to someone who hasn’t applied yet', play(() => {
+    open();
+    page.load(person(1, 'Maya Rao', { newestJob: job(6, 'Writer', { companyName: 'Lumen Health' }) }));
+    expect(page.find('app-highlight').innerText).toContain('New at Lumen Health');
+    page.press('See the job');
+    expect(page.address).toBe('/jobs?job=6');
   }));
 
   it('tells recruiters how many jobs they have open', play(() => {

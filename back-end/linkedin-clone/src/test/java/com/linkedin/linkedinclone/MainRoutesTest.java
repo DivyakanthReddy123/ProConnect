@@ -6,7 +6,6 @@ import org.springframework.http.HttpHeaders;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What people do most, from signing up to getting an answer. */
 class MainRoutesTest extends ApiTest {
@@ -84,6 +83,6 @@ class MainRoutesTest extends ApiTest {
         maya.connectWith(omar);
 
         assertEquals("[Omar]", all(maya.get("/in/{me}/network").body(), "name").toString());
-        assertTrue(maya.get("/in/{me}/user-profile/" + omar.id).body().get("userFollowedBy").size() == 1);
+        assertEquals(1, maya.get("/in/{me}/user-profile/" + omar.id).body().get("connections").asInt());
     }
 }
