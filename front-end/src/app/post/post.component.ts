@@ -1,13 +1,7 @@
-import { Component, ElementRef, Input, OnChanges, OnInit, ViewChild } from '@angular/core';
-import { take } from 'rxjs/operators';
-import { Comment } from '../model/comment';
-import { InterestReaction } from '../model/interestReaction';
-import { Post } from '../model/post';
-import { User } from '../model/user';
+import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { Likes, Post } from '../model/post';
 import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
-import { oldestFirst } from '../shared/dates';
-import { lightUser } from '../shared/light';
 import { ToastService } from '../shared/toast/toast.service';
 
 /** One post in the feed, with its likes and comments. */
@@ -16,14 +10,12 @@ import { ToastService } from '../shared/toast/toast.service';
   templateUrl: './post.component.html',
   styleUrls: ['./post.component.css']
 })
-export class PostComponent implements OnInit, OnChanges {
+export class PostComponent implements OnInit {
   /** The most the server keeps. */
   readonly longest = 255;
   @Input() post: Post;
   /** Opened from a notification: brings the post into view with its comments. */
   @Input() wanted = false;
-  comments: Comment[] = [];
-  liked = false;
   /** Plays the small jump of the heart, only when it was just pressed. */
   popped = false;
   open = false;
@@ -44,17 +36,8 @@ export class PostComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnChanges(): void {
-    this.liked = this.likes.some((like) => like.userMadeBy && like.userMadeBy.id === this.account.id);
-    this.comments = [...(this.post.comments || [])].sort(oldestFirst);
-  }
-
-  get likes(): InterestReaction[] {
-    return this.post.interestReactions || [];
-  }
-
   get commentsLabel(): string {
-    const count = this.comments.length;
+    const count = this.post.comments.length;
     return count ? `${count} comment${count === 1 ? '' : 's'}` : 'Comment';
   }
 
@@ -62,15 +45,18 @@ export class PostComponent implements OnInit, OnChanges {
     if (this.liking) {
       return;
     }
-    const before = this.liked;
+    const { liked, likes } = this.post;
     this.liking = true;
-    this.popped = !before;
-    this.setLiked(!before);
-    this.feed.addPostReaction(this.post.id, this.account.id).subscribe(
-      () => this.liking = false,
+    this.popped = !liked;
+    this.show({ liked: !liked, likes: likes + (liked ? -1 : 1) });
+    this.feed.like(this.account.id, this.post.id).subscribe(
+      (now) => {
+        this.liking = false;
+        this.show(now);
+      },
       () => {
         this.liking = false;
-        this.setLiked(before);
+        this.show({ liked, likes });
         this.toast.error('That didn’t work. Please try again.');
       }
     );
@@ -79,25 +65,22 @@ export class PostComponent implements OnInit, OnChanges {
   toggleComments(): void {
     this.open = !this.open;
     this.opened = true;
-    if (this.open && !this.comments.length) {
+    if (this.open && !this.post.comments.length) {
       setTimeout(() => this.field.nativeElement.focus({ preventScroll: true }), 60);
     }
   }
 
   send(): void {
-    const comment = new Comment();
-    comment.content = this.comment.trim();
-    comment.timestamp = new Date();
-    if (!comment.content || this.sending) {
+    const content = this.comment.trim();
+    if (!content || this.sending) {
       return;
     }
     this.sending = true;
-    this.feed.addNewComment(this.account.id, this.post.id, comment).subscribe(
-      () => {
+    this.feed.addComment(this.account.id, this.post.id, content).subscribe(
+      (comment) => {
         this.sending = false;
         this.comment = '';
-        this.account.me$.pipe(take(1)).subscribe((me) =>
-          this.post.comments = this.comments = [...this.comments, { ...comment, userMadeBy: lightUser(me) }]);
+        this.post.comments = [...this.post.comments, comment];
       },
       () => {
         this.sending = false;
@@ -106,10 +89,7 @@ export class PostComponent implements OnInit, OnChanges {
     );
   }
 
-  private setLiked(liked: boolean): void {
-    const others = this.likes.filter((like) => !like.userMadeBy || like.userMadeBy.id !== this.account.id);
-    const mine = { id: null, post: null, userMadeBy: { id: this.account.id } as User };
-    this.liked = liked;
-    this.post.interestReactions = liked ? [...others, mine] : others;
+  private show(likes: Likes): void {
+    Object.assign(this.post, likes);
   }
 }

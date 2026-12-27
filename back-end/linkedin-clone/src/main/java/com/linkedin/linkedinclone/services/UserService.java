@@ -9,75 +9,11 @@ import org.springframework.stereotype.Service;
 
 import java.util.*;
 
-import static com.linkedin.linkedinclone.enumerations.NotificationType.*;
-
 @Service
 @AllArgsConstructor
 public class UserService {
 
     private final UserRepository userRepository;
-    private final PostRepository postRepository;
-    private final CommentRepository commentRepository;
-    private final NotificationRepository notificationRepository;
-    private final InterestReactionRepository interestReactionRepository;
-
-    /* --------- FEED --------- */
-
-    public Set<Post> getFeedPosts(User user) {
-        Set<Post> feedPosts = new HashSet<>();
-        feedPosts.addAll(user.getPosts());
-
-        Set<Connection> connections = user.getUsersFollowing();
-        for(Connection con: connections) {
-            if(con.getIsAccepted()){
-                User userFollowing = con.getUserFollowed();
-                feedPosts.addAll(userFollowing.getPosts());
-
-                Set<InterestReaction> interestReactions = userFollowing.getInterestReactions();
-
-                for(InterestReaction ir: interestReactions){
-                    feedPosts.add(ir.getPost());
-                }
-            }
-        }
-
-        connections = user.getUserFollowedBy();
-        for(Connection con: connections) {
-            if(con.getIsAccepted()){
-                User userFollowing = con.getUserFollowing();
-                feedPosts.addAll(userFollowing.getPosts());
-
-                Set<InterestReaction> interestReactions = userFollowing.getInterestReactions();
-
-                for(InterestReaction ir: interestReactions){
-                    feedPosts.add(ir.getPost());
-                }
-            }
-        }
-
-        return feedPosts;
-    }
-
-    public void newPostInterested(User user, Post post) {
-        InterestReaction newReaction = new InterestReaction(user,post);
-        User postOwner = post.getOwner();
-        if(postOwner!=user){
-            Notification notification = new Notification(INTEREST,postOwner,newReaction);
-            notificationRepository.save(notification);
-        }
-        interestReactionRepository.save(newReaction);
-    }
-
-    public void newPostComment(User user, Post post, Comment comment) {
-        comment.setUserMadeBy(user);
-        comment.setPost(post);
-        User postOwner = post.getOwner();
-        if(postOwner!=user){
-            Notification notification = new Notification(COMMENT,postOwner,comment);
-            notificationRepository.save(notification);
-        }
-        commentRepository.save(comment);
-    }
 
     public List<User> getAllUsers(){
         return userRepository.findAll();
@@ -112,23 +48,6 @@ public class UserService {
         return -1;
     }
 
-    public boolean hasLiked(User u,Post p){
-        for(InterestReaction i: u.getInterestReactions()){
-            if(i.getPost()==p)
-                return true;
-        }
-        return false;
-    }
-
-    public Integer numOfComments(User u,Post p){
-        Integer numOfComments = 0;
-        for(Comment c: u.getComments()){
-            if(c.getUserMadeBy()==u)
-                numOfComments++;
-        }
-        return numOfComments;
-    }
-
     public Integer matchingSkills(User u,Job j){
 
         Set<SkillsAndExperience> skills =  u.getSkills();
@@ -151,38 +70,4 @@ public class UserService {
             return -1;
         }
     }
-
-    public Integer matchingSkills(User u,Post p) {
-
-        Set<SkillsAndExperience> skills =  u.getSkills();
-        Integer avgDistance = 0;
-        for(SkillsAndExperience s:skills){
-            Integer editDist = Utils.minDistance(s.getDescription().toLowerCase(),p.getContent().toLowerCase());
-
-            System.out.println("User: "+u.getName());
-            System.out.println("Job: "+p.getContent());
-            System.out.println("Skills: "+s.getDescription());
-            System.out.println("Score: "+editDist+"\n\n");
-            avgDistance += editDist;
-        }
-
-        if(u.getCurrentJob()!=null)
-            avgDistance += Utils.minDistance(u.getCurrentJob().toLowerCase(),p.getContent().toLowerCase());
-
-        if (avgDistance != 0) {
-            System.out.println("Avg Score: " + (int) (((double) avgDistance) / ((double) skills.size())));
-            return (int) (((double) avgDistance) / ((double) skills.size()));
-        } else {
-            return -1;
-        }
-    }
-
-    public boolean isNetworkPost(User u,Post p){
-        for(Post pp: getFeedPosts(u)){
-            if(pp==p)
-                return true;
-        }
-        return false;
-    }
 }
-

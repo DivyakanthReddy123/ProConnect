@@ -1,8 +1,19 @@
 package com.linkedin.linkedinclone.repositories;
 
 import com.linkedin.linkedinclone.model.Comment;
-import com.linkedin.linkedinclone.model.Post;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.Collection;
+import java.util.List;
 
 public interface CommentRepository extends JpaRepository<Comment, Long> {
+
+    @Query("select c from Comment c join fetch c.userMadeBy where c.post.id in :posts order by c.timestamp, c.id")
+    List<Comment> findByPosts(@Param("posts") Collection<Long> posts);
+
+    /** Post, person, and how many comments that person wrote there. */
+    @Query("select c.post.id, c.userMadeBy.id, count(c) from Comment c where c.post.id in :posts group by c.post.id, c.userMadeBy.id")
+    List<Object[]> countByPostsAndPeople(@Param("posts") Collection<Long> posts);
 }

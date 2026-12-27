@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Page, play, setUp, signIn, toast } from '../../testing/page';
+import { Page, play, sent, setUp, signIn, toast } from '../../testing/page';
 import { at, person, post } from '../../testing/samples';
 import { PostComponent } from './post.component';
 
@@ -8,11 +8,8 @@ const [me, priya, tomas] = [person(1, 'Maya Rao'), person(2, 'Priya Nair'), pers
 @Component({ template: '<app-post [post]="post" [wanted]="wanted"></app-post>' })
 class FeedWithOnePostComponent {
   post = post(7, 'We shipped it', priya, {
-    interestReactions: [{ id: 1, userMadeBy: tomas, post: null }],
-    comments: [
-      { id: 2, content: 'Second', timestamp: at(9), userMadeBy: me, post: null },
-      { id: 1, content: 'First', timestamp: at(8), userMadeBy: tomas, post: null }
-    ]
+    likes: 1,
+    comments: [{ id: 1, content: 'First', timestamp: at(8), userMadeBy: tomas }, { id: 2, content: 'Second', timestamp: at(9), userMadeBy: me }]
   });
   wanted = false;
 }
@@ -20,25 +17,38 @@ class FeedWithOnePostComponent {
 @Component({ template: '<app-post [post]="post" [wanted]="true"></app-post>' })
 class FeedFromAnAlertComponent extends FeedWithOnePostComponent {}
 
+@Component({ template: '<app-post [post]="post"></app-post>' })
+class PostFromAFriendOfAFriendComponent {
+  post = post(8, 'Hiring two engineers', priya, { likedBy: tomas });
+}
+
 describe('PostComponent', () => {
   let page: Page;
 
   beforeEach(() => {
     signIn(1, 'PROFESSIONAL');
-    setUp([], [PostComponent, FeedWithOnePostComponent, FeedFromAnAlertComponent]);
+    setUp([], [PostComponent, FeedWithOnePostComponent, FeedFromAnAlertComponent, PostFromAFriendOfAFriendComponent]);
   });
 
   it('shows a like at once', play(() => {
     page = new Page(FeedWithOnePostComponent).settle().press('Like, 1 so far');
     expect(page.control('Like, 2 so far').getAttribute('aria-pressed')).toBe('true');
-    page.answer('PUT', '/in/1/feed/post-interested/7', null).press('Like, 2 so far');
-    expect(page.control('Like, 1 so far').getAttribute('aria-pressed')).toBe('false');
+    // Someone else liked it at the same time
+    page.answer('PUT', '/in/1/feed/post-interested/7', { likes: 3, liked: true }).press('Like, 3 so far');
+    expect(page.control('Like, 2 so far').getAttribute('aria-pressed')).toBe('false');
   }));
 
   it('takes a like back when it didn’t arrive', play(() => {
     page = new Page(FeedWithOnePostComponent).settle().press('Like, 1 so far').refuse('PUT', '/in/1/feed/post-interested/7');
     expect(page.control('Like, 1 so far').getAttribute('aria-pressed')).toBe('false');
     expect(toast()).toBe('That didn’t work. Please try again.');
+  }));
+
+  it('says who brought in a post by someone I don’t know', play(() => {
+    page = new Page(FeedWithOnePostComponent).settle();
+    expect(page.find('.why')).toBeNull();
+    const fixture = new Page(PostFromAFriendOfAFriendComponent).settle();
+    expect(fixture.find('.why').textContent).toBe('Tomas Berg liked this');
   }));
 
   it('opens the comments, the oldest first', play(() => {
@@ -55,8 +65,12 @@ describe('PostComponent', () => {
   }));
 
   it('adds a comment under my name', play(() => {
-    page = new Page(FeedWithOnePostComponent).settle().load(me).press('2 comments');
-    page.type('Write a comment to Priya Nair', ' Congratulations! ').press('Send comment').answer('PUT', '/in/1/feed/new-comment/7', null);
+    page = new Page(FeedWithOnePostComponent).settle().press('2 comments');
+    page.type('Write a comment to Priya Nair', ' Congratulations! ').press('Send comment');
+    const request = sent('PUT', '/in/1/feed/new-comment/7');
+    expect(request.request.body).toEqual({ content: 'Congratulations!' });
+    request.flush({ id: 3, content: 'Congratulations!', timestamp: at(10), userMadeBy: me });
+    page.settle();
     expect(page.texts('.said').pop()).toContain('Maya Rao');
     expect(page.texts('.said p').pop()).toBe('Congratulations!');
     expect(page.field('Write a comment to Priya Nair').value).toBe('');

@@ -1,5 +1,4 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
-import { Post } from '../model/post';
 import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
 import { fitPhoto, isPhoto } from '../shared/pictures';
@@ -52,16 +51,13 @@ export class CreatePostComponent implements OnDestroy {
     if (!content || this.sending) {
       return;
     }
-    const post = new Post();
-    post.content = content;
-    post.timestamp = new Date();
     const data = new FormData();
     this.photos.forEach((photo) => data.append('imageFile', photo.file, 'extraPhoto'));
-    data.append('object', new Blob([JSON.stringify(post)], { type: 'application/json' }));
+    data.append('object', new Blob([JSON.stringify({ content })], { type: 'application/json' }));
 
     this.problem = '';
     this.sending = true;
-    this.feed.addPost(data, this.account.id).subscribe(
+    this.feed.addPost(this.account.id, data).subscribe(
       () => {
         this.sending = false;
         this.photos.forEach((photo) => URL.revokeObjectURL(photo.url));

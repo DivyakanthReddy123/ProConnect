@@ -1,5 +1,5 @@
-import { asked, at, job, person, post } from '../../testing/samples';
-import { lightJob, lightPost, lightUser } from './light';
+import { asked, job, person } from '../../testing/samples';
+import { lightJob, lightUser } from './light';
 
 describe('light', () => {
   const priya = person(2, 'Priya Nair', { usersFollowing: [asked(3, person(4, 'Grace Kim'))] });
@@ -11,13 +11,7 @@ describe('light', () => {
     expect(lightUser(null)).toBeNull();
   });
 
-  it('lightens everyone around a post and a job', () => {
-    const comment = { id: 1, content: 'Congratulations!', timestamp: at(1), userMadeBy: priya, post: null };
-    const light = lightPost(post(1, 'We shipped it', priya, { comments: [comment], pictures: null }));
-    expect(light.owner.usersFollowing).toBeUndefined();
-    expect(light.comments[0].userMadeBy.usersFollowing).toBeUndefined();
-    expect(light.pictures).toEqual([]);
-
+  it('lightens everyone around a job', () => {
     const opening = lightJob({ ...job(1, 'Designer', { userMadeBy: priya, usersApplied: [priya] }), recommendedTo: [priya] } as any) as any;
     expect(opening.userMadeBy.usersFollowing).toBeUndefined();
     expect(opening.usersApplied[0].usersFollowing).toBeUndefined();

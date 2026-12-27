@@ -1,4 +1,5 @@
 <article [attr.aria-label]="'Post by ' + (post.owner | fullName)">
+  <p class="why muted small" *ngIf="post.likedBy as person"><app-icon name="heart" [size]="16"></app-icon><span><a class="plain-link" [routerLink]="['/users', person.id]">{{ person | fullName }}</a> liked this</span></p>
   <header>
     <app-avatar [user]="post.owner"></app-avatar>
     <div class="row-text">
@@ -9,13 +10,13 @@
   </header>
 
   <p class="lead prose">{{ post.content }}</p>
-  <div class="pictures" *ngIf="post.pictures?.length">
+  <div class="pictures" *ngIf="post.pictures.length">
     <app-photo *ngFor="let picture of post.pictures" [picture]="picture" [about]="'Photo shared by ' + (post.owner | fullName)"></app-photo>
   </div>
 
   <div class="tools">
-    <button type="button" class="btn btn-quiet" [class.is-on]="liked" [attr.aria-pressed]="liked" [attr.aria-label]="'Like, ' + likes.length + ' so far'" (click)="like()">
-      <app-icon name="heart" [filled]="liked" [class.pop]="popped && liked"></app-icon>{{ likes.length }}
+    <button type="button" class="btn btn-quiet" [class.is-on]="post.liked" [attr.aria-pressed]="post.liked" [attr.aria-label]="'Like, ' + post.likes + ' so far'" (click)="like()">
+      <app-icon name="heart" [filled]="post.liked" [class.pop]="popped && post.liked"></app-icon>{{ post.likes }}
     </button>
     <button type="button" class="btn btn-quiet" [attr.aria-expanded]="open" [attr.aria-controls]="'comments-' + post.id" (click)="toggleComments()">
       <app-icon name="messages"></app-icon>{{ commentsLabel }}
@@ -24,11 +25,11 @@
 
   <div class="fold" [class.is-open]="open" [id]="'comments-' + post.id"><div>
     <ng-container *ngIf="opened">
-      <ul *ngIf="comments.length">
-        <li *ngFor="let comment of comments">
+      <ul *ngIf="post.comments.length">
+        <li *ngFor="let comment of post.comments">
           <app-avatar [user]="comment.userMadeBy" [size]="36"></app-avatar>
           <div class="said">
-            <strong><a class="plain-link" [routerLink]="['/users', comment.userMadeBy?.id]">{{ comment.userMadeBy | fullName }}</a></strong>
+            <strong><a class="plain-link" [routerLink]="['/users', comment.userMadeBy.id]">{{ comment.userMadeBy | fullName }}</a></strong>
             <time class="muted small" [attr.datetime]="comment.timestamp">{{ comment.timestamp | ago }}</time>
             <p class="prose">{{ comment.content }}</p>
           </div>

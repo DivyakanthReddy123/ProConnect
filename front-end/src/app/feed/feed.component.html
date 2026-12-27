@@ -12,6 +12,9 @@
     </div>
 
     <app-post class="rise" *ngFor="let post of posts; trackBy: byId" [post]="post" [wanted]="post.id === wanted"></app-post>
+    <p class="more" *ngIf="more && posts">
+      <button type="button" class="btn btn-line" [class.is-busy]="loadingMore" [disabled]="loadingMore" (click)="showMore()"><span class="spinner" *ngIf="loadingMore"></span>Show more</button>
+    </p>
 
     <app-skeleton *ngIf="!posts && !failed" [rows]="4"></app-skeleton>
     <app-empty-state *ngIf="failed" heading="Your feed didn’t load" text="Please check your connection and try again.">

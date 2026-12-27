@@ -1,15 +1,21 @@
-import { User } from "./user";
-import { Comment } from "./comment";
-import { InterestReaction } from "./interestReaction";
-import { Picture } from "./picture";
+import { Comment } from './comment';
+import { Picture } from './picture';
+import { User } from './user';
 
-export class Post{
-    id: number;
-    content: string;
-    owner: User;
-    timestamp: Date;
-    comments: Array<Comment> = new Array<Comment>();
-    interestReactions: Array<InterestReaction> = new Array<InterestReaction>();
-    pictures: Array<Picture> = new Array<Picture>();
-    newComment: Comment;
+export interface Likes {
+  likes: number;
+  /** Whether I am one of them. */
+  liked: boolean;
+}
+
+export interface Post extends Likes {
+  id: number;
+  content: string;
+  owner: User;
+  timestamp: Date;
+  pictures: Picture[];
+  /** The oldest first. */
+  comments: Comment[];
+  /** The connection whose like brought it here, when I don't know who wrote it. */
+  likedBy?: User;
 }

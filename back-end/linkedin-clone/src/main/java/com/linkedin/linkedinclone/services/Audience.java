@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import java.util.HashSet;
 import java.util.Set;
 
-/** Who may see what. People read their own posts, those of their connections and those their connections liked. */
+/** Who may see what. People read the posts that they or their connections wrote or liked. */
 @Component
 @RequiredArgsConstructor
 public class Audience {
@@ -22,13 +22,15 @@ public class Audience {
         return new HashSet<>(connectionRepository.findConnectedIds(userId));
     }
 
+    /** The same people and this person too. */
+    public Set<Long> circleOf(Long userId) {
+        Set<Long> circle = connectionsOf(userId);
+        circle.add(userId);
+        return circle;
+    }
+
     public boolean mayRead(Long userId, Post post) {
-        Long owner = post.getOwner().getId();
-        if (owner.equals(userId)) {
-            return true;
-        }
-        Set<Long> connections = connectionsOf(userId);
-        return connections.contains(owner)
-                || (!connections.isEmpty() && interestReactionRepository.existsByPostIdAndUserMadeByIdIn(post.getId(), connections));
+        Set<Long> circle = circleOf(userId);
+        return circle.contains(post.getOwner().getId()) || interestReactionRepository.existsByPostIdAndUserMadeByIdIn(post.getId(), circle);
     }
 }

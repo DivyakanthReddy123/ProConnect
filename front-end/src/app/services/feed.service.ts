@@ -1,38 +1,41 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { Post } from '../model/post';
-import { Comment } from '../model/comment';
-import { lightPost } from '../shared/light';
 import { environment } from '../../environments/environment';
+import { Comment } from '../model/comment';
+import { Likes, Post } from '../model/post';
 
-@Injectable({
-  providedIn: 'root'
-})
+/** How many of the latest posts the server sends at a time. */
+export const POSTS_AT_ONCE = 30;
+
+@Injectable({ providedIn: 'root' })
 export class FeedService {
-
   constructor(private http: HttpClient) {}
 
-  addPost(formWrapper: FormData,userId: number): Observable<HttpResponse<string>>{
-    return this.http.post<string>(environment.apiUrl + '/in/' + userId.toString() + '/feed/new-post', formWrapper, {observe : 'response'});
+  /** The latest posts, and one that has to be there even when it is older. */
+  getFeedPosts(userId: number, wanted = 0): Observable<Post[]> {
+    return this.http.get<Post[]>(`${environment.apiUrl}/in/${userId}/feed-posts${wanted ? `?with=${wanted}` : ''}`);
   }
 
-  getFeedPosts(userId: number): Observable<Post[]>{
-    return this.http.get<Post[]>(environment.apiUrl + '/in/' + userId.toString() + '/feed-posts')
-      .pipe(map((posts) => posts.map(lightPost)));
+  /** Page 1 has the posts before the latest ones. */
+  getOlderPosts(userId: number, page: number): Observable<Post[]> {
+    return this.http.get<Post[]>(`${environment.apiUrl}/in/${userId}/feed-posts?page=${page}`);
   }
 
-  getRecommendedPosts(userId: number): Observable <Post[]>{
-    return this.http.get<Post[]>(environment.apiUrl + '/in/' + userId.toString() + '/recommended-posts')
-      .pipe(map((posts) => posts.map(lightPost)));
+  getRecommendedPosts(userId: number): Observable<Post[]> {
+    return this.http.get<Post[]>(`${environment.apiUrl}/in/${userId}/recommended-posts`);
   }
 
-  addPostReaction(postId: number,userId: number): Observable<HttpResponse<any>>{
-    return this.http.put<any>(environment.apiUrl + '/in/' + userId.toString() + '/feed/post-interested/'+ postId.toString(), {observe : 'response'});
+  addPost(userId: number, form: FormData): Observable<Post> {
+    return this.http.post<Post>(`${environment.apiUrl}/in/${userId}/feed/new-post`, form);
   }
 
-  addNewComment(userId: number,postId: number, comment: Comment): Observable<HttpResponse<any>>{
-    return this.http.put<any>(environment.apiUrl + '/in/' + userId.toString() + '/feed/new-comment/'+ postId.toString(), comment, {observe : 'response'});
+  /** Likes a post, or takes the like back. */
+  like(userId: number, postId: number): Observable<Likes> {
+    return this.http.put<Likes>(`${environment.apiUrl}/in/${userId}/feed/post-interested/${postId}`, {});
+  }
+
+  addComment(userId: number, postId: number, content: string): Observable<Comment> {
+    return this.http.put<Comment>(`${environment.apiUrl}/in/${userId}/feed/new-comment/${postId}`, { content });
   }
 }
