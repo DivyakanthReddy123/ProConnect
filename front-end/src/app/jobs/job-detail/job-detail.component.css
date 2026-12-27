@@ -1,0 +1,7 @@
+:host { display: block; outline: 0; }
+h2 { font-size: 27px; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.by { margin: 4px 0 22px; }
+.facts { margin-bottom: 22px; }
+.skills { margin-top: 14px; }
+.actions { margin-top: 26px; }
+.is-saved { color: var(--mark); }

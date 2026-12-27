@@ -1,0 +1,28 @@
+<button type="button" class="btn btn-quiet split-back" (click)="back.emit()"><app-icon name="back"></app-icon>All jobs</button>
+<h2>{{ job.title }}</h2>
+<p class="muted by">
+  <ng-container *ngIf="company(job)">{{ company(job) }}, </ng-container>posted {{ job.timestamp | ago: 'long' }}
+  <ng-container *ngIf="job.userMadeBy && state !== 'mine'">by <a [routerLink]="['/users', job.userMadeBy.id]">{{ job.userMadeBy | fullName }}</a></ng-container>
+</p>
+
+<dl class="facts">
+  <div *ngFor="let fact of facts(job)"><dt>{{ fact.name }}</dt><dd>{{ fact.value }}</dd></div>
+</dl>
+<p class="lead prose">{{ job.description }}</p>
+<p class="muted prose skills" *ngIf="job.skillsRequired">{{ job.skillsRequired }}</p>
+
+<div class="actions" [ngSwitch]="state">
+  <button *ngSwitchCase="'open'" type="button" class="btn btn-primary btn-lg" [class.is-busy]="sending === job" [disabled]="sending" (click)="apply()">
+    <ng-container *ngIf="sending === job; else ready"><span class="spinner"></span>Sending</ng-container>
+    <ng-template #ready>Apply now<span class="slide"><app-icon name="forward"></app-icon></span></ng-template>
+  </button>
+  <span *ngSwitchCase="'applied'" class="done is-lg rise"><app-icon name="check"></app-icon>Applied</span>
+  <a *ngSwitchCase="'mine'" class="btn btn-primary btn-lg" [routerLink]="['/recruiter/jobs', job.id, 'applicants']">See applicants<span class="slide"><app-icon name="forward"></app-icon></span></a>
+  <p *ngSwitchCase="'closed'" class="muted">This job is closed.</p>
+  <p *ngSwitchCase="'others'" class="muted">Applying is for professional accounts.</p>
+
+  <button *ngIf="state !== 'mine'" type="button" class="btn btn-line btn-lg btn-round" [class.is-saved]="saved" [attr.aria-pressed]="saved"
+    [attr.aria-label]="'Save ' + job.title" (click)="save.emit()">
+    <app-icon name="bookmark" [filled]="saved" [class.pop]="saved"></app-icon>
+  </button>
+</div>

@@ -29,7 +29,6 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxPaginationModule } from 'ngx-pagination';
-import { JobsComponent } from './jobs/jobs.component';
 import { MessagingComponent } from './messaging/messaging.component';
 import { UserDetailsComponent } from './user-details/user-details.component';
 import { RecruiterApplicantsComponent } from './recruiter/recruiter-applicants/recruiter-applicants.component';
@@ -44,7 +43,6 @@ import { ProfileCardComponent } from './profile-card/profile-card.component';
 
 @NgModule({
   declarations: [
-    JobsComponent,
     MessagingComponent,
     UserDetailsComponent,
     RecruiterApplicantsComponent,
