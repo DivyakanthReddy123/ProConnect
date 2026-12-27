@@ -25,7 +25,10 @@
   </ng-container>
 
   <ng-template #mine>
-    <app-skeleton *ngIf="!shown.me" [rows]="5"></app-skeleton>
+    <app-skeleton *ngIf="!shown.me && !mineFailed" [rows]="5"></app-skeleton>
+    <app-empty-state *ngIf="!shown.me && mineFailed" heading="Your network didn’t load" text="Please check your connection and try again.">
+      <button type="button" class="btn btn-line" (click)="loadMine()">Try again</button>
+    </app-empty-state>
     <ng-container *ngIf="shown.me as me">
       <section class="waiting panel rise" *ngIf="requests(me) as asking" [hidden]="!asking.length">
         <h2>{{ asking.length === 1 ? '1 person wants to connect' : asking.length + ' people want to connect' }}</h2>

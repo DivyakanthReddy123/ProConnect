@@ -84,9 +84,17 @@ describe('NetworkComponent', () => {
     expect(page.address).toBe('/jobs?q=zzz');
   }));
 
+  it('says when my network didn’t load', play(() => {
+    open('/network');
+    page.refuse('GET', '/in/1');
+    expect(page.text).toContain('Your network didn’t load');
+    page.press('Try again').answer('GET', '/in/1', me);
+    expect(people()).toEqual(['Grace Kim', 'Priya Nair']);
+  }));
+
   it('does not bother the server with a search without words', play(() => {
     open('/network');
-    page.answer('GET', '/in/1/network/suggestions', []).visit('/network?q=%3F%21');
+    page.load(me).answer('GET', '/in/1/network/suggestions', []).visit('/network?q=%3F%21');
     expect(page.text).toContain('Nobody matches');
     nothingElseSent();
   }));

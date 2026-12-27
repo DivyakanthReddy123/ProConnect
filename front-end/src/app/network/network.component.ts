@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subscription } from 'rxjs';
-import { catchError, distinctUntilChanged, map, switchMap, tap } from 'rxjs/operators';
+import { catchError, distinctUntilChanged, map, switchMap, take, tap } from 'rxjs/operators';
 import { Suggestion } from '../model/suggestion';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
@@ -25,6 +25,8 @@ export class NetworkComponent implements OnInit, OnDestroy {
   results: User[] = null;
   most = STEP;
   failed = false;
+  /** My own record, which my connections are in, did not arrive. */
+  mineFailed = false;
   suggestions: Suggestion[] = [];
 
   private subscription: Subscription;
@@ -50,6 +52,7 @@ export class NetworkComponent implements OnInit, OnDestroy {
       switchMap((query) => this.find(query))
     ).subscribe((people) => this.results = people);
 
+    this.loadMine();
     // Someone you just asked stays in the list with the words "Request sent"
     this.recent.load('suggestions', this.network.getSuggestions(this.account.id))
       .subscribe((suggestions) => this.suggestions = suggestions, () => null);
@@ -57,6 +60,11 @@ export class NetworkComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.subscription.unsubscribe();
+  }
+
+  loadMine(): void {
+    this.mineFailed = false;
+    this.subscription.add(this.account.load().pipe(take(1)).subscribe({ error: () => this.mineFailed = true }));
   }
 
   search(): void {
