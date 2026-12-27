@@ -1,5 +1,7 @@
 package com.linkedin.linkedinclone.controllers;
 
+import com.linkedin.linkedinclone.delivery.Letter;
+import com.linkedin.linkedinclone.delivery.Recipient;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.Job;
@@ -10,10 +12,10 @@ import com.linkedin.linkedinclone.repositories.CommentRepository;
 import com.linkedin.linkedinclone.repositories.JobsRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import com.linkedin.linkedinclone.services.UserService;
-import com.linkedin.linkedinclone.services.NotificationDeliveryService;
 import com.linkedin.linkedinclone.model.Notification;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,7 +35,7 @@ public class JobsController {
     private final JobsRepository jobRepository;
     private final CommentRepository commentRepository;
     private final com.linkedin.linkedinclone.repositories.NotificationRepository notificationRepository;
-    private final NotificationDeliveryService notificationDeliveryService;
+    private final ApplicationEventPublisher events;
 
     @CrossOrigin(origins = "*")
     @PostMapping("/in/{id}/new-job")
@@ -57,8 +59,8 @@ public class JobsController {
         List<User> recipients = getJobNotificationRecipients(currentUser);
         for (User recipient : recipients) {
             notificationRepository.save(new Notification(JOB_POST, recipient, job));
+            events.publishEvent(Letter.aboutJob(job, Recipient.of(recipient)));
         }
-        notificationDeliveryService.sendJobPostedNotifications(currentUser, job, recipients);
         return ResponseEntity.ok("\"Job created with success!\"");
     }
 

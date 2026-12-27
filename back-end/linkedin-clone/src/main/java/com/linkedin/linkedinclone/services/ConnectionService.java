@@ -1,5 +1,6 @@
 package com.linkedin.linkedinclone.services;
 
+import com.linkedin.linkedinclone.delivery.Letter;
 import com.linkedin.linkedinclone.dto.LinkView;
 import com.linkedin.linkedinclone.enumerations.NotificationType;
 import com.linkedin.linkedinclone.exceptions.ApiException;
@@ -12,6 +13,7 @@ import com.linkedin.linkedinclone.repositories.ConnectionRepository;
 import com.linkedin.linkedinclone.repositories.NotificationRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,7 +29,7 @@ public class ConnectionService {
 
     private final ChatRepository chatRepository;
     private final ConnectionRepository connectionRepository;
-    private final NotificationDeliveryService deliveryService;
+    private final ApplicationEventPublisher events;
     private final NotificationRepository notificationRepository;
     private final UserRepository userRepository;
 
@@ -61,7 +63,7 @@ public class ConnectionService {
         User user = userRepository.getById(userId);
         Connection request = connectionRepository.save(new Connection(user, other));
         notificationRepository.save(new Notification(NotificationType.CONNECTION_REQUEST, other, request));
-        deliveryService.sendConnectionRequestNotification(user, other);
+        events.publishEvent(Letter.aboutRequest(user, other));
         return LinkView.of(request);
     }
 
