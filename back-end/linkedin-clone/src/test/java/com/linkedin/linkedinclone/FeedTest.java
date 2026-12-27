@@ -70,6 +70,28 @@ class FeedTest extends ApiTest {
     }
 
     @Test
+    void aPostComesWithItsLastCommentsAndTheRestOnRequest() throws Exception {
+        Member maya = professional("Maya");
+        long post = maya.share("What do you think?");
+        maya.share("Nobody says anything about this one");
+        for (int number = 1; number <= 23; number++) {
+            maya.put("/in/{me}/feed/new-comment/" + post, body("content", "Comment " + number)).body();
+        }
+
+        JsonNode shown = find(maya.get("/in/{me}/feed-posts").body(), "content", "What do you think?");
+        assertEquals(23, shown.get("commentCount").asInt());
+        assertEquals(20, shown.get("comments").size());
+        assertEquals("Comment 4", shown.get("comments").get(0).get("content").asText());
+        assertEquals("Comment 23", shown.get("comments").get(19).get("content").asText());
+
+        JsonNode all = maya.get("/in/{me}/feed/comments/" + post).body();
+        assertEquals(23, all.size());
+        assertEquals("Comment 1", all.get(0).get("content").asText());
+        assertEquals(shown.get("comments").get(19), all.get(22));
+        assertEquals(404, professional("Stranger").get("/in/{me}/feed/comments/" + post).status);
+    }
+
+    @Test
     void strangersCannotTouchAPost() throws Exception {
         Member priya = professional("Priya");
         Member stranger = professional("Stranger");

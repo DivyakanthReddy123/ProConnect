@@ -22,12 +22,17 @@ class PostFromAFriendOfAFriendComponent {
   post = post(8, 'Hiring two engineers', priya, { likedBy: tomas });
 }
 
+@Component({ template: '<app-post [post]="post"></app-post>' })
+class PostWithManyCommentsComponent {
+  post = post(9, 'Any advice?', priya, { comments: [{ id: 22, content: 'Latest', timestamp: at(22), userMadeBy: tomas }], commentCount: 22 });
+}
+
 describe('PostComponent', () => {
   let page: Page;
 
   beforeEach(() => {
     signIn(1, 'PROFESSIONAL');
-    setUp([], [PostComponent, FeedWithOnePostComponent, FeedFromAnAlertComponent, PostFromAFriendOfAFriendComponent]);
+    setUp([], [PostComponent, FeedWithOnePostComponent, FeedFromAnAlertComponent, PostFromAFriendOfAFriendComponent, PostWithManyCommentsComponent]);
   });
 
   it('shows a like at once', play(() => {
@@ -57,6 +62,19 @@ describe('PostComponent', () => {
     page.press('2 comments');
     expect(page.texts('.said p')).toEqual(['First', 'Second']);
     expect(page.control('2 comments').getAttribute('aria-expanded')).toBe('true');
+  }));
+
+  it('brings in the earlier ones on request', play(() => {
+    const comment = (id: number) => ({ id, content: `Comment ${id}`, timestamp: at(id), userMadeBy: tomas });
+    page = new Page(PostWithManyCommentsComponent).settle().press('22 comments');
+    expect(page.texts('.said p')).toEqual(['Latest']);
+    page.press('Show earlier comments').refuse('GET', '/in/1/feed/comments/9');
+    expect(toast()).toBe('The earlier comments didn’t load. Please try again.');
+    // Someone wrote one more in the meantime
+    page.press('Show earlier comments').answer('GET', '/in/1/feed/comments/9', Array.from({ length: 23 }, (_, i) => comment(i + 1)));
+    expect(page.texts('.said p').length).toBe(23);
+    expect(page.control('Show earlier comments')).toBeUndefined();
+    expect(page.control('23 comments')).toBeTruthy();
   }));
 
   it('opens them by itself when an alert leads here', play(() => {

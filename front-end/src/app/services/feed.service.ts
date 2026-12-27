@@ -37,6 +37,11 @@ export class FeedService {
     return this.http.put<Likes>(`${environment.apiUrl}/in/${userId}/feed/post-interested/${postId}`, {});
   }
 
+  /** All comments on a post, not only the last few that it comes with. */
+  getComments(userId: number, postId: number): Observable<Comment[]> {
+    return this.http.get<Comment[]>(`${environment.apiUrl}/in/${userId}/feed/comments/${postId}`);
+  }
+
   addComment(userId: number, postId: number, content: string): Observable<Comment> {
     return this.http.put<Comment>(`${environment.apiUrl}/in/${userId}/feed/new-comment/${postId}`, { content });
   }

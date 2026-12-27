@@ -28,7 +28,7 @@ export const job = (id: number, title: string, more: Partial<Job> = {}): Job =>
   ({ id, title, status: 'ACTIVE', timestamp: at(id), applicants: 0, applied: false, saved: false, ...more } as Job);
 
 export const post = (id: number, content: string, owner: User, more: Partial<Post> = {}): Post =>
-  ({ id, content, owner, timestamp: at(id), comments: [], pictures: [], likes: 0, liked: false, ...more });
+  ({ id, content, owner, timestamp: at(id), comments: [], commentCount: more.comments?.length || 0, pictures: [], likes: 0, liked: false, ...more });
 
 export const message = (id: number, content: string, from: User, timestamp = at(id), chatId = 0): Message =>
   ({ id, chatId, content, timestamp, userMadeBy: { id: from.id } });

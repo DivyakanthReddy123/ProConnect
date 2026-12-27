@@ -53,6 +53,11 @@ public class FeedController {
         return feedService.likes(id, postId);
     }
 
+    @GetMapping("/in/{id}/feed/comments/{postId}")
+    public List<CommentView> getComments(@PathVariable Long id, @PathVariable Long postId) {
+        return feedService.comments(id, postId);
+    }
+
     @PutMapping("/in/{id}/feed/new-comment/{postId}")
     public CommentView newComment(@PathVariable Long id, @PathVariable Long postId, @Valid @RequestBody NewText comment) {
         return feedService.comment(id, postId, comment.getContent());

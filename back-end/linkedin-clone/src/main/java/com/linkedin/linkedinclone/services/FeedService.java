@@ -46,6 +46,9 @@ public class FeedService {
     /** The latest posts that are put in order for someone, and how many of those they get. */
     private static final int MOST_COMPARED = 200;
     private static final int MOST_RELEVANT = 50;
+    /** How many comments a post comes with, and how many more there are for someone who asks. */
+    private static final int COMMENTS = 20;
+    private static final int MOST_COMMENTS = 1000;
 
     private final Audience audience;
     private final CommentRepository commentRepository;
@@ -139,6 +142,22 @@ public class FeedService {
         return new LikesView(likeRepository.countByPosts(Collections.singleton(postId)).stream().mapToLong((count) -> (Long) count[1]).sum(), liked);
     }
 
+    /** Everything people said about a post, not only the last of it. */
+    @Transactional(readOnly = true)
+    public List<CommentView> comments(Long userId, Long postId) {
+        find(userId, postId);
+        return latestComments(commentRepository.findPairs(Collections.singleton(postId)), MOST_COMMENTS).getOrDefault(postId, Collections.emptyList());
+    }
+
+    /** The last few comments on each post. */
+    private Map<Long, List<CommentView>> latestComments(List<Object[]> postsAndComments, int howMany) {
+        Map<Long, List<Long>> ids = postsAndComments.stream()
+                .collect(Collectors.groupingBy((pair) -> (Long) pair[0], Collectors.mapping((pair) -> (Long) pair[1], Collectors.toList())));
+        List<Long> latest = ids.values().stream().flatMap((all) -> all.subList(Math.max(0, all.size() - howMany), all.size()).stream()).collect(Collectors.toList());
+        return latest.isEmpty() ? Collections.emptyMap() : commentRepository.findWithWriters(latest).stream()
+                .collect(Collectors.groupingBy((comment) -> comment.getPost().getId(), Collectors.mapping(CommentView::of, Collectors.toList())));
+    }
+
     @Transactional
     public CommentView comment(Long userId, Long postId, String content) {
         Post post = find(userId, postId);
@@ -161,8 +180,9 @@ public class FeedService {
             return Collections.emptyList();
         }
         List<Long> ids = posts.stream().map(Post::getId).collect(Collectors.toList());
-        Map<Long, List<CommentView>> comments = commentRepository.findByPosts(ids).stream()
-                .collect(Collectors.groupingBy((comment) -> comment.getPost().getId(), Collectors.mapping(CommentView::of, Collectors.toList())));
+        List<Object[]> said = commentRepository.findPairs(ids);
+        Map<Long, Long> commentCounts = said.stream().collect(Collectors.groupingBy((pair) -> (Long) pair[0], Collectors.counting()));
+        Map<Long, List<CommentView>> comments = latestComments(said, COMMENTS);
         Map<Long, List<Ref>> pictures = pictureRepository.findPairs(ids).stream()
                 .collect(Collectors.groupingBy((pair) -> (Long) pair[0], Collectors.mapping((pair) -> new Ref((Long) pair[1]), Collectors.toList())));
         Map<Long, Long> likes = likeRepository.countByPosts(ids).stream().collect(Collectors.toMap((count) -> (Long) count[0], (count) -> (Long) count[1]));
@@ -174,7 +194,7 @@ public class FeedService {
             User broughtBy = circle.contains(post.getOwner().getId()) ? null
                     : who.stream().filter((person) -> !person.getId().equals(userId)).findFirst().orElse(null);
             return new PostView(post, pictures.getOrDefault(post.getId(), Collections.emptyList()), comments.getOrDefault(post.getId(), Collections.emptyList()),
-                    new LikesView(likes.getOrDefault(post.getId(), 0L), liked), PersonView.of(broughtBy));
+                    commentCounts.getOrDefault(post.getId(), 0L), new LikesView(likes.getOrDefault(post.getId(), 0L), liked), PersonView.of(broughtBy));
         }).collect(Collectors.toList());
     }
 

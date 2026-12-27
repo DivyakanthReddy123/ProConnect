@@ -1,7 +1,10 @@
 import { Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
-import { Likes, Post } from '../model/post';
+import { Comment } from '../model/comment';
+import { Post } from '../model/post';
 import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
+import { problemWith } from '../shared/forms';
+import { together } from '../shared/lists';
 import { ToastService } from '../shared/toast/toast.service';
 
 /** One post in the feed, with its likes and comments. */
@@ -24,6 +27,7 @@ export class PostComponent implements OnInit {
   comment = '';
   liking = false;
   sending = false;
+  loadingEarlier = false;
 
   @ViewChild('field') private field: ElementRef<HTMLInputElement>;
 
@@ -37,7 +41,7 @@ export class PostComponent implements OnInit {
   }
 
   get commentsLabel(): string {
-    const count = this.post.comments.length;
+    const count = this.post.commentCount;
     return count ? `${count} comment${count === 1 ? '' : 's'}` : 'Comment';
   }
 
@@ -70,6 +74,21 @@ export class PostComponent implements OnInit {
     }
   }
 
+  showEarlier(): void {
+    this.loadingEarlier = true;
+    this.feed.getComments(this.account.id, this.post.id).subscribe(
+      (all) => {
+        this.loadingEarlier = false;
+        const comments = together(all, this.post.comments);
+        this.show({ comments, commentCount: comments.length });
+      },
+      (error) => {
+        this.loadingEarlier = false;
+        this.toast.error(problemWith(error, 'The earlier comments didn’t load. Please try again.'));
+      }
+    );
+  }
+
   send(): void {
     const content = this.comment.trim();
     if (!content || this.sending) {
@@ -80,7 +99,7 @@ export class PostComponent implements OnInit {
       (comment) => {
         this.sending = false;
         this.comment = '';
-        this.post.comments = [...this.post.comments, comment];
+        this.show({ comments: together(this.post.comments, [comment]), commentCount: this.post.commentCount + 1 });
       },
       () => {
         this.sending = false;
@@ -89,7 +108,11 @@ export class PostComponent implements OnInit {
     );
   }
 
-  private show(likes: Likes): void {
-    Object.assign(this.post, likes);
+  byId(_: number, comment: Comment): number {
+    return comment.id;
+  }
+
+  private show(change: Partial<Post>): void {
+    Object.assign(this.post, change);
   }
 }

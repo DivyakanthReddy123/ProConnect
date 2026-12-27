@@ -25,8 +25,9 @@
 
   <div class="fold" [class.is-open]="open" [id]="'comments-' + post.id"><div>
     <ng-container *ngIf="opened">
+      <button type="button" class="btn btn-quiet earlier" *ngIf="post.commentCount > post.comments.length" [class.is-busy]="loadingEarlier" [disabled]="loadingEarlier" (click)="showEarlier()"><span class="spinner" *ngIf="loadingEarlier"></span>Show earlier comments</button>
       <ul *ngIf="post.comments.length">
-        <li *ngFor="let comment of post.comments">
+        <li *ngFor="let comment of post.comments; trackBy: byId">
           <app-avatar [user]="comment.userMadeBy" [size]="36"></app-avatar>
           <div class="said">
             <strong><a class="plain-link" [routerLink]="['/users', comment.userMadeBy.id]">{{ comment.userMadeBy | fullName }}</a></strong>

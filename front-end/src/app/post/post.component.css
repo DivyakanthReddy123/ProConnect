@@ -9,6 +9,7 @@ header time { align-self: flex-start; }
 .tools .btn { gap: 8px; padding: 0 14px; }
 .is-on { color: var(--mark); }
 
+.earlier { margin: 6px 0 0 -12px; padding: 0 14px; }
 ul { padding-top: 6px; }
 li { display: flex; gap: 12px; padding: 10px 0; }
 .said { min-width: 0; font-size: 15px; }

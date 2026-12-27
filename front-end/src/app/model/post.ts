@@ -14,8 +14,10 @@ export interface Post extends Likes {
   owner: User;
   timestamp: Date;
   pictures: Picture[];
-  /** The oldest first. */
+  /** The last few, the oldest of those first. */
   comments: Comment[];
+  /** How many there are in all. */
+  commentCount: number;
   /** The connection whose like brought it here, when I don't know who wrote it. */
   likedBy?: User;
 }
