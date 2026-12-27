@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /** Posts, and what people say about them. */
 @Service
@@ -95,12 +96,13 @@ public class FeedService {
 
     @Transactional
     public PostView share(Long userId, String content, MultipartFile[] photos) {
+        // A photo that is turned down stops the post before anything is saved, also in tables that cannot take something back
+        List<Picture> pictures = Stream.of(photos == null ? new MultipartFile[0] : photos).map(pictureService::from).collect(Collectors.toList());
         Post post = new Post(content.trim());
         post.setOwner(userRepository.getById(userId));
         post.setTimestamp(now());
         postRepository.save(post);
-        for (MultipartFile photo : photos == null ? new MultipartFile[0] : photos) {
-            Picture picture = pictureService.from(photo);
+        for (Picture picture : pictures) {
             picture.setPost(post);
             pictureRepository.save(picture);
         }
