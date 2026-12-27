@@ -1,15 +1,12 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
-import { CreatePostComponent } from '../create-post/create-post.component';
-import { UserDetails } from '../model/user-details';
-import {AuthenticationService} from '../authentication.service';
-import {ActivatedRoute, Router} from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Post } from '../model/post';
-import { User } from '../model/user';
-import { UserService } from '../services/user.service';
-import { PostsinfeedComponent } from '../postsinfeed/postsinfeed.component';
-import {DomSanitizer} from '@angular/platform-browser';
-import { NetworkService } from '../services/network.service';
+import { AccountService } from '../services/account.service';
+import { FeedService } from '../services/feed.service';
+import { RecentService } from '../services/recent.service';
+import { newestFirst } from '../shared/dates';
 
+type Order = 'latest' | 'relevant';
 
 @Component({
   selector: 'app-feed',
@@ -17,98 +14,54 @@ import { NetworkService } from '../services/network.service';
   styleUrls: ['./feed.component.css']
 })
 export class FeedComponent implements OnInit {
+  /** Set by the sign-up page: nobody comes "back" on their first visit. */
+  readonly isNew = !!(history.state && history.state.isNew);
+  /** The post a notification is about: the page opens there, with its comments. */
+  readonly wanted = Number(this.route.snapshot.queryParamMap.get('post'));
+  order: Order = 'latest';
+  posts: Post[] = null;
+  failed = false;
 
-  @ViewChild(PostsinfeedComponent) child;
-  message: string;
-
-  posts: Post[] = new  Array<Post>();
-  user: User = new User();
-  userDetails: UserDetails;
-  network:User[] = new Array<User>();
-
-  constructor(
-    private router: Router, 
-    private authenticationService: AuthenticationService, 
-    private userService: UserService, 
-    private route: ActivatedRoute, 
-    private domSanitizer: DomSanitizer, 
-    private networkService: NetworkService
-  ) { }
+  constructor(public account: AccountService, private feed: FeedService, private recent: RecentService, private route: ActivatedRoute) {}
 
   ngOnInit(): void {
-    this.authenticationService.getLoggedInUser().subscribe((userDetails) => {
-      this.userDetails = userDetails;
-    });
-
-    this.userService.getUser(this.userDetails.id.toString()).subscribe(
-      (user) => {
-        Object.assign(this.user , user);
-      },
-      error => {
-        if(this.userDetails)
-          this.router.navigate(['/in', this.userDetails.id.toString()]).then(() =>{
-            location.reload();
-          });
-        else
-          this.router.navigate(['/feed']).then(() => {
-            location.reload();
-          });
-      }
-    );
-
-    this.networkService.getNetwork(this.userDetails.id).subscribe(
-      (network) => {
-        Object.assign(this.network , network);
-      }
-    );
+    this.load();
   }
 
-  async recieveRefreshCommand($event) {
-    // alert("recieveRefreshCommand")
-    this.message = $event;
-    // alert($event);
-    await this.delay(1500);
-    if (this.message == '1') {
-      // alert("ngOnInit")
-      this.child.ngOnInit();
+  sort(order: Order): void {
+    if (order !== this.order) {
+      this.order = order;
+      this.posts = null;
+      this.load();
     }
   }
 
-  async delay(ms: number) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-  }
-
-  goToProfile(){
-    this.router.navigate(['/users/' + this.userDetails.id.toString()]).then(() => {
-      location.reload();
-    });
-  }
-
-  goToOtherProfile(user:User){
-    this.router.navigate(['/users/' + user.id.toString()]).then(() => {
-      location.reload();
-    });
-  }
-
-  displayProfilePhoto(): any{
-    if(this.user.profilePicture) {
-      if (this.user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + this.user.profilePicture.bytes);
-      else if (this.user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + this.user.profilePicture.bytes);
+  /** Brings in the new post, at the top of the latest ones. */
+  shared(): void {
+    if (this.order === 'relevant') {
+      this.sort('latest');
+    } else {
+      this.load();
     }
-    return null;
   }
 
-  displayUserPhoto(user: User): any{
-    if(user.profilePicture) {
-      if (user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + user.profilePicture.bytes);
-      else if (user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + user.profilePicture.bytes);
-    }
-    return null;
+  load(): void {
+    const order = this.order;
+    const latest = order === 'latest';
+    this.failed = false;
+    this.recent
+      .load(`posts.${order}`, latest ? this.feed.getFeedPosts(this.account.id) : this.feed.getRecommendedPosts(this.account.id))
+      .subscribe(
+        (posts) => {
+          if (order === this.order) {
+            this.posts = latest ? [...posts].sort(newestFirst) : posts;
+          }
+        },
+        () => this.failed = this.failed || (order === this.order && !this.posts)
+      );
   }
 
-
+  byId(_: number, post: Post): number {
+    return post.id;
+  }
 }

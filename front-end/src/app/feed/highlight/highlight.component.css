@@ -1,0 +1,7 @@
+ul { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; margin-top: 18px; font-size: 14px; color: var(--on-night-muted); }
+li span { display: block; height: 6px; margin-bottom: 8px; border-radius: 6px; background: var(--night-bar); }
+.is-reached { color: var(--on-night); }
+.is-reached span { background: var(--gold); }
+.next { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 10px 0 -10px; font-weight: 600; text-decoration: none; }
+.next:hover { color: var(--on-night); }
+@media (hover: hover) { .next:hover .slide { transform: translateX(4px); } }

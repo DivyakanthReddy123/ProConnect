@@ -13,10 +13,13 @@ import { WelcomeComponent } from './auth/welcome/welcome.component';
 import { AuthenticationService } from './authentication.service';
 import { CreatePostComponent } from './create-post/create-post.component';
 import { FeedComponent } from './feed/feed.component';
+import { HighlightComponent } from './feed/highlight/highlight.component';
+import { SuggestionsComponent } from './feed/suggestions/suggestions.component';
 import { FooterComponent } from './footer/footer.component';
 import { NavbarComponent } from './navbar/navbar.component';
 import { NetworkComponent } from './network/network.component';
 import { NotificationsComponent } from './notifications/notifications.component';
+import { PostComponent } from './post/post.component';
 import { UserService } from './services/user.service';
 import { SharedModule } from './shared/shared.module';
 import { UsersettingsComponent } from './usersettings/usersettings.component';
@@ -38,8 +41,6 @@ import { RecruiterPostJobComponent } from './recruiter/recruiter-post-job/recrui
 import { RecruiterProfileComponent } from './recruiter/recruiter-profile/recruiter-profile.component';
 import { AdminComponent } from './admin/admin.component';
 import { AdminNavComponent } from './admin/admin-nav/admin-nav.component';
-import { PostsinfeedComponent } from './postsinfeed/postsinfeed.component';
-import { ProfileCardComponent } from './profile-card/profile-card.component';
 
 @NgModule({
   declarations: [
@@ -52,17 +53,18 @@ import { ProfileCardComponent } from './profile-card/profile-card.component';
     RecruiterProfileComponent,
     AdminComponent,
     AdminNavComponent,
-    PostsinfeedComponent,
-    ProfileCardComponent,
     AppComponent,
     CreatePostComponent,
     FeedComponent,
     FooterComponent,
+    HighlightComponent,
     LoginComponent,
     NavbarComponent,
     NetworkComponent,
     NotificationsComponent,
+    PostComponent,
     SignupComponent,
+    SuggestionsComponent,
     UsersettingsComponent,
     WelcomeComponent
   ],

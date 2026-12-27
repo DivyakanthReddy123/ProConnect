@@ -1,0 +1,46 @@
+<article [attr.aria-label]="'Post by ' + (post.owner | fullName)">
+  <header>
+    <app-avatar [user]="post.owner"></app-avatar>
+    <div class="row-text">
+      <strong><a class="plain-link" [routerLink]="['/users', post.owner.id]">{{ post.owner | fullName }}</a></strong>
+      <span class="muted">{{ post.owner | roleLine }}</span>
+    </div>
+    <time class="muted small" [attr.datetime]="post.timestamp" [title]="post.timestamp | date: 'medium'">{{ post.timestamp | ago }}</time>
+  </header>
+
+  <p class="lead prose">{{ post.content }}</p>
+  <div class="pictures" *ngIf="pictures.length">
+    <img *ngFor="let url of pictures" [src]="url | trusted" [alt]="'Photo shared by ' + (post.owner | fullName)" loading="lazy">
+  </div>
+
+  <div class="tools">
+    <button type="button" class="btn btn-quiet" [class.is-on]="liked" [attr.aria-pressed]="liked" [attr.aria-label]="'Like, ' + likes.length + ' so far'" (click)="like()">
+      <app-icon name="heart" [filled]="liked" [class.pop]="popped && liked"></app-icon>{{ likes.length }}
+    </button>
+    <button type="button" class="btn btn-quiet" [attr.aria-expanded]="open" [attr.aria-controls]="'comments-' + post.id" (click)="toggleComments()">
+      <app-icon name="messages"></app-icon>{{ commentsLabel }}
+    </button>
+  </div>
+
+  <div class="fold" [class.is-open]="open" [id]="'comments-' + post.id"><div>
+    <ng-container *ngIf="opened">
+      <ul *ngIf="comments.length">
+        <li *ngFor="let comment of comments">
+          <app-avatar [user]="comment.userMadeBy" [size]="36"></app-avatar>
+          <div class="said">
+            <strong><a class="plain-link" [routerLink]="['/users', comment.userMadeBy?.id]">{{ comment.userMadeBy | fullName }}</a></strong>
+            <time class="muted small" [attr.datetime]="comment.timestamp">{{ comment.timestamp | ago }}</time>
+            <p class="prose">{{ comment.content }}</p>
+          </div>
+        </li>
+      </ul>
+      <form (ngSubmit)="send()">
+        <input #field class="input" name="comment" [(ngModel)]="comment" [maxLength]="longest" [readOnly]="sending" autocomplete="off"
+          [attr.aria-label]="'Write a comment to ' + (post.owner | fullName)" placeholder="Write a comment" enterkeyhint="send">
+        <button type="submit" class="btn btn-primary btn-round" aria-label="Send comment" [class.is-busy]="sending" [disabled]="!comment.trim() || sending">
+          <span class="spinner" *ngIf="sending; else arrow"></span><ng-template #arrow><app-icon name="send"></app-icon></ng-template>
+        </button>
+      </form>
+    </ng-container>
+  </div></div>
+</article>

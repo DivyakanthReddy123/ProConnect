@@ -1,0 +1,8 @@
+<section class="night-card rise" *ngIf="card$ | async as card">
+  <h2>{{ card.heading }}</h2>
+  <p>{{ card.text }}</p>
+  <ul *ngIf="card.steps">
+    <li *ngFor="let step of card.steps" [class.is-reached]="step.reached"><span class="grow"></span>{{ step.name }}</li>
+  </ul>
+  <a class="next" [routerLink]="card.link" [queryParams]="card.query">{{ card.action }} <span class="slide"><app-icon name="forward" [size]="18"></app-icon></span></a>
+</section>
