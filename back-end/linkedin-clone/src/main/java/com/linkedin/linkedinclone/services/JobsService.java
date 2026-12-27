@@ -1,18 +1,17 @@
 package com.linkedin.linkedinclone.services;
 
 import com.linkedin.linkedinclone.delivery.Letter;
-import com.linkedin.linkedinclone.delivery.Recipient;
 import com.linkedin.linkedinclone.dto.ApplicantView;
 import com.linkedin.linkedinclone.dto.DashboardView;
 import com.linkedin.linkedinclone.dto.EntryView;
 import com.linkedin.linkedinclone.dto.JobDetails;
 import com.linkedin.linkedinclone.dto.JobView;
 import com.linkedin.linkedinclone.dto.PersonView;
+import com.linkedin.linkedinclone.enumerations.NotificationType;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.exceptions.ApiException;
 import com.linkedin.linkedinclone.model.Job;
 import com.linkedin.linkedinclone.model.JobApplication;
-import com.linkedin.linkedinclone.model.Notification;
 import com.linkedin.linkedinclone.model.SavedJob;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.recommendation.Relevance;
@@ -22,6 +21,7 @@ import com.linkedin.linkedinclone.repositories.NotificationRepository;
 import com.linkedin.linkedinclone.repositories.SavedJobRepository;
 import com.linkedin.linkedinclone.repositories.SkillsAndExperienceRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
+import com.linkedin.linkedinclone.security.Limit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.PageRequest;
@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.time.Duration;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -62,6 +63,8 @@ public class JobsService {
     private final SavedJobRepository savedRepository;
     private final SkillsAndExperienceRepository entryRepository;
     private final UserRepository userRepository;
+    /** A letter about a new job goes to every professional. Whoever posts more than this in a day reaches them on the site only. */
+    private final Limit announcements = new Limit(10, Duration.ofDays(1));
 
     /** The jobs someone can apply for, and those they posted, applied for or saved before, open or not. The latest first. */
     @Transactional(readOnly = true)
@@ -105,7 +108,7 @@ public class JobsService {
                 shown.subList(0, Math.min(ON_DASHBOARD, shown.size())));
     }
 
-    /** Posts a job. Every professional hears about it. */
+    /** Posts a job. Every professional finds it in their notifications, and usually in their mailbox. */
     @Transactional
     public JobView post(Long userId, JobDetails details) {
         User recruiter = findUser(userId);
@@ -123,9 +126,9 @@ public class JobsService {
             job.setLocation(recruiter.getCity());
         }
         jobsRepository.save(job);
-        for (Recipient person : userRepository.findRecipients(RoleType.PROFESSIONAL, userId)) {
-            notificationRepository.save(new Notification(userRepository.getById(person.getId()), job));
-            events.publishEvent(Letter.aboutJob(job, person));
+        notificationRepository.announceJob(NotificationType.JOB_POST, RoleType.PROFESSIONAL, userId, job.getId());
+        if (announcements.allows(userId)) {
+            userRepository.findRecipients(RoleType.PROFESSIONAL, userId).forEach((person) -> events.publishEvent(Letter.aboutJob(job, person)));
         }
         return show(userId, job);
     }

@@ -69,9 +69,4 @@ public class Notification {
         this(NotificationType.INTEREST, user);
         this.new_interest = like;
     }
-
-    public Notification(User user, Job job) {
-        this(NotificationType.JOB_POST, user);
-        this.new_job = job;
-    }
 }

@@ -6,12 +6,11 @@ import lombok.Value;
 /** Where to reach someone. */
 @Value
 public class Recipient {
-    Long id;
     String name;
     String email;
     String phoneNumber;
 
     public static Recipient of(User user) {
-        return new Recipient(user.getId(), user.getName(), user.getUsername(), user.getPhoneNumber());
+        return new Recipient(user.getName(), user.getUsername(), user.getPhoneNumber());
     }
 }

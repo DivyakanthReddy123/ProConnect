@@ -42,6 +42,6 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<Object[]> findJobTitles(@Param("people") Collection<Long> people);
 
     /** Where to reach everyone with this role, except the person who has the news. */
-    @Query("select new com.linkedin.linkedinclone.delivery.Recipient(u.id, u.name, u.username, u.phoneNumber) from User u join u.roles r where r.name = :role and u.id <> :except")
+    @Query("select new com.linkedin.linkedinclone.delivery.Recipient(u.name, u.username, u.phoneNumber) from User u join u.roles r where r.name = :role and u.id <> :except")
     List<Recipient> findRecipients(@Param("role") RoleType role, @Param("except") Long except);
 }

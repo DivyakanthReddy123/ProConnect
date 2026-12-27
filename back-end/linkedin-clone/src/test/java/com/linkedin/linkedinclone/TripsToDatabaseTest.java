@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import javax.persistence.EntityManagerFactory;
 
+import java.util.concurrent.Callable;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -33,6 +35,16 @@ class TripsToDatabaseTest extends ApiTest {
         }
     }
 
+    @Test
+    void aNewJobTakesTheSameHoweverManyPeopleHearAboutIt() throws Exception {
+        Member daniel = recruiter("Daniel");
+        int before = trips(() -> daniel.offer("Backend engineer"));
+        for (int number = 0; number < 5; number++) {
+            professional("Member");
+        }
+        assertEquals(before, trips(() -> daniel.offer("Frontend engineer")));
+    }
+
     /** People Maya is connected with, who write, comment and like, and who know someone Maya does not know. */
     private void bringPeople(Member maya, int howMany) throws Exception {
         long post = maya.share("Post for " + howMany);
@@ -48,9 +60,13 @@ class TripsToDatabaseTest extends ApiTest {
     }
 
     private int trips(Member member, String path) throws Exception {
+        return trips(() -> member.get(path).body());
+    }
+
+    private int trips(Callable<?> request) throws Exception {
         Statistics statistics = database.unwrap(SessionFactory.class).getStatistics();
         long before = statistics.getPrepareStatementCount();
-        member.get(path).body();
+        request.call();
         return (int) (statistics.getPrepareStatementCount() - before);
     }
 }

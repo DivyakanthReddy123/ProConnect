@@ -9,6 +9,9 @@ import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -34,6 +37,26 @@ class DeliveryTest extends ApiTest {
         SimpleMailMessage job = mailbox.firstTo(priya.email);
         assertEquals("New job posted: Backend engineer", job.getSubject());
         assertTrue(job.getText().contains("Company: the company\nLocation: Location not specified"), job.getText());
+    }
+
+    @Test
+    void whoeverPostsJobAfterJobStopsFillingMailboxes() throws Exception {
+        Member priya = professional("Priya");
+        Member daniel = recruiter("Daniel");
+        for (int number = 1; number <= 12; number++) {
+            daniel.offer("Job " + number);
+        }
+        recruiter("Rita").offer("Someone else's job");
+
+        while (subjects(priya).stream().noneMatch((subject) -> subject.endsWith("Someone else's job"))) {
+            Thread.sleep(50);
+        }
+        assertEquals(10, subjects(priya).stream().filter((subject) -> subject.startsWith("New job posted: Job ")).count());
+        assertEquals(13, priya.get("/in/{me}/notifications").body().size());
+    }
+
+    private List<String> subjects(Member member) {
+        return mailbox.allTo(member.email).stream().map(SimpleMailMessage::getSubject).collect(Collectors.toList());
     }
 
     @Test
