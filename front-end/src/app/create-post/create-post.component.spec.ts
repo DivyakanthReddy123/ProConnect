@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { nothingElseSent, Page, play, sent, setUp, signIn, toast } from '../../testing/page';
+import { photo } from '../../testing/samples';
 import { CreatePostComponent } from './create-post.component';
 
 describe('CreatePostComponent', () => {
@@ -35,15 +36,19 @@ describe('CreatePostComponent', () => {
   }));
 
   it('takes only JPEG and PNG photos, and sends them along', async () => {
-    const composer = TestBed.createComponent(CreatePostComponent).componentInstance;
-    const files = [new File(['one'], 'one.png', { type: 'image/png' }), new File(['two'], 'two.gif', { type: 'image/gif' })];
-    await composer.addPhotos({ files, value: '' } as any);
-    expect(composer.problem).toBe('Photos need to be JPEG or PNG');
-
-    composer.content = '  With a photo ';
-    composer.share();
-    const form: FormData = sent('POST', '/in/1/feed/new-post').request.body;
-    expect(form.getAll('imageFile').length).toBe(1);
-    expect((await new Response(form.get('object') as Blob).json()).content).toBe('With a photo');
+    let form: FormData;
+    play(() => {
+      page = new Page(CreatePostComponent).settle().choose('Add photos', photo('one.png'), photo('two.gif', 'image/gif'), photo('three.jpg', 'image/jpeg'));
+      expect(page.text).toContain('Photos need to be JPEG or PNG');
+      page.press('Remove photo 1').type('Write a post', '  With a photo ').press('Share');
+      expect(page.control('Remove photo 1')).toBeUndefined();
+      const request = sent('POST', '/in/1/feed/new-post');
+      form = request.request.body;
+      request.flush(null);
+      page.settle();
+      expect(page.all('img')).toEqual([]);
+    })();
+    expect((form.getAll('imageFile') as File[]).map((file) => file.type)).toEqual(['image/jpeg']);
+    expect(await new Response(form.get('object') as Blob).json()).toEqual({ content: 'With a photo' });
   });
 });

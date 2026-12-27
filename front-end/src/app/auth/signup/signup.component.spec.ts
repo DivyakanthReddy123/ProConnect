@@ -1,5 +1,5 @@
 import { nothingElseSent, Page, play, sent, setUp, signIn } from '../../../testing/page';
-import { person } from '../../../testing/samples';
+import { person, photo } from '../../../testing/samples';
 import { FooterComponent } from '../../footer/footer.component';
 import { WelcomeComponent } from '../welcome/welcome.component';
 import { SignupComponent } from './signup.component';
@@ -53,6 +53,18 @@ describe('SignupComponent', () => {
     page.press('Create account').refuse('POST', '/signup', 400, 'Email exists already!');
     expect(page.text).toContain('There is already an account with this email.');
     expect(page.field('Email').value).toBe('maya@example.com');
+  }));
+
+  it('takes a photo of them along', play(() => {
+    open();
+    fillIn();
+    agree();
+    page.choose('Choose a photo', photo('me.heic', 'image/heic'));
+    expect(page.text).toContain('Please choose a JPEG or PNG photo');
+    page.choose('Choose a photo', photo()).press('Remove').choose('Choose a photo', photo());
+    expect(page.find('[alt="The photo you chose"]')).toBeTruthy();
+    page.press('Create account');
+    expect(sent('POST', '/signup').request.body.get('imageFile').type).toBe('image/png');
   }));
 
   describe('for a recruiter', () => {

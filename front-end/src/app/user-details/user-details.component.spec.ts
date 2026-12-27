@@ -1,5 +1,5 @@
 import { nothingElseSent, Page, play, sent, setUp, signIn, toast } from '../../testing/page';
-import { asked, link, person } from '../../testing/samples';
+import { asked, link, person, photo } from '../../testing/samples';
 import { SkillsAndExperience } from '../model/skills-experience';
 import { UserDetailsComponent } from './user-details.component';
 
@@ -75,6 +75,50 @@ describe('UserDetailsComponent', () => {
     page.press('Add a skill').type('Your skill', 'Prototyping').press('Save').visit('/users/2');
     page.answer('GET', '/in/1/user-profile/2', priya).answer('PUT', '/in/1/profile/new-info', entry(5, 'Prototyping', 1)).visit('/users/1');
     expect(page.texts('.skills li')).toEqual(['ResearchYou and your connections', 'Prototyping']);
+  }));
+
+  it('changes and removes my photo', play(() => {
+    open(1);
+    page.press('Change your photo').press('Save');
+    nothingElseSent();
+    page.press('Change your photo').choose('Choose a photo', photo()).press('Save').answer('POST', '/in/1/profile/photo', { id: 31 });
+    expect(toast()).toBe('Photo changed');
+    page.answer('GET', '/in/1/pictures/31', new Blob());
+    expect(page.find('.photo img')).toBeTruthy();
+
+    page.press('Change your photo').press('Remove').press('Save').refuse('DELETE', '/in/1/profile/photo');
+    expect(page.text).toContain('This wasn’t saved. Please try again.');
+    page.press('Save').answer('DELETE', '/in/1/profile/photo', null);
+    expect(page.find('.photo img')).toBeNull();
+    expect(toast()).toBe('Photo removed');
+  }));
+
+  it('forgets a photo I chose when I cancel', play(() => {
+    open(1);
+    page.press('Change your photo').choose('Choose a photo', photo()).press('Cancel').press('Change your photo');
+    expect(page.control('Remove')).toBeUndefined();
+    page.press('Save');
+    nothingElseSent();
+  }));
+
+  it('changes and removes what I added', play(() => {
+    open(1);
+    page.press('Edit Research');
+    expect(page.find('dialog[open] h2').textContent).toBe('Edit skill');
+    page.type('Your skill', 'User research').field('Everyone').click();
+    page.press('Save');
+    const request = sent('PUT', '/in/1/profile/entries/1');
+    expect(request.request.body).toEqual({ id: 1, type: 'SKILL', description: 'User research', isPublic: 1 });
+    request.flush(entry(1, 'User research', 1));
+    page.settle();
+    expect(page.texts('.skills li')).toEqual(['User research']);
+    expect(toast()).toBe('Skill changed');
+
+    page.press('Edit User research').press('Remove').refuse('DELETE', '/in/1/profile/entries/1');
+    expect(page.texts('.skills li')).toEqual(['User research']);
+    page.press('Remove').answer('DELETE', '/in/1/profile/entries/1', null);
+    expect(page.texts('.skills li')).toEqual([]);
+    expect(toast()).toBe('Skill removed');
   }));
 
   it('leaves everything as it was when I cancel', play(() => {

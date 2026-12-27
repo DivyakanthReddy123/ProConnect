@@ -57,18 +57,7 @@
       </div>
     </div>
 
-    <div class="photo">
-      <img *ngIf="photoUrl; else noPhoto" [src]="photoUrl | trusted" alt="The photo you chose">
-      <ng-template #noPhoto><span class="no-photo"><app-icon name="user" [size]="26"></app-icon></span></ng-template>
-      <div>
-        <strong>Profile photo</strong>&ngsp;<span class="muted small">Optional, JPEG or PNG</span>
-        <div>
-          <label class="text-button pick-photo">{{ photo ? 'Choose another' : 'Choose a photo' }}<input #file class="sr-only" type="file" accept="image/jpeg,image/png" (change)="choosePhoto(file)"></label>
-          <button *ngIf="photo" type="button" class="text-button" (click)="setPhoto(null)">Remove</button>
-        </div>
-        <p class="error" role="alert" *ngIf="photoProblem">{{ photoProblem }}</p>
-      </div>
-    </div>
+    <app-photo-picker [(photo)]="photo"><strong>Profile photo</strong>&ngsp;<span class="muted small">Optional, JPEG or PNG</span></app-photo-picker>
 
     <label class="check">
       <input type="checkbox" name="agreed" [(ngModel)]="agreed" required [attr.aria-invalid]="form.submitted && !agreed ? 'true' : null">

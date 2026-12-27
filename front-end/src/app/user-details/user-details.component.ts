@@ -3,6 +3,7 @@ import { NgForm } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { EMPTY, merge, Observable, Subject, Subscription } from 'rxjs';
 import { catchError, distinctUntilChanged, map, skip, startWith, switchMap, take } from 'rxjs/operators';
+import { SkillsAndExperience } from '../model/skills-experience';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
 import { RecentService } from '../services/recent.service';
@@ -15,6 +16,8 @@ import { ToastService } from '../shared/toast/toast.service';
 import { contactOf, isRecruiter, ProfilePart, PROFILE_PARTS } from './profile-parts';
 
 type Details = Pick<User, 'currentJob' | 'currentCompany' | 'city' | 'website' | 'github' | 'twitter'>;
+
+const NEW_ENTRY = { description: '', isPublic: 1 } as SkillsAndExperience;
 
 /** Someone's profile. On your own you can change it in place. */
 @Component({
@@ -36,13 +39,15 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
 
   /** What is being changed. Closing the dialog without saving leaves the page as it was. */
   details: Details = null;
+  photo: File;
   part = PROFILE_PARTS[0];
-  entry = { description: '', isPublic: 1 };
-  saving = false;
+  entry = { ...NEW_ENTRY };
+  busy: 'saving' | 'removing' = null;
   saveProblem = '';
 
   @ViewChild('editor') private editor: DialogComponent;
-  @ViewChild('adder') private adder: DialogComponent;
+  @ViewChild('photographer') private photographer: DialogComponent;
+  @ViewChild('writer') private writer: DialogComponent;
   private readonly retry = new Subject<void>();
   private id: number;
   private subscription: Subscription;
@@ -82,6 +87,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     return !this.mine && person.shared ? `${all}, ${person.shared} shared` : all;
   }
 
+  /** Keeps the place of the keyboard when an entry changes. */
+  byId(_: number, entry: SkillsAndExperience): number {
+    return entry.id;
+  }
+
   isEmpty(person: User): boolean {
     return this.parts.every((part) => !person[part.list].length);
   }
@@ -100,18 +110,41 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     const details = this.details;
     // The server skips what is missing, so a link that was removed is sent as empty text
     const change = { ...details, website: details.website || '', github: details.github || '', twitter: details.twitter || '' };
-    this.saving = true;
+    this.busy = 'saving';
     this.users.editUserJob({ id: this.account.id, ...change }).subscribe(
       () => this.saved(this.editor, change, 'Profile updated'),
       (error) => this.fail(error)
     );
   }
 
-  add(part: ProfilePart): void {
-    this.part = part;
-    this.entry = { description: '', isPublic: 1 };
+  changePhoto(): void {
+    this.photo = undefined;
     this.saveProblem = '';
-    this.adder.open();
+    this.photographer.open();
+  }
+
+  savePhoto(): void {
+    if (this.photo === undefined) {
+      this.photographer.close();
+    } else if (!this.busy) {
+      const message = this.photo ? 'Photo changed' : 'Photo removed';
+      this.busy = 'saving';
+      this.users.changePhoto(this.photo, this.account.id).subscribe(
+        (profilePicture) => this.saved(this.photographer, { profilePicture }, message),
+        (error) => this.fail(error)
+      );
+    }
+  }
+
+  add(part: ProfilePart): void {
+    this.change(part, NEW_ENTRY);
+  }
+
+  change(part: ProfilePart, entry: SkillsAndExperience): void {
+    this.part = part;
+    this.entry = { ...entry };
+    this.saveProblem = '';
+    this.writer.open();
   }
 
   saveEntry(form: NgForm, submit: Event): void {
@@ -119,14 +152,27 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
       return;
     }
     const part = this.part;
-    const entry = { ...this.entry, description: this.entry.description.trim(), type: part.type };
-    this.saving = true;
-    this.entries.add(entry, this.account.id).subscribe(
-      // My own list, because someone else's profile may be open by now
-      (added) => this.account.me$.pipe(take(1)).subscribe((me) =>
-        this.saved(this.adder, { [part.list]: [...me[part.list], added] }, part.added)),
+    const entry = { ...this.entry, type: part.type, description: this.entry.description.trim() };
+    const known = !!entry.id;
+    this.busy = 'saving';
+    (known ? this.entries.change(entry, this.account.id) : this.entries.add(entry, this.account.id)).subscribe(
+      (kept) => this.savedEntry(part, (list) => known ? list.map((each) => each.id === kept.id ? kept : each) : [...list, kept], known ? 'changed' : 'added'),
       (error) => this.fail(error)
     );
+  }
+
+  removeEntry(): void {
+    const { part, entry } = this;
+    this.busy = 'removing';
+    this.entries.remove(entry, this.account.id).subscribe(
+      () => this.savedEntry(part, (list) => list.filter((each) => each.id !== entry.id), 'removed'),
+      (error) => this.fail(error)
+    );
+  }
+
+  /** Goes by my own list, because someone else's profile may be open by now. */
+  private savedEntry(part: ProfilePart, change: (list: SkillsAndExperience[]) => SkillsAndExperience[], what: string): void {
+    this.account.me$.pipe(take(1)).subscribe((me) => this.saved(this.writer, { [part.list]: change(me[part.list]) }, `${part.one} ${what}`));
   }
 
   private cannotSave(form: NgForm, submit: Event): boolean {
@@ -134,11 +180,11 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
     if (form.invalid) {
       focusFirstProblem(submit);
     }
-    return form.invalid || this.saving;
+    return form.invalid || !!this.busy;
   }
 
   private saved(dialog: DialogComponent, change: Partial<User>, message: string): void {
-    this.saving = false;
+    this.busy = null;
     this.account.update(change);
     if (dialog) {
       dialog.close();
@@ -147,7 +193,7 @@ export class UserDetailsComponent implements OnInit, OnDestroy {
   }
 
   private fail(error: any): void {
-    this.saving = false;
+    this.busy = null;
     this.saveProblem = problemWith(error, 'This wasn’t saved. Please try again.');
   }
 

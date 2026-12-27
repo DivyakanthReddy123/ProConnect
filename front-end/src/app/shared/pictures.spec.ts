@@ -1,4 +1,4 @@
-import { fitPhoto, isPhoto } from './pictures';
+import { fitPhoto, formWith, isPhoto } from './pictures';
 
 describe('pictures', () => {
   it('takes JPEG and PNG photos', () => {
@@ -15,6 +15,10 @@ describe('pictures', () => {
     const fitted = await fitPhoto(large);
     expect(fitted.size).toBeLessThan(200 * 1000);
     expect([fitted.name, fitted.type]).toEqual(['holiday.jpg', 'image/jpeg']);
+
+    const form = await formWith([small, large], { content: 'Hello' }).toPromise();
+    expect((form.getAll('imageFile') as File[]).map((file) => file.size)).toEqual([small.size, fitted.size]);
+    expect(await new Response(form.get('object') as Blob).json()).toEqual({ content: 'Hello' });
   });
 });
 

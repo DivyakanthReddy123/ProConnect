@@ -16,6 +16,7 @@ import java.util.zip.DeflaterOutputStream;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Photos travel on their own, once, to the people who may see them. */
 class PicturesTest extends ApiTest {
@@ -41,6 +42,23 @@ class PicturesTest extends ApiTest {
         assertEquals("max-age=31536000, private", shown.header(HttpHeaders.CACHE_CONTROL));
         assertArrayEquals(photo.getBytes(), shown.bytes);
         assertEquals(401, visitor(HttpMethod.GET, "/in/" + stranger.id + "/pictures/" + picture.get("id").asLong(), null).status);
+    }
+
+    @Test
+    void aProfilePhotoCanBeChangedAndRemoved() throws Exception {
+        Member maya = professional("Maya");
+        long first = maya.upload("/in/{me}/profile/photo", null, photo(PNG, 500)).body().get("id").asLong();
+        long second = maya.upload("/in/{me}/profile/photo", null, photo(JPEG, 500)).body().get("id").asLong();
+
+        assertEquals(second, maya.get("/in/{me}").body().get("profilePicture").get("id").asLong());
+        assertEquals("image/jpeg", maya.get("/in/{me}/pictures/" + second).header(HttpHeaders.CONTENT_TYPE));
+        assertEquals(404, maya.get("/in/{me}/pictures/" + first).status);
+        assertEquals(400, maya.upload("/in/{me}/profile/photo", null, photo(new int[]{'<'}, 100)).status);
+
+        assertEquals(200, maya.delete("/in/{me}/profile/photo").status);
+        assertTrue(maya.get("/in/{me}").body().get("profilePicture").isNull());
+        assertEquals(404, maya.get("/in/{me}/pictures/" + second).status);
+        assertEquals(200, maya.delete("/in/{me}/profile/photo").status, "There is nothing left to remove");
     }
 
     @Test

@@ -1,3 +1,5 @@
+import { defer, Observable } from 'rxjs';
+
 const SHOWN = ['image/png', 'image/jpeg'];
 
 export const isPhoto = (file: File): boolean => SHOWN.indexOf(file.type) !== -1;
@@ -29,6 +31,18 @@ export async function fitPhoto(file: File): Promise<File> {
     URL.revokeObjectURL(url);
   }
 }
+
+/** What to send for these photos, each made small enough, and for what they belong to. */
+export const formWith = (photos: File[], about?: any): Observable<FormData> => defer(async () => {
+  const form = new FormData();
+  for (const photo of photos) {
+    form.append('imageFile', await fitPhoto(photo), 'photo');
+  }
+  if (about) {
+    form.append('object', new Blob([JSON.stringify(about)], { type: 'application/json' }));
+  }
+  return form;
+});
 
 function redraw(image: HTMLImageElement, side: number, quality: number): Promise<Blob> {
   const scale = Math.min(1, side / Math.max(image.naturalWidth, image.naturalHeight));

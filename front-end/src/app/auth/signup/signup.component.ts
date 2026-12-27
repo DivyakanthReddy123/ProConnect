@@ -5,7 +5,6 @@ import { AuthenticationService } from '../../authentication.service';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { focusFirstProblem, problemWith } from '../../shared/forms';
-import { fitPhoto, isPhoto } from '../../shared/pictures';
 
 @Component({
   selector: 'app-signup',
@@ -20,9 +19,7 @@ export class SignupComponent implements OnInit {
   user = new User();
   role = 'PROFESSIONAL';
   agreed = false;
-  photo: File = null;
-  photoUrl: string = null;
-  photoProblem = '';
+  photo: File;
   loading = false;
   problem = '';
 
@@ -42,23 +39,6 @@ export class SignupComponent implements OnInit {
     return this.user.password !== this.user.passwordConfirm;
   }
 
-  async choosePhoto(input: HTMLInputElement): Promise<void> {
-    const file = input.files[0];
-    input.value = '';
-    if (file) {
-      this.photoProblem = isPhoto(file) ? '' : 'Please choose a JPEG or PNG photo';
-      this.setPhoto(isPhoto(file) ? await fitPhoto(file) : null);
-    }
-  }
-
-  setPhoto(file: File): void {
-    if (this.photoUrl) {
-      URL.revokeObjectURL(this.photoUrl);
-    }
-    this.photo = file;
-    this.photoUrl = file ? URL.createObjectURL(file) : null;
-  }
-
   signup(form: NgForm, submit: Event): void {
     this.problem = '';
     if (form.invalid || this.passwordsDiffer() || this.loading) {
@@ -66,14 +46,8 @@ export class SignupComponent implements OnInit {
       return;
     }
     this.user.signupRole = this.role;
-    const data = new FormData();
-    if (this.photo) {
-      data.append('imageFile', this.photo, 'profilePhoto');
-    }
-    data.append('object', new Blob([JSON.stringify(this.user)], { type: 'application/json' }));
-
     this.loading = true;
-    this.authentication.signup(data).subscribe(
+    this.authentication.signup(this.user, this.photo).subscribe(
       () => this.router.navigateByUrl(this.account.startPage, { state: { isNew: true } }),
       (error) => {
         this.loading = false;

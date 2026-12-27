@@ -1,10 +1,5 @@
 .recruiter { margin: 8px 0 18px; padding: 22px 20px 4px; border-radius: 20px; background: var(--wash); }
 .recruiter h2 { font-size: 18px; }
 .recruiter > p { margin-bottom: 16px; }
-.photo { display: flex; align-items: center; gap: 16px; margin: 4px 0 12px; }
-.photo img, .no-photo { flex: none; width: 64px; height: 64px; border-radius: 20px; object-fit: cover; }
-.no-photo { display: grid; place-items: center; background: var(--chip); color: var(--icon); }
-.pick-photo { display: inline-block; margin-right: 18px; border-radius: 6px; cursor: pointer; }
-.pick-photo:focus-within { outline: 3px solid var(--button); outline-offset: 2px; }
 .check .error { display: block; }
 .check { margin-bottom: 14px; }

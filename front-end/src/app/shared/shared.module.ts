@@ -12,6 +12,7 @@ import { IconComponent } from './icon/icon.component';
 import { LogoComponent } from './logo/logo.component';
 import { PersonComponent } from './person/person.component';
 import { PhotoComponent } from './photo/photo.component';
+import { PhotoPickerComponent } from './photo-picker/photo-picker.component';
 import { RevealComponent } from './reveal/reveal.component';
 import { SkeletonComponent } from './skeleton/skeleton.component';
 import { AgoPipe, DayPipe, FullNamePipe, RoleLinePipe, TrustedPipe } from './text.pipes';
@@ -27,6 +28,7 @@ const PIECES = [
   LogoComponent,
   PersonComponent,
   PhotoComponent,
+  PhotoPickerComponent,
   RevealComponent,
   SkeletonComponent,
   ToastComponent,

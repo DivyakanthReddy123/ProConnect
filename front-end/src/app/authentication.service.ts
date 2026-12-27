@@ -3,10 +3,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Params, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { User } from './model/user';
 import { UserDetails } from './model/user-details';
+import { formWith } from './shared/pictures';
 
 const NAME = 'userDetails';
 
@@ -26,8 +27,8 @@ export class AuthenticationService {
     return this.enter('/login', { username, password });
   }
 
-  signup(form: FormData): Observable<User> {
-    return this.enter('/signup', form);
+  signup(user: User, photo?: File): Observable<User> {
+    return formWith(photo ? [photo] : [], user).pipe(switchMap((form) => this.enter('/signup', form)));
   }
 
   /** The server gave this member a new token, because the one before has stopped working. */

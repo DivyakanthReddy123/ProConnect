@@ -36,6 +36,9 @@ export const message = (id: number, content: string, from: User, timestamp = at(
 export const chat = (id: number, users: User[], messages: Message[], unread = false): Chat =>
   ({ id, users, unread, timestamp: at(0), messages: messages.map((each) => ({ ...each, chatId: id })) });
 
+/** A photo small enough to go as it is. */
+export const photo = (name = 'me.png', type = 'image/png'): File => new File([name], name, { type });
+
 /** A time in the past; higher numbers are later. */
 export function at(minute: number): Date {
   return new Date(2026, 0, 5, 9, minute);

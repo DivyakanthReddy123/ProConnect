@@ -5,7 +5,7 @@
   <ul class="photos" *ngIf="photos.length">
     <li class="rise" *ngFor="let photo of photos; let i = index">
       <img [src]="photo.url | trusted" [alt]="'Photo ' + (i + 1) + ' of your post'">
-      <button type="button" [attr.aria-label]="'Remove photo ' + (i + 1)" (click)="removePhoto(photo)"><app-icon name="close" [size]="16"></app-icon></button>
+      <button *ngIf="!sending" type="button" [attr.aria-label]="'Remove photo ' + (i + 1)" (click)="removePhoto(photo)"><app-icon name="close" [size]="16"></app-icon></button>
     </li>
   </ul>
   <p class="error" role="alert" *ngIf="problem">{{ problem }}</p>
@@ -13,7 +13,7 @@
   <div class="tools">
     <label class="btn btn-quiet btn-round add">
       <app-icon name="photo"></app-icon>
-      <input #file class="sr-only" type="file" accept="image/jpeg,image/png" multiple aria-label="Add photos" (change)="addPhotos(file)">
+      <input #file class="sr-only" type="file" accept="image/jpeg,image/png" multiple aria-label="Add photos" [disabled]="sending" (change)="addPhotos(file)">
     </label>
     <span class="muted small">{{ longest - content.length }} left</span>
     <button type="submit" class="btn btn-primary" [class.is-busy]="sending" [disabled]="!content.trim() || sending">

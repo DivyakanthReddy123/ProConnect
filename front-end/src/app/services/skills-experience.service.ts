@@ -12,4 +12,12 @@ export class SkillsExperienceService {
   add(entry: SkillsAndExperience, userId: number): Observable<SkillsAndExperience> {
     return this.http.put<SkillsAndExperience>(`${environment.apiUrl}/in/${userId}/profile/new-info`, entry);
   }
+
+  change(entry: SkillsAndExperience, userId: number): Observable<SkillsAndExperience> {
+    return this.http.put<SkillsAndExperience>(`${environment.apiUrl}/in/${userId}/profile/entries/${entry.id}`, entry);
+  }
+
+  remove(entry: SkillsAndExperience, userId: number): Observable<void> {
+    return this.http.delete<void>(`${environment.apiUrl}/in/${userId}/profile/entries/${entry.id}`);
+  }
 }

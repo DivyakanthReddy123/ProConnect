@@ -14,24 +14,25 @@ export interface ProfilePart {
   example: string;
   /** Who sees a private entry. */
   secret: string;
-  added: string;
+  /** What one of them is called. */
+  one: string;
 }
 
 export const PROFILE_PARTS: ProfilePart[] = [
   {
     type: 'EXPERIENCE', list: 'workExperience', heading: 'Experience', icon: 'jobs', nothing: 'Add the jobs and projects you’re proud of.',
     action: 'Add experience', label: 'What you did, where and when', example: 'Product designer at Lumen Health, 2021 to today',
-    secret: 'Only you', added: 'Experience added'
+    secret: 'Only you', one: 'Experience'
   },
   {
     type: 'EDUCATION', list: 'education', heading: 'Education', icon: 'school', nothing: 'Add a school, a degree or a course.',
     action: 'Add education', label: 'What you studied and where', example: 'BSc in biology, Eastbridge University',
-    secret: 'Only you', added: 'Education added'
+    secret: 'Only you', one: 'Education'
   },
   {
     type: 'SKILL', list: 'skills', heading: 'Skills', icon: 'spark', nothing: 'Add what you’re good at, so the right jobs find you.',
     action: 'Add a skill', label: 'Your skill', example: 'Data analysis',
-    secret: 'You and your connections', added: 'Skill added'
+    secret: 'You and your connections', one: 'Skill'
   }
 ];
 

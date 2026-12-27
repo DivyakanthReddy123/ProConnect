@@ -188,6 +188,27 @@ class PeopleTest extends ApiTest {
     }
 
     @Test
+    void entriesAreChangedAndRemovedByTheirOwner() throws Exception {
+        Member maya = professional("Maya");
+        long research = add(maya, "SKILL", "Research", 1);
+        add(maya, "SKILL", "Prototyping", 1);
+        String path = "/in/{me}/profile/entries/" + research;
+
+        Reply changed = maya.put(path, body("type", "EDUCATION", "description", " User research ", "isPublic", 0));
+        assertEquals("{\"id\":" + research + ",\"type\":\"SKILL\",\"description\":\"User research\",\"isPublic\":0}", changed.body().toString());
+        assertEquals(400, maya.put(path, body("type", "SKILL", "description", " ", "isPublic", 1)).status);
+
+        Member omar = professional("Omar");
+        assertEquals(404, omar.put(path, body("type", "SKILL", "description", "Mine now", "isPublic", 1)).status);
+        assertEquals(404, omar.delete(path).status);
+        assertEquals("[User research, Prototyping]", all(maya.get("/in/{me}").body().get("skills"), "description").toString());
+
+        assertEquals(200, maya.delete(path).status);
+        assertEquals("[Prototyping]", all(maya.get("/in/{me}").body().get("skills"), "description").toString());
+        assertEquals("This entry was not found", maya.delete(path).message());
+    }
+
+    @Test
     void myRecordTellsWhichJobIsTheNewest() throws Exception {
         Member daniel = recruiter("Daniel");
         Member maya = professional("Maya");

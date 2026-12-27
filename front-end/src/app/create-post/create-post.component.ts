@@ -1,7 +1,7 @@
 import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
-import { fitPhoto, isPhoto } from '../shared/pictures';
+import { isPhoto } from '../shared/pictures';
 import { ToastService } from '../shared/toast/toast.service';
 
 interface Photo {
@@ -30,15 +30,12 @@ export class CreatePostComponent implements OnDestroy {
     this.photos.forEach((photo) => URL.revokeObjectURL(photo.url));
   }
 
-  async addPhotos(input: HTMLInputElement): Promise<void> {
+  addPhotos(input: HTMLInputElement): void {
     const chosen = Array.from(input.files);
     input.value = '';
     const photos = chosen.filter(isPhoto);
     this.problem = photos.length === chosen.length ? '' : 'Photos need to be JPEG or PNG';
-    for (const photo of photos) {
-      const file = await fitPhoto(photo);
-      this.photos.push({ file, url: URL.createObjectURL(file) });
-    }
+    this.photos.push(...photos.map((file) => ({ file, url: URL.createObjectURL(file) })));
   }
 
   removePhoto(photo: Photo): void {
@@ -51,13 +48,9 @@ export class CreatePostComponent implements OnDestroy {
     if (!content || this.sending) {
       return;
     }
-    const data = new FormData();
-    this.photos.forEach((photo) => data.append('imageFile', photo.file, 'extraPhoto'));
-    data.append('object', new Blob([JSON.stringify({ content })], { type: 'application/json' }));
-
     this.problem = '';
     this.sending = true;
-    this.feed.addPost(this.account.id, data).subscribe(
+    this.feed.addPost(this.account.id, content, this.photos.map((photo) => photo.file)).subscribe(
       () => {
         this.sending = false;
         this.photos.forEach((photo) => URL.revokeObjectURL(photo.url));

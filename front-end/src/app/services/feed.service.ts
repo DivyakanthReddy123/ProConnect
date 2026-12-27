@@ -1,9 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { Comment } from '../model/comment';
 import { Likes, Post } from '../model/post';
+import { formWith } from '../shared/pictures';
 
 /** How many of the latest posts the server sends at a time. */
 export const POSTS_AT_ONCE = 30;
@@ -26,8 +28,8 @@ export class FeedService {
     return this.http.get<Post[]>(`${environment.apiUrl}/in/${userId}/recommended-posts`);
   }
 
-  addPost(userId: number, form: FormData): Observable<Post> {
-    return this.http.post<Post>(`${environment.apiUrl}/in/${userId}/feed/new-post`, form);
+  addPost(userId: number, content: string, photos: File[]): Observable<Post> {
+    return formWith(photos, { content }).pipe(switchMap((form) => this.http.post<Post>(`${environment.apiUrl}/in/${userId}/feed/new-post`, form)));
   }
 
   /** Likes a post, or takes the like back. */

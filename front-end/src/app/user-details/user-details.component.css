@@ -6,7 +6,9 @@ header { margin-bottom: 40px; }
 .cover .quiet { fill: #4d463e; }
 @keyframes draw { from { stroke-dashoffset: 1; } }
 
-.photo { position: relative; display: grid; margin: -60px 0 16px 28px; box-shadow: 0 0 0 5px var(--paper); }
+.photo { position: relative; width: 112px; margin: -60px 0 16px 28px; }
+.photo app-avatar { display: grid; box-shadow: 0 0 0 5px var(--paper); }
+.photo .btn { position: absolute; right: -14px; bottom: -10px; }
 .about { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px 28px; }
 .who { flex: 1 1 340px; min-width: 0; }
 .lead { margin-top: 6px; overflow-wrap: anywhere; }
@@ -16,15 +18,19 @@ header { margin-bottom: 40px; }
 
 .side-main { display: grid; gap: 34px; }
 .section-head { min-height: 44px; margin-bottom: 4px; }
-li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+li { display: flex; align-items: center; gap: 14px; min-height: 60px; border-bottom: 1px solid var(--line); }
 li:last-child { border: 0; }
 li > app-icon { color: var(--icon); }
-li > span:not(.secret) { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+li > div { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 8px 0; }
+li > div > span:first-child { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
 .secret { display: inline-flex; align-items: center; gap: 6px; }
 .skills { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
-.skills li { gap: 10px; padding: 8px 16px; border: 0; border-radius: 22px; background: var(--chip); font-weight: 600; font-size: 15px; }
-.skills li > span:not(.secret) { flex: 0 1 auto; }
+.skills li { gap: 0; min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: var(--chip); font-weight: 600; font-size: 15px; }
+.skills li > div > span:first-child { flex: 0 1 auto; }
 .skills .secret { font-weight: 400; }
+.skills .btn { margin-right: -16px; }
+.actions .btn-quiet, .actions .btn-danger { padding: 0 16px; }
+.actions .btn-danger { margin-left: auto; }
 
 dl { display: grid; gap: 14px; margin-top: 14px; }
 dt { font-size: 14px; color: var(--muted); }

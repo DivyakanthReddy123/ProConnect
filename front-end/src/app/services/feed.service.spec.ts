@@ -1,7 +1,7 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { TestBed } from '@angular/core/testing';
-import { sent } from '../../testing/page';
-import { person, post } from '../../testing/samples';
+import { TestBed, tick } from '@angular/core/testing';
+import { play, sent } from '../../testing/page';
+import { person, photo, post } from '../../testing/samples';
 import { Post } from '../model/post';
 import { FeedService } from './feed.service';
 
@@ -27,15 +27,15 @@ describe('FeedService', () => {
     expect(found.length).toBe(4);
   });
 
-  it('shares a post, likes one and comments on one', () => {
-    const form = new FormData();
-    api.addPost(1, form).subscribe();
-    expect(sent('POST', '/in/1/feed/new-post').request.body).toBe(form);
+  it('shares a post, likes one and comments on one', play(() => {
+    api.addPost(1, 'We shipped it', [photo(), photo()]).subscribe();
+    tick();
+    expect(sent('POST', '/in/1/feed/new-post').request.body.getAll('imageFile').length).toBe(2);
 
     api.like(1, 7).subscribe();
     expect(sent('PUT', '/in/1/feed/post-interested/7').request.body).toEqual({});
 
     api.addComment(1, 7, 'Congratulations!').subscribe();
     expect(sent('PUT', '/in/1/feed/new-comment/7').request.body).toEqual({ content: 'Congratulations!' });
-  });
+  }));
 });

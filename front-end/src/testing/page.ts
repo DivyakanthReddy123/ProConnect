@@ -131,7 +131,7 @@ export class Page {
 
   /** The button or link with this name. */
   control(name: string): HTMLButtonElement {
-    return this.all('button, a').find((element) => nameOf(element) === name) as HTMLButtonElement;
+    return this.all('button, a').find((element) => inReach(element) && nameOf(element) === name) as HTMLButtonElement;
   }
 
   press(name: string): this {
@@ -145,13 +145,23 @@ export class Page {
 
   /** The field with this label. */
   field(name: string): HTMLInputElement {
-    const labels = this.all('label') as HTMLLabelElement[];
+    const labels = this.all('label').filter(inReach) as HTMLLabelElement[];
     const label = labels.find((each) => words(each) === name) || labels.find((each) => words(each).startsWith(name));
     const field = label ? label.control : this.find(`[aria-label="${name}"]`);
     if (!field) {
       throw new Error(`No field on the page is called “${name}”`);
     }
     return field as HTMLInputElement;
+  }
+
+  /** Chooses files, which scripts can only do this way. */
+  choose(name: string, ...files: File[]): this {
+    const chosen = new DataTransfer();
+    files.forEach((file) => chosen.items.add(file));
+    const field = this.field(name);
+    field.files = chosen.files;
+    field.dispatchEvent(new Event('change'));
+    return this.settle();
   }
 
   type(name: string, value: string): this {
@@ -169,5 +179,7 @@ export class Page {
   }
 }
 
+/** Not in a dialog that is still closed. */
+const inReach = (element: HTMLElement): boolean => !element.closest('dialog:not([open])');
 const words = (element: HTMLElement): string => element.textContent.replace(/\s+/g, ' ').trim();
 const nameOf = (element: HTMLElement): string => element.getAttribute('aria-label') || words(element);

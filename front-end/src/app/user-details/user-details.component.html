@@ -9,7 +9,10 @@
         <circle class="you" cx="446" cy="46" r="13"></circle>
         <circle cx="538" cy="98" r="9"></circle>
       </svg>
-      <app-avatar class="photo" [user]="person" [size]="112"></app-avatar>
+      <div class="photo">
+        <app-avatar [user]="person" [size]="112"></app-avatar>
+        <button *ngIf="mine" type="button" class="btn btn-line btn-round" aria-label="Change your photo" (click)="changePhoto()"><app-icon name="camera"></app-icon></button>
+      </div>
       <div class="about">
         <div class="who">
           <h1>{{ person | fullName }}</h1>
@@ -34,10 +37,13 @@
             </div>
             <p class="muted" *ngIf="!person[part.list].length">{{ part.nothing }}</p>
             <ul [class.skills]="part.type === 'SKILL'">
-              <li *ngFor="let entry of person[part.list]">
+              <li *ngFor="let entry of person[part.list]; trackBy: byId">
                 <app-icon *ngIf="part.type !== 'SKILL'" [name]="part.icon"></app-icon>
-                <span>{{ entry.description }}</span>
-                <span class="secret muted small" *ngIf="mine && !entry.isPublic"><app-icon name="lock" [size]="15"></app-icon>{{ part.secret }}</span>
+                <div>
+                  <span>{{ entry.description }}</span>
+                  <span class="secret muted small" *ngIf="mine && !entry.isPublic"><app-icon name="lock" [size]="15"></app-icon>{{ part.secret }}</span>
+                </div>
+                <button *ngIf="mine" type="button" class="btn btn-quiet btn-round" [attr.aria-label]="'Edit ' + entry.description" (click)="change(part, entry)"><app-icon name="edit" [size]="18"></app-icon></button>
               </li>
             </ul>
           </section>
@@ -85,7 +91,14 @@
     </form>
   </app-dialog>
 
-  <app-dialog #adder [heading]="part.action" (closed)="part = parts[0]">
+  <app-dialog #photographer heading="Your photo">
+    <form (ngSubmit)="savePhoto()">
+      <app-photo-picker *ngIf="person" [person]="person" [(photo)]="photo"><p class="muted small">JPEG or PNG. Everyone on ProConnect can see it.</p></app-photo-picker>
+      <ng-container *ngTemplateOutlet="finish; context: { $implicit: photographer }"></ng-container>
+    </form>
+  </app-dialog>
+
+  <app-dialog #writer [heading]="entry.id ? 'Edit ' + part.one.toLowerCase() : part.action" (closed)="part = parts[0]">
     <form #entryForm="ngForm" (ngSubmit)="saveEntry(entryForm, $event)" novalidate>
       <app-field [label]="part.label" missing="Please fill this in"><input class="input" name="description" [(ngModel)]="entry.description" required autofocus [maxLength]="longest" [placeholder]="part.example" autocomplete="off"></app-field>
       <fieldset class="field">
@@ -95,15 +108,16 @@
           <label class="pick" [class.is-on]="entry.isPublic === 0"><input type="radio" name="isPublic" [value]="0" [(ngModel)]="entry.isPublic"><strong>{{ part.secret }}</strong></label>
         </div>
       </fieldset>
-      <ng-container *ngTemplateOutlet="finish; context: { $implicit: adder }"></ng-container>
+      <ng-container *ngTemplateOutlet="finish; context: { $implicit: writer, old: entry.id }"></ng-container>
     </form>
   </app-dialog>
 </ng-container>
 
-<ng-template #finish let-dialog>
+<ng-template #finish let-dialog let-old="old">
   <div role="alert"><p class="notice is-bad" *ngIf="saveProblem"><app-icon name="alert" [size]="22"></app-icon>{{ saveProblem }}</p></div>
   <div class="actions">
-    <button type="submit" class="btn btn-primary btn-lg" [class.is-busy]="saving" [disabled]="saving"><span class="spinner" *ngIf="saving"></span>{{ saving ? 'Saving' : 'Save' }}</button>
+    <button type="submit" class="btn btn-primary btn-lg" [class.is-busy]="busy === 'saving'" [disabled]="!!busy"><span class="spinner" *ngIf="busy === 'saving'"></span>{{ busy === 'saving' ? 'Saving' : 'Save' }}</button>
     <button type="button" class="btn btn-quiet btn-lg" (click)="dialog.close()">Cancel</button>
+    <button *ngIf="old" type="button" class="btn btn-danger btn-lg" [disabled]="!!busy" (click)="removeEntry()"><span class="spinner" *ngIf="busy === 'removing'"></span>{{ busy === 'removing' ? 'Removing' : 'Remove' }}</button>
   </div>
 </ng-template>
