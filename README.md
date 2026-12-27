@@ -42,7 +42,7 @@ You need Java 11, MySQL 8, and Node.js 16 with npm.
    ```
 4. __Front end.__ Run these in `front-end`, then open http://localhost:4200.
    ```bash
-   npm install --legacy-peer-deps
+   npm install
    npm start
    ```
 
