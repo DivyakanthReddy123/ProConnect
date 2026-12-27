@@ -1,15 +1,16 @@
 import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { EMPTY, Subscription } from 'rxjs';
-import { catchError, exhaustMap, filter } from 'rxjs/operators';
+import { EMPTY, Observable, Subscription } from 'rxjs';
+import { catchError, exhaustMap, tap, timeout } from 'rxjs/operators';
 import { Chat } from '../model/chat';
 import { Message } from '../model/message';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
-import { ChatService, LISTED } from '../services/chat.service';
-import { RecentService } from '../services/recent.service';
+import { ChatService } from '../services/chat.service';
+import { PATIENCE, RecentService } from '../services/recent.service';
 import { UnreadService } from '../services/unread.service';
 import { newestFirst } from '../shared/dates';
+import { together } from '../shared/lists';
 import { Turns } from '../shared/turns';
 import { whileVisible } from '../shared/while-visible';
 
@@ -31,9 +32,17 @@ export class MessagingComponent implements OnInit, OnDestroy {
   /** The person in the address; on a phone their conversation takes the place of the list. */
   openId: number = null;
   failed = false;
+  /** The list is the server’s. Until it arrives there can be the one from last time. */
+  upToDate = false;
+  /** Which conversations are here from their start. The list only brings the last message of each. */
+  readonly parts = new Map<number, 'loading' | 'whole' | 'failed'>();
 
-  /** Long conversations that were loaded from their start. */
-  private readonly complete = new Set<number>();
+  /**
+   * The newest message the server told this page about, which is where the next question starts.
+   * What I send doesn’t count: something else can have arrived right before it.
+   */
+  private newest = 0;
+  private loading = Subscription.EMPTY;
   private subscription: Subscription;
 
   constructor(
@@ -53,29 +62,31 @@ export class MessagingComponent implements OnInit, OnDestroy {
       this.openFromAddress(Number(params.get('id')) || null);
       this.select();
     });
-    this.subscription.add(whileVisible(OFTEN)
-      .pipe(
-        filter(() => !!this.chats),
-        exhaustMap(() => this.api.getNewMessages(this.account.id, this.newest()).pipe(catchError(() => EMPTY)))
-      )
-      .subscribe((messages) => this.receive(messages)));
+    this.subscription.add(whileVisible(OFTEN).pipe(exhaustMap(() => this.news())).subscribe((messages) => this.receive(messages)));
     this.load();
   }
 
   ngOnDestroy(): void {
+    this.loading.unsubscribe();
     this.subscription.unsubscribe();
   }
 
   load(): void {
-    this.failed = false;
-    this.recent.load('chats', this.api.getChats(this.account.id)).subscribe(
+    this.loading.unsubscribe();
+    const latest = this.api.getChats(this.account.id).pipe(tap((chats) => this.start(chats)));
+    this.loading = this.recent.load('chats', latest).subscribe(
       (chats) => {
         chats.forEach((chat) => this.keepEarlier(chat));
         this.chats = this.arrange(chats);
         this.select();
       },
-      () => this.failed = !this.chats
+      () => this.failed = true
     );
+  }
+
+  again(): void {
+    this.failed = false;
+    this.load();
   }
 
   person(chat: Chat): User {
@@ -108,27 +119,65 @@ export class MessagingComponent implements OnInit, OnDestroy {
 
   /** Puts messages where they belong, whether I sent them or they arrived. */
   receive(messages: Message[]): void {
-    const known = messages.filter((message) => this.chats.some((chat) => chat.id === message.chatId));
-    known.forEach((message) => {
-      const chat = this.chats.find((each) => each.id === message.chatId);
-      chat.unread = message.userMadeBy.id !== this.account.id;
-      chat.messages = together(chat.messages, [message]);
+    const newIn = (chat: Chat) => messages.filter((message) => message.chatId === chat.id && !chat.messages.some((each) => each.id === message.id));
+    const changed = this.chats.filter((chat) => newIn(chat).length);
+    changed.forEach((chat) => {
+      chat.messages = together(chat.messages, newIn(chat));
+      chat.unread = lastOf(chat).userMadeBy.id !== this.account.id;
     });
-    if (known.length) {
+    if (changed.length) {
       this.chats = this.arrange(this.chats);
       this.read();
       if (this.chats.some((chat) => chat.unread)) {
         this.unread.check();
       }
     }
-    if (known.length < messages.length) {
+    if (messages.some((message) => !this.chats.some((chat) => chat.id === message.chatId))) {
       // Someone I was not connected with when the list was loaded
+      this.upToDate = false;
       this.load();
     }
   }
 
+  /** Brings in what was said before the last message. Anything newer comes with the next question for new messages. */
+  complete(): void {
+    const { id } = this.selected;
+    const until = lastOf(this.selected).id;
+    this.parts.set(id, 'loading');
+    this.subscription.add(this.api.getChat(this.account.id, id).pipe(timeout(PATIENCE)).subscribe(
+      (whole) => {
+        this.parts.set(id, 'whole');
+        const before = whole.messages.filter((message) => message.id <= until);
+        this.chats.filter((chat) => chat.id === id).forEach((chat) => chat.messages = together(before, chat.messages));
+      },
+      () => this.parts.set(id, 'failed')
+    ));
+  }
+
   byId(_: number, chat: Chat): number {
     return chat.id;
+  }
+
+  /** Sees the server’s own list before anything from this page is added to it. */
+  private start(chats: Chat[]): void {
+    this.newest = this.newest || Math.max(0, ...chats.filter(lastOf).map((chat) => lastOf(chat).id));
+    this.upToDate = true;
+    this.failed = false;
+  }
+
+  /** What was written since the server was last asked. */
+  private news(): Observable<Message[]> {
+    if (this.upToDate) {
+      return this.api.getNewMessages(this.account.id, this.newest).pipe(
+        tap((messages) => this.newest = Math.max(this.newest, ...messages.map((message) => message.id))),
+        catchError(() => EMPTY)
+      );
+    }
+    if (this.chats && this.loading.closed) {
+      // The list on the page is an older one, because the server could not be reached
+      this.load();
+    }
+    return EMPTY;
   }
 
   private arrange(chats: Chat[]): Chat[] {
@@ -157,25 +206,18 @@ export class MessagingComponent implements OnInit, OnDestroy {
       chat.unread = false;
       this.api.saw(this.account.id, chat.id, lastOf(chat).id).subscribe(() => this.unread.check(), () => null);
     }
-    if (chat.messages.length >= LISTED && !this.complete.has(chat.id)) {
-      this.complete.add(chat.id);
-      this.api.getChat(this.account.id, chat.id).subscribe(
-        (whole) => (this.chats || []).filter((each) => each.id === whole.id).forEach((each) => each.messages = together(whole.messages, each.messages)),
-        () => this.complete.delete(chat.id)
-      );
+    const part = this.parts.get(chat.id);
+    if (this.upToDate && chat.messages.length && part !== 'loading' && part !== 'whole') {
+      this.complete();
     }
   }
 
-  /** The list only comes with the latest messages; the ones that are here already stay. */
+  /** What is on the page already stays when a newer list arrives. */
   private keepEarlier(chat: Chat): void {
     const before = (this.chats || []).find((each) => each.id === chat.id);
     if (before) {
       chat.messages = together(before.messages, chat.messages);
     }
-  }
-
-  private newest(): number {
-    return Math.max(0, ...this.chats.map((chat) => chat.messages.length ? lastOf(chat).id : 0));
   }
 
   private openFromAddress(id: number): void {
@@ -185,10 +227,4 @@ export class MessagingComponent implements OnInit, OnDestroy {
       this.turns.arrive(!!id, id ? 'app-conversation' : `[data-person="${before}"]`);
     }
   }
-}
-
-/** Two parts of a conversation as one, each message once, in the order they were written. */
-function together(some: Message[], others: Message[]): Message[] {
-  const byId = new Map([...some, ...others].map((message): [number, Message] => [message.id, message]));
-  return Array.from(byId.values()).sort((a, b) => a.id - b.id);
 }

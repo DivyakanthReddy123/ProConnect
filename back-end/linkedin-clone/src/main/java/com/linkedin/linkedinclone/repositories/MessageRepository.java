@@ -12,6 +12,11 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
 
     List<Message> findByChatIdOrderByIdDesc(Long chatId, Pageable howMany);
 
+    /** The last message in each of someone's conversations. */
+    @Query("select m from Message m where m.id in "
+            + "(select max(last.id) from Message last join last.chat c join c.users u where u.id = :userId group by c.id)")
+    List<Message> findLastOfEach(@Param("userId") Long userId);
+
     /** What was written after this message in all of someone's conversations. */
     @Query("select m from Message m join m.chat c join c.users u where u.id = :userId and m.id > :after order by m.id")
     List<Message> findAfter(@Param("userId") Long userId, @Param("after") Long after, Pageable howMany);

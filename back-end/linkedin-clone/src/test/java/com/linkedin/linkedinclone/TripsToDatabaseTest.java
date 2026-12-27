@@ -21,7 +21,7 @@ class TripsToDatabaseTest extends ApiTest {
     @Test
     void longListsTakeAsManyTripsAsShortOnes() throws Exception {
         String[] lists = {"/in/{me}", "/in/{me}/feed-posts", "/in/{me}/recommended-posts", "/in/{me}/jobs", "/in/{me}/recommended-jobs", "/in/{me}/notifications",
-                "/in/{me}/network", "/in/{me}/unread", "/in/{me}/search/member", "/in/{me}/network/suggestions"};
+                "/in/{me}/network", "/in/{me}/chats", "/in/{me}/unread", "/in/{me}/search/member", "/in/{me}/network/suggestions"};
         Member maya = professional("Maya");
         bringPeople(maya, 2);
         int[] before = new int[lists.length];
@@ -51,6 +51,7 @@ class TripsToDatabaseTest extends ApiTest {
         for (int number = 0; number < howMany; number++) {
             Member person = professional("Member");
             person.connectWith(maya);
+            person.post("/in/{me}/chat/" + person.chatWith(maya).get("id") + "/new-message", body("content", "Hello")).body();
             person.connectWith(professional("Member"));
             person.put("/in/{me}/feed/new-comment/" + person.share("Hello"), body("content", "Me again")).body();
             person.put("/in/{me}/feed/new-comment/" + post, body("content", "Hi")).body();

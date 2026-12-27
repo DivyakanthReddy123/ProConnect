@@ -7,8 +7,13 @@
   </div>
 </header>
 
-<div #scroll class="scroll" tabindex="0" role="log" [attr.aria-label]="'Messages with ' + (person | fullName)">
+<div class="scroll" *ngIf="waiting"><app-skeleton class="talk" [rows]="3"></app-skeleton></div>
+<div #scroll class="scroll" *ngIf="!waiting" tabindex="0" role="log" [attr.aria-label]="'Messages with ' + (person | fullName)">
   <div class="talk">
+    <div class="day" *ngIf="part === 'failed'">
+      <p class="muted">The earlier messages didn’t load.</p>
+      <button type="button" class="btn btn-quiet" (click)="again.emit()">Try again</button>
+    </div>
     <app-empty-state *ngIf="!runs.length" [heading]="'Say hello to ' + person.name" text="You’re connected, so you can write to each other."></app-empty-state>
     <ng-container *ngFor="let run of runs; trackBy: byFirst">
       <p class="day muted small" *ngIf="run.day">{{ run.day }}</p>

@@ -11,7 +11,7 @@ public class ChatView {
     Long id;
     Date timestamp;
     List<PersonView> users;
-    /** The latest messages, in the order they were written. */
+    /** In the order they were written. In a list of conversations this is only the last one. */
     List<MessageView> messages;
     /** The last word is from the other person, and I have not seen it yet. */
     boolean unread;

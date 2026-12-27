@@ -29,11 +29,17 @@ export class ConversationComponent implements OnChanges {
   @Input() chat: Chat;
   @Input() messages: Message[];
   @Input() person: User;
+  /** Whether what was said before the last message is here. */
+  @Input() part: 'loading' | 'whole' | 'failed' = 'whole';
   @Output() sent = new EventEmitter<Message>();
+  /** Asks for the earlier messages once more. */
+  @Output() again = new EventEmitter<void>();
   @Output() back = new EventEmitter<void>();
   runs: Run[] = [];
   draft = '';
   sending = false;
+  /** Nothing but the last message is here yet. It waits for the others, so that they all appear at once. */
+  waiting = false;
   /** The message that was just sent or arrived, which moves into place. */
   latest: Message = null;
 
@@ -50,10 +56,13 @@ export class ConversationComponent implements OnChanges {
       }
       this.draft = this.drafts.get(this.chat.id) || '';
       this.latest = null;
+      this.waiting = this.messages.length === 1;
       this.showNewest();
     } else if (messages && lastId(messages.previousValue) < lastId(this.messages)) {
       this.latest = this.messages[this.messages.length - 1];
     }
+    // What someone can see already stays while the others are on their way
+    this.waiting = this.waiting && this.part === 'loading';
     this.runs = runsOf(this.messages, this.account.id);
   }
 

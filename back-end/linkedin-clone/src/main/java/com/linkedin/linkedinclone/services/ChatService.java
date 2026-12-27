@@ -17,8 +17,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /** Conversations between two people who are connected. Nobody else can read or write in them. */
@@ -26,9 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ChatService {
 
-    /** What each conversation in the list comes with, enough to open it at once. */
-    private static final int LATEST = 50;
-    /** The most a single conversation is sent with. */
+    /** The most a conversation is sent with. */
     private static final int MOST = 1000;
 
     private final ChatRepository chatRepository;
@@ -36,14 +36,22 @@ public class ChatService {
     private final MessageRepository messageRepository;
     private final UserRepository userRepository;
 
+    /** All conversations, each with its last message. The others come along when someone opens it. */
     @Transactional(readOnly = true)
     public List<ChatView> chatsOf(Long userId) {
-        return chatRepository.findByUsersId(userId).stream().map((chat) -> view(chat, userId, LATEST)).collect(Collectors.toList());
+        Map<Long, List<Message>> last = messageRepository.findLastOfEach(userId).stream().collect(Collectors.groupingBy((message) -> message.getChat().getId()));
+        Map<Long, Long> seen = chatSeenRepository.findByUserId(userId).stream().collect(Collectors.toMap(ChatSeen::getChatId, ChatSeen::getMessageId));
+        return chatRepository.findByUsersId(userId).stream()
+                .map((chat) -> view(chat, userId, last.getOrDefault(chat.getId(), Collections.emptyList()), seen.getOrDefault(chat.getId(), 0L)))
+                .collect(Collectors.toList());
     }
 
     @Transactional(readOnly = true)
     public ChatView chat(Long userId, Long chatId) {
-        return view(chatWith(userId, chatId), userId, MOST);
+        Chat chat = chatWith(userId, chatId);
+        List<Message> messages = new ArrayList<>(messageRepository.findByChatIdOrderByIdDesc(chatId, PageRequest.of(0, MOST)));
+        Collections.reverse(messages);
+        return view(chat, userId, messages, seenBy(userId, chatId));
     }
 
     /** What is new since the last message someone has, whoever wrote it. */
@@ -82,11 +90,9 @@ public class ChatService {
         return chatRepository.findByIdAndUsersId(chatId, userId).orElseThrow(() -> ApiException.notFound("This conversation"));
     }
 
-    private ChatView view(Chat chat, Long userId, int howMany) {
-        List<Message> messages = messageRepository.findByChatIdOrderByIdDesc(chat.getId(), PageRequest.of(0, howMany));
-        Message last = messages.isEmpty() ? null : messages.get(0);
-        boolean unread = last != null && !last.getUserMadeBy().getId().equals(userId) && last.getId() > seenBy(userId, chat.getId());
-        Collections.reverse(messages);
+    private static ChatView view(Chat chat, Long userId, List<Message> messages, long seen) {
+        Message last = messages.isEmpty() ? null : messages.get(messages.size() - 1);
+        boolean unread = last != null && !last.getUserMadeBy().getId().equals(userId) && last.getId() > seen;
         return new ChatView(chat.getId(), chat.getTimestamp(),
                 chat.getUsers().stream().map(PersonView::of).collect(Collectors.toList()),
                 messages.stream().map(MessageView::of).collect(Collectors.toList()), unread);

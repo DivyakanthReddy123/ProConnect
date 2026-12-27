@@ -59,18 +59,17 @@ class MessagesTest extends ApiTest {
     }
 
     @Test
-    void aLongConversationIsCompleteWhenItIsOpened() throws Exception {
-        for (int i = 1; i <= 55; i++) {
+    void theListHasTheLastMessageAndTheConversationHasThemAll() throws Exception {
+        assertEquals(0, maya.chatWith(omar).get("messages").size());
+        for (int i = 1; i <= 5; i++) {
             write(maya, "Message " + i);
         }
 
-        JsonNode listed = maya.chatWith(omar).get("messages");
-        JsonNode opened = maya.get("/in/{me}/chat/" + chat).body().get("messages");
+        JsonNode opened = omar.get("/in/{me}/chat/" + chat).body();
 
-        assertEquals(50, listed.size());
-        assertEquals("Message 6", listed.get(0).get("content").asText());
-        assertEquals(55, opened.size());
-        assertEquals("Message 55", opened.get(54).get("content").asText());
+        assertEquals("[Message 5]", all(omar.chatWith(maya).get("messages"), "content").toString());
+        assertEquals("[Message 1, Message 2, Message 3, Message 4, Message 5]", all(opened.get("messages"), "content").toString());
+        assertTrue(opened.get("unread").asBoolean());
     }
 
     @Test

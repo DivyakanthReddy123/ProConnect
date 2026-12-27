@@ -5,19 +5,16 @@ import { environment } from '../../environments/environment';
 import { Chat } from '../model/chat';
 import { Message } from '../model/message';
 
-/** How many messages each conversation in the list comes with at most. */
-export const LISTED = 50;
-
 @Injectable({ providedIn: 'root' })
 export class ChatService {
   constructor(private http: HttpClient) {}
 
-  /** Every conversation with its latest messages. */
+  /** Every conversation with its last message only. */
   getChats(userId: number): Observable<Chat[]> {
     return this.http.get<Chat[]>(`${environment.apiUrl}/in/${userId}/chats`);
   }
 
-  /** One conversation from its start. */
+  /** One conversation with everything that was said. */
   getChat(userId: number, chatId: number): Observable<Chat> {
     return this.http.get<Chat>(`${environment.apiUrl}/in/${userId}/chat/${chatId}`);
   }

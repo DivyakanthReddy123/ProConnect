@@ -12,8 +12,8 @@
     </a>
 
     <app-skeleton *ngIf="!chats && !failed" [rows]="5"></app-skeleton>
-    <app-empty-state *ngIf="failed" heading="Your messages didn’t load" text="Please check your connection and try again.">
-      <button type="button" class="btn btn-line" (click)="load()">Try again</button>
+    <app-empty-state *ngIf="failed && !chats && !openId" heading="Your messages didn’t load" text="Please check your connection and try again.">
+      <button type="button" class="btn btn-line" (click)="again()">Try again</button>
     </app-empty-state>
     <app-empty-state *ngIf="chats && !chats.length" heading="No conversations yet" text="You can write to anyone you’re connected with.">
       <a class="btn btn-soft" routerLink="/network">Find people</a>
@@ -21,11 +21,15 @@
   </section>
 
   <app-conversation *ngIf="selected" class="open" tabindex="-1" [chat]="selected" [messages]="selected.messages" [person]="person(selected)"
-    (sent)="receive([$event])" (back)="backToList()"></app-conversation>
+    [part]="parts.get(selected.id)" (sent)="receive([$event])" (again)="complete()" (back)="backToList()"></app-conversation>
 
-  <div class="open nobody" *ngIf="chats && openId && !selected">
+  <div class="open nobody" *ngIf="openId && !selected">
     <button type="button" class="btn btn-quiet split-back" (click)="backToList()"><app-icon name="back"></app-icon>All messages</button>
-    <app-empty-state heading="You’re not connected yet" text="Once you are, you can write to each other here.">
+    <app-skeleton *ngIf="!upToDate && !failed" [rows]="3"></app-skeleton>
+    <app-empty-state *ngIf="!upToDate && failed" heading="This conversation didn’t load" text="Please check your connection and try again.">
+      <button type="button" class="btn btn-line" (click)="again()">Try again</button>
+    </app-empty-state>
+    <app-empty-state *ngIf="upToDate" heading="You’re not connected yet" text="Once you are, you can write to each other here.">
       <a class="btn btn-soft" [routerLink]="['/users', openId]">See their profile</a>
     </app-empty-state>
   </div>
