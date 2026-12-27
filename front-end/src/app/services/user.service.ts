@@ -1,12 +1,10 @@
 import { Injectable } from '@angular/core';
-import { User } from '../model/user';
+import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {HttpClient, HttpHeaders, HttpResponse} from '@angular/common/http';
+import { map } from 'rxjs/operators';
+import { User } from '../model/user';
 import { UserSettings } from '../model/usersettings';
-
-const httpOptions = {
-  headers: new HttpHeaders({ 'Content-Type': 'application/json', Accept: 'application/json' })
-};
+import { lightProfile } from '../shared/light';
 
 @Injectable({
   providedIn: 'root'
@@ -15,28 +13,26 @@ export class UserService {
 
   constructor(private http: HttpClient) {}
 
-   getUser(id: string): Observable<User> { 
+  getUser(id: string): Observable<User> {
     return this.http.get<User>('https://localhost:8443/in/' + id);
   }
 
-  getOtherUser(id: string,otherId: string): Observable<User> {
-    return this.http.get<User>('https://localhost:8443/in/' + id + '/user-profile/'+ otherId);
+  getOtherUser(id: string, otherId: string): Observable<User> {
+    return this.http.get<User>('https://localhost:8443/in/' + id + '/user-profile/' + otherId)
+      .pipe(map(lightProfile));
   }
 
-  editUserSettings(usersettings: UserSettings): Observable<HttpResponse<any>>{
-    return this.http.put<UserSettings>('https://localhost:8443/in/' + usersettings.id.toString() + '/settings', usersettings, {observe : 'response'});
-  }
-
-  changeUsername(usersettings: UserSettings): Observable<HttpResponse<any>>{
+  changeUsername(usersettings: Partial<UserSettings>): Observable<HttpResponse<any>> {
     return this.http.put<UserSettings>('https://localhost:8443/in/' + usersettings.id.toString() + '/settings/change-username', usersettings, {observe : 'response'});
   }
 
-  changePassword(usersettings: UserSettings): Observable<HttpResponse<any>>{
+  changePassword(usersettings: Partial<UserSettings>): Observable<HttpResponse<any>> {
     return this.http.put<UserSettings>('https://localhost:8443/in/' + usersettings.id.toString() + '/settings/change-password', usersettings, {observe : 'response'});
   }
 
-  editUserJob(user:User):  Observable<HttpResponse<any>>{
-    return this.http.put<UserSettings>('https://localhost:8443/in/' + user.id.toString() + '/editJob',user, {observe : 'response'});
+  /** Changes the work, city and links in the record; anything left out stays as it was. */
+  editUserJob(user: Partial<User>): Observable<HttpResponse<any>> {
+    return this.http.put<UserSettings>('https://localhost:8443/in/' + user.id.toString() + '/editJob', user, {observe : 'response'});
   }
 
 }

@@ -1,351 +1,109 @@
-
-
-  <div *ngIf="isAdmin(connectedUser)">
-      </div>
-   
-  <div *ngIf="!isAdmin(connectedUser)">
-      </div>
-
-  <div class="container"  id="profilecards">
-    <div class="main-body"> 
-        <div class="row gutters-sm">
-            <div class="col-md-4 mb-3">
-              <div class="card">
-                <div class="card-body">
-                  <div class="d-flex flex-column align-items-center text-center">
-                    <div *ngIf="user.profilePicture">
-                      <img [src]="displayProfilePhoto()" id="profile-image" class="card-img-top" alt="...">
-                    </div>
-                    <div *ngIf="!user.profilePicture">
-                      <img src="https://www.donkey.bike/wp-content/uploads/2020/12/user-member-avatar-face-profile-icon-vector-22965342-e1608640557889.jpg" id="profile-image" class="card-img-top" alt="...">
-                    </div>
-                      <div class="mt-3">
-                      <h3>{{user.name}} {{user.surname}}</h3>
-                      <p *ngIf="user.currentJob" class="text-secondary mb-1">{{user.currentJob}} at {{user.currentCompany}}</p>
-                      <p class="text-muted font-size-sm">{{user.city}}</p>
-                      <div>
-                        <div *ngIf="user.id && userDetails && userDetails.id != user.id && !isAdmin(connectedUser)">
-                            <div *ngIf="!connected(user.id) && !hasRequestPending(user.id)" class="connect-buttons-container">
-                                <button class="btn btn-secondary request-connect-button" type="button" (click)="addConnection(user)"> 
-                                <i class="fas fa-plus"></i>
-                                Add Connection
-                              </button>
-                            </div>
-                            <div *ngIf="hasRequestPending(user.id)" class="connect-buttons-container">
-                              <button class="btn btn-outline-primary disabled-connect-button" type="button" disabled>
-                                <i class="fas fa-clock"></i>
-                                Connect Request Pending
-                              </button>
-                            </div>
-                            <div *ngIf="connected(user.id) && !hasRequestPending(user.id)" class="connect-buttons-container">
-                              <button class="btn btn-outline-primary disabled-connect-button" type="button" disabled>
-                                <i class="fas fa-check"></i>
-                                Connected
-                              </button>
-                            </div>
-                          </div>
-                          <div *ngIf="user.id && userDetails && userDetails.id == user.id">
-                            <div class="row">
-                              <div class="col-sm-12">
-                                <a *ngIf="user.id && userDetails && userDetails.id == user.id" class="btn btn-info " (click)="open(editJobStatus)">Edit my job status</a>
-                              </div>
-                            </div>
-                          </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="card mt-3">
-                <ul class="list-group list-group-flush">
-                  <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
-                    <i class="fas fa-envelope" style="color: var(--primary);"></i>
-                     <span class="text-secondary">{{user.username}}</span>
-                  </li>
-                  <li *ngIf="user.website" class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
-                    <i class="fas fa-globe" style="color: var(--primary);"></i>
-                    <span class="text-secondary">{{user.website}}</span>
-                  </li>
-                  <li *ngIf="user.github" class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
-                    <i class="fab fa-github" style="color: var(--primary);"></i>
-                    <span class="text-secondary">{{user.github}}</span>
-                  </li>
-                  <li *ngIf="user.twitter" class="list-group-item d-flex justify-content-between align-items-center flex-wrap">
-                    <i class="fab fa-twitter" style="color: var(--primary);"></i>
-                    <span class="text-secondary">{{user.twitter}}</span>
-                  </li>
-                </ul>
-              </div>
-            </div>
-            <div class="col-md-8">
-              <div class="col-md-12">
-                <div class="card mb-3">
-                  <div class="card-body">
-                    <div class="container" id="main-container">
-                      <div class="row">
-                        <div class="col-sm-10 col-12">
-                          <h1>Work Experience</h1>
-                        </div>
-                        <div *ngIf="user.id && userDetails && userDetails.id == user.id" class="col-sm-2 col-12">
-                            <button type="button" class="btn btn-outline-primary pull-right" (click)="open(content)"> <i class="fas fa-plus"></i> Add</button>
-                        </div> 
-                        <hr>
-                        <div *ngIf="user.workExperience.length != 0" class="container align-self-center">
-                          <div *ngIf="user.id && userDetails && userDetails.id == user.id">
-                            <ul  class="list-group">
-                              <li *ngFor="let work of user.workExperience;" style="padding-top: 10px;" >
-                                <span style="font-size: large;font-weight: bold;vertical-align: middle;" class="align-middle">{{work.description}}</span>
-                              </li>
-                            </ul>
-
-                          </div>
-                          <div *ngIf="user.id && userDetails && userDetails.id != user.id">
-                            <ul  class="list-group">    
-                                <li *ngFor="let work of user.workExperience;">
-                                    <span *ngIf="work.isPublic == 1" style="font-size: large;font-weight: bold;vertical-align: middle;" class="align-middle"> {{work.description}}</span>
-                                </li>
-                            </ul>
-                          </div>
-                        </div> 
-                        <div *ngIf="user.workExperience.length == 0" class="container align-self-center">
-                          <p>No work experience</p>
-                        </div>
-                      </div>                   
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-12">
-                <div class="card mb-3">
-                  <div class="card-body">
-                    <div class="container" id="main-container">
-                      <div class="row">
-                        <div class="col-sm-10 col-12">
-                          <h1>Education</h1>
-                        </div>
-                        <div *ngIf="user.id && userDetails && userDetails.id == user.id" class="col-sm-2 col-12">
-                          <button type="button" class="btn btn-outline-primary pull-right" (click)="open(education)"> <i class="fas fa-plus"></i> Add</button>
-                        </div> 
-                        <hr>
-                        <div *ngIf="user.education.length != 0" class="container align-self-center">
-                          <div *ngIf="user.id && userDetails && userDetails.id == user.id">
-                            <ul  class="list-group">
-                              <li *ngFor="let ed of user.education;" style="padding-top: 10px;" >
-                                <span style="font-size: large;font-weight: bold;vertical-align: middle;" class="align-middle">{{ed.description}}</span>
-                              </li>
-                            </ul>
-
-                          </div>
-                          <div *ngIf="user.id && userDetails && userDetails.id != user.id">
-                            <ul  class="list-group">    
-                                <li *ngFor="let ed of user.education;">
-                                    <span *ngIf="ed.isPublic == 1" style="font-size: large;font-weight: bold;vertical-align: middle;" class="align-middle"> {{ed.description}}</span>
-                                </li>
-                            </ul>
-                          </div>
-                        </div> 
-                        <div *ngIf="user.education.length == 0" class="container align-self-center">
-                          <p>No education history</p>
-                        </div>  
-                      </div>    
-                    </div>    
-                  </div>
-                </div>
-              </div>
-              <div class="row gutters-sm">
-                <div class="col-md-12 mb-3">
-                  <div class="card">
-                    <div class="card-body">
-                      <div class="container" id="main-container">
-                        <div class="row">
-                          <div class="col-sm-10 col-12">
-                            <h1>Skills</h1>
-                          </div>
-                          <div *ngIf="user.id && userDetails && userDetails.id == user.id" class="col-sm-2 col-12">
-                            <button type="button" class="btn btn-outline-primary pull-right" (click)="open(skills)"> <i class="fas fa-plus"></i> Add</button>
-                          </div> 
-                          <hr>
-                          <div *ngIf="user.skills.length != 0" class="container align-self-center" >
-                            <div *ngIf="user.id && userDetails && userDetails.id == user.id" id="mySkills">
-                              <ul id="skills_ul">
-                                <li *ngFor="let skill of user.skills;"  >
-                                  <span *ngIf="skill.isPublic == 1" class="align-middle skill">{{skill.description}}</span>
-                                  <span *ngIf="skill.isPublic == 0" class="align-middle skill">{{skill.description}}</span>
-                                </li>
-                              </ul>
-  
-                            </div>
-                            <div *ngIf="user.id && userDetails && userDetails.id != user.id" id="mySkills">
-                              <ul id="skills_ul">
-                                <li *ngFor="let skill of user.skills;"  >
-                                  <span *ngIf="skill.isPublic == 1" class="align-middle skill">{{skill.description}}</span>
-                                  <span *ngIf="skill.isPublic == 0 && connected(user.id)" class="align-middle skill">{{skill.description}}</span>
-                                </li>
-                              </ul>
-                            </div>
-                          </div> 
-                          <div *ngIf="user.skills.length == 0" class="container align-self-center">
-                            <p>No skills added</p>
-                          </div>  
-                        </div>    
-                      </div>    
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+<div class="page" *ngIf="{ me: account.me$ | async } as shown">
+  <ng-container *ngIf="person">
+    <header class="rise">
+      <svg class="cover" viewBox="0 0 640 140" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false">
+        <path pathLength="1" d="M330 122L446 46L538 98L640 24"></path>
+        <path pathLength="1" d="M446 46L560 -20"></path>
+        <path pathLength="1" d="M538 98L610 160"></path>
+        <circle class="quiet" cx="330" cy="122" r="8"></circle>
+        <circle class="you" cx="446" cy="46" r="13"></circle>
+        <circle cx="538" cy="98" r="9"></circle>
+      </svg>
+      <app-avatar class="photo" [user]="person" [size]="112"></app-avatar>
+      <div class="about">
+        <div class="who">
+          <h1>{{ person | fullName }}</h1>
+          <p class="lead" *ngIf="person.currentJob || person.currentCompany">{{ person | roleLine }}</p>
+          <p class="where muted">
+            <span *ngIf="person.city"><app-icon name="pin" [size]="18"></app-icon>{{ person.city }}</span>
+            <span><app-icon name="network" [size]="18"></app-icon><a *ngIf="mine; else count" routerLink="/network">{{ connections(person, shown.me) }}</a><ng-template #count>{{ connections(person, shown.me) }}</ng-template></span>
+          </p>
         </div>
+        <button *ngIf="mine" type="button" class="btn btn-primary btn-lg" (click)="edit()"><app-icon name="edit"></app-icon>Edit profile</button>
+        <app-connect *ngIf="!mine && canConnect" [person]="person" [large]="true"></app-connect>
+      </div>
+    </header>
+
+    <div class="with-side rise">
+      <div class="side-main">
+        <ng-container *ngFor="let part of parts">
+          <section *ngIf="visible(part, shown.me) as entries" [hidden]="!mine && !entries.length">
+            <div class="section-head">
+              <h2>{{ part.heading }}</h2>
+              <button *ngIf="mine" type="button" class="btn btn-soft" [attr.aria-label]="part.action" (click)="add(part)"><app-icon name="plus"></app-icon>Add</button>
+            </div>
+            <p class="muted" *ngIf="mine && !entries.length">{{ part.nothing }}</p>
+            <ul [class.skills]="part.type === 'SKILL'">
+              <li *ngFor="let entry of entries">
+                <app-icon *ngIf="part.type !== 'SKILL'" [name]="part.icon"></app-icon>
+                <span>{{ entry.description }}</span>
+                <span class="secret muted small" *ngIf="mine && !entry.isPublic"><app-icon name="lock" [size]="15"></app-icon>{{ part.secret }}</span>
+              </li>
+            </ul>
+          </section>
+        </ng-container>
+        <p class="muted" *ngIf="shown.me && isEmpty(shown.me)">{{ person.name }} hasn’t added any experience or skills yet.</p>
+      </div>
+
+      <aside class="side-extra">
+        <section class="panel">
+          <h2>Contact</h2>
+          <dl>
+            <div *ngFor="let line of contact(person)">
+              <dt>{{ line.name }}</dt>
+              <dd><a *ngIf="line.address; else words" [href]="line.address" [attr.target]="line.name === 'Email' ? null : '_blank'" rel="noopener">{{ line.text }}</a><ng-template #words>{{ line.text }}</ng-template></dd>
+            </div>
+          </dl>
+        </section>
+      </aside>
     </div>
+  </ng-container>
 
-    <ng-template #content let-modal>
-      <div class="modal-header">
-        <h1 class="modal-title" id="modal-basic-title">Add Work Experience</h1>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-          <span aria-hidden="true">&times;</span>
-        </button>
+  <app-skeleton *ngIf="!person && !problem" [rows]="5"></app-skeleton>
+  <app-empty-state *ngIf="problem === 'missing'" [main]="true" heading="This profile isn’t here" text="The person may have left ProConnect.">
+    <a class="btn btn-soft" routerLink="/network">Find people</a>
+  </app-empty-state>
+  <app-empty-state *ngIf="problem === 'failed'" [main]="true" heading="The profile didn’t load" text="Please check your connection and try again.">
+    <button type="button" class="btn btn-line" (click)="again()">Try again</button>
+  </app-empty-state>
+</div>
+
+<ng-container *ngIf="mine">
+  <app-dialog #editor heading="Edit profile" (closed)="details = null">
+    <form #detailsForm="ngForm" *ngIf="details" (ngSubmit)="saveDetails(detailsForm, $event)" novalidate>
+      <div class="pair">
+        <app-field label="Job title" missing="Please enter your job title"><input class="input" name="job" [(ngModel)]="details.currentJob" required autofocus [maxLength]="longest" autocomplete="organization-title"></app-field>
+        <app-field label="Company" missing="Please enter your company"><input class="input" name="company" [(ngModel)]="details.currentCompany" required [maxLength]="longest" autocomplete="organization"></app-field>
       </div>
-      <form name="form" #skillsForm="ngForm" (ngSubmit)="informSkillsAndExperience(skillsForm,'EXPERIENCE')">
-        <div class="modal-body">
-          <div class="form-group">
-              <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-                <mat-label>Add your work experience</mat-label>
-                <input matInput type="text" name="work" id="work" placeholder="Work Experience" [(ngModel)]="skillsexperience.description" required>
-              </mat-form-field> <br>
-          </div>
-          <hr>
-          <div class="form-group" style="margin-top: 20px;">
-            <h3>Privacy</h3>
-            <mat-radio-group  aria-label="Select an option" name="radioprivacy" id="radioprivacy" [(ngModel)]="skillsexperience.isPublic" required>
-              <mat-radio-button  [value]=1 style="margin-right: 10px;" name="public">Public</mat-radio-button>
-              <mat-radio-button  [value]=0 name="private">Private</mat-radio-button>
-            </mat-radio-group> 
-
-          </div>
-       
-        </div>
-        <div class="modal-footer">
-          <button [disabled]="!skillsexperience.description && !skillsexperience.isPublic" type="submit" class="btn btn-save">Save</button>
-        </div>
-      </form>
-    </ng-template>
-
-    <ng-template #education let-modal>
-      <div class="modal-header">
-        <h1 class="modal-title" id="modal-basic-title">Add Education</h1>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-          <span aria-hidden="true">&times;</span>
-        </button>
+      <app-field label="City" missing="Please enter your city"><input class="input" name="city" [(ngModel)]="details.city" required [maxLength]="longest" autocomplete="address-level2"></app-field>
+      <app-field label="Website" note="Optional"><input class="input" name="website" [(ngModel)]="details.website" [maxLength]="longest" autocomplete="url" placeholder="https://"></app-field>
+      <div class="pair">
+        <app-field [label]="recruiter(person) ? 'Industry' : 'GitHub'" note="Optional"><input class="input" name="github" [(ngModel)]="details.github" [maxLength]="longest" autocomplete="off"></app-field>
+        <app-field [label]="recruiter(person) ? 'Company page' : 'Twitter'" note="Optional"><input class="input" name="twitter" [(ngModel)]="details.twitter" [maxLength]="longest" autocomplete="off"></app-field>
       </div>
-      <form name="form" #skillsForm="ngForm" (ngSubmit)="informSkillsAndExperience(skillsForm,'EDUCATION')">
-        <div class="modal-body">
-          <div class="form-group">
-              <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-                <mat-label>Add education</mat-label>
-                <input matInput type="text" name="education" id="education" placeholder="Education" [(ngModel)]="skillsexperience.description" required>
-              </mat-form-field> <br>
-          </div>
-          <hr>
-          <div class="form-group" style="margin-top: 20px;">
-            <h3>Privacy</h3>
-            <mat-radio-group  aria-label="Select an option" name="radioprivacy" id="radioprivacy" [(ngModel)]="skillsexperience.isPublic" required>
-              <mat-radio-button  [value]=1 style="margin-right: 10px;" name="public">Public</mat-radio-button>
-              <mat-radio-button  [value]=0 name="private">Private</mat-radio-button>
-            </mat-radio-group> 
-          </div>
+      <ng-container *ngTemplateOutlet="finish; context: { $implicit: editor }"></ng-container>
+    </form>
+  </app-dialog>
+
+  <app-dialog #adder [heading]="part.action" (closed)="part = parts[0]">
+    <form #entryForm="ngForm" (ngSubmit)="saveEntry(entryForm, $event)" novalidate>
+      <app-field [label]="part.label" missing="Please fill this in"><input class="input" name="description" [(ngModel)]="entry.description" required autofocus [maxLength]="longest" [placeholder]="part.example" autocomplete="off"></app-field>
+      <fieldset class="field">
+        <legend class="label">Who can see it</legend>
+        <div class="picks">
+          <label class="pick" [class.is-on]="entry.isPublic === 1"><input type="radio" name="isPublic" [value]="1" [(ngModel)]="entry.isPublic"><strong>Everyone</strong></label>
+          <label class="pick" [class.is-on]="entry.isPublic === 0"><input type="radio" name="isPublic" [value]="0" [(ngModel)]="entry.isPublic"><strong>{{ part.secret }}</strong></label>
         </div>
-        <div class="modal-footer">
-          <button [disabled]="!skillsexperience.description && !skillsexperience.isPublic" type="submit" class="btn btn-save">Save</button>
-        </div>
-      </form>
-    </ng-template>
+      </fieldset>
+      <ng-container *ngTemplateOutlet="finish; context: { $implicit: adder }"></ng-container>
+    </form>
+  </app-dialog>
+</ng-container>
 
-    <ng-template #skills let-modal>
-      <div class="modal-header">
-        <h1 class="modal-title" id="modal-basic-title">Add Skill</h1>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <form name="form" #skillsForm="ngForm" (ngSubmit)="informSkillsAndExperience(skillsForm,'SKILL')">
-        <div class="modal-body">
-          <div class="form-group">
-              <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-                <mat-label>Add Skill</mat-label>
-                <input matInput type="text" name="skill" id="skill" placeholder="Skill" [(ngModel)]="skillsexperience.description" required>
-              </mat-form-field> <br>
-          </div>
-          <hr>
-          <div class="form-group" style="margin-top: 20px;">
-            <h3>Privacy</h3>
-            <mat-radio-group  aria-label="Select an option" name="radioprivacy" id="radioprivacy" [(ngModel)]="skillsexperience.isPublic" required>
-              <mat-radio-button  [value]=1 style="margin-right: 10px;" name="public">Public</mat-radio-button>
-              <mat-radio-button  [value]=0 name="private">Private</mat-radio-button>
-            </mat-radio-group> 
-          </div>      
-        </div>
-        <div class="modal-footer">
-          <button [disabled]="!skillsexperience.description && !skillsexperience.isPublic " type="submit" class="btn btn-save">Save</button>
-        </div>
-      </form>
-    </ng-template>
-
-    <ng-template #editJobStatus let-modal>
-      <div class="modal-header">
-        <h1 class="modal-title" id="modal-basic-title"><i class="fas fa-edit"></i> Edit Job Status</h1>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <form name="form" #jobStatusForm="ngForm" (ngSubmit)="changeJobStatus(jobStatusForm)">
-        <div class="modal-body">
-          <div class="form-group">
-              <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-                <mat-label>Job Description</mat-label>
-                <input matInput type="text" name="job" id="job" placeholder="Job Description" [(ngModel)]="user.currentJob" required>
-              </mat-form-field> <br>
-          </div>
-
-          <div class="form-group">
-            <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-              <mat-label>Company</mat-label>
-              <input matInput type="text" name="company" id="company" placeholder="Company" [(ngModel)]="user.currentCompany" required>
-            </mat-form-field> <br>
-          </div>
-          <div class="form-group">
-            <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-              <mat-label>City</mat-label>
-              <input matInput type="text" name="city" id="city" placeholder="city" [(ngModel)]="user.city" required>
-            </mat-form-field> <br>
-          </div>
-          
-          <div class="form-group">
-            <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-              <mat-label>My website</mat-label>
-              <input matInput type="text" name="website" id="website" placeholder="My website" [(ngModel)]="user.website">
-            </mat-form-field> <br>
-          </div>
-
-          <div class="form-group">
-            <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-              <mat-label>Github</mat-label>
-              <input matInput type="text" name="github" id="github" placeholder="Github" [(ngModel)]="user.github">
-            </mat-form-field> <br>
-          </div>
-
-          <div class="form-group">
-            <mat-form-field class="form-input" appearance="fill" style="width: 100%;">
-              <mat-label>Twitter</mat-label>
-              <input matInput type="text" name="twitter" id="twitter" placeholder="Twitter" [(ngModel)]="user.twitter">
-            </mat-form-field> <br>
-          </div>
-         
-        </div>
-        <div class="modal-footer">
-          <button [disabled]="!user.currentJob && !user.currentCompany && !user.city" type="submit" class="btn btn-save">Save</button>
-        </div>
-      </form>
-    </ng-template>
-
-
-
+<ng-template #finish let-dialog>
+  <div role="alert"><p class="notice is-bad" *ngIf="saveProblem"><app-icon name="alert" [size]="22"></app-icon>{{ saveProblem }}</p></div>
+  <div class="actions">
+    <button type="submit" class="btn btn-primary btn-lg" [class.is-busy]="saving" [disabled]="saving"><span class="spinner" *ngIf="saving"></span>{{ saving ? 'Saving' : 'Save' }}</button>
+    <button type="button" class="btn btn-quiet btn-lg" (click)="dialog.close()">Cancel</button>
+  </div>
+</ng-template>

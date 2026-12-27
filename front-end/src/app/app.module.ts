@@ -32,7 +32,6 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxPaginationModule } from 'ngx-pagination';
-import { UserDetailsComponent } from './user-details/user-details.component';
 import { RecruiterApplicantsComponent } from './recruiter/recruiter-applicants/recruiter-applicants.component';
 import { RecruiterDashboardComponent } from './recruiter/recruiter-dashboard/recruiter-dashboard.component';
 import { RecruiterMyJobsComponent } from './recruiter/recruiter-my-jobs/recruiter-my-jobs.component';
@@ -43,7 +42,6 @@ import { AdminNavComponent } from './admin/admin-nav/admin-nav.component';
 
 @NgModule({
   declarations: [
-    UserDetailsComponent,
     RecruiterApplicantsComponent,
     RecruiterDashboardComponent,
     RecruiterMyJobsComponent,

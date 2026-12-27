@@ -1,220 +1,174 @@
-import { SkillsAndExperience } from './../model/skills-experience';
-import { Component, OnInit } from '@angular/core';
-import {User} from '../model/user';
-import {ActivatedRoute, Router} from '@angular/router';
-import {UserService} from '../services/user.service';
-import {DomSanitizer} from '@angular/platform-browser';
-import {AuthenticationService} from '../authentication.service';
-import {UserDetails} from '../model/user-details';
-import { Picture } from '../model/picture';
-import {NgbModal, ModalDismissReasons} from '@ng-bootstrap/ng-bootstrap';
-import {SkillsExperienceService } from '../services/skills-experience.service';
-import { NetworkService } from '../services/network.service';
-import { Connection } from '../model/connection';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { NgForm } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { EMPTY, Observable, Subscription } from 'rxjs';
+import { catchError, distinctUntilChanged, map, switchMap, take } from 'rxjs/operators';
+import { SkillsAndExperience } from '../model/skills-experience';
+import { User } from '../model/user';
+import { AccountService } from '../services/account.service';
+import { RecentService } from '../services/recent.service';
+import { SkillsExperienceService } from '../services/skills-experience.service';
+import { UserService } from '../services/user.service';
+import { DialogComponent } from '../shared/dialog/dialog.component';
+import { focusFirstProblem, problemWith } from '../shared/forms';
+import { connectionsOf, linkBetween } from '../shared/people';
+import { ToastService } from '../shared/toast/toast.service';
+import { contactOf, isRecruiter, ProfilePart, PROFILE_PARTS, visibleEntries } from './profile-parts';
 
+type Details = Pick<User, 'currentJob' | 'currentCompany' | 'city' | 'website' | 'github' | 'twitter'>;
+
+/** Someone's profile. On your own you can change it in place. */
 @Component({
   selector: 'app-user-details',
   templateUrl: './user-details.component.html',
   styleUrls: ['./user-details.component.css']
 })
-export class UserDetailsComponent implements OnInit {
+export class UserDetailsComponent implements OnInit, OnDestroy {
+  /** Entries are kept in a column with room for this much. */
+  readonly longest = 255;
+  readonly parts = PROFILE_PARTS;
+  /** Administrators look after accounts and do not connect with people. */
+  readonly canConnect = !this.account.hasRole('ADMIN');
+  readonly contact = contactOf;
+  readonly recruiter = isRecruiter;
+  person: User = null;
+  mine = false;
+  problem: 'missing' | 'failed' = null;
 
-  user: User = new User();
-  skillsexperience: SkillsAndExperience = new SkillsAndExperience();
-  validprofphoto = true;
-  changeButton = false;
-  userDetails: UserDetails;
-  connectedUser: User = new User();
-  userNetwork: User[] = new Array<User>();
-  requestConnectButton = false;
-  connectPendingButton = false;
-  connectedButton = false;
-  networkButton = false;
+  /** What is being changed. Closing the dialog without saving leaves the page as it was. */
+  details: Details = null;
+  part = PROFILE_PARTS[0];
+  entry = { description: '', isPublic: 1 };
+  saving = false;
+  saveProblem = '';
 
-  usersFollowing:  Connection[] = new Array<Connection>();
-  userFollowedBy:  Connection[] = new Array<Connection>();
-
-  closeResult = '';
-
+  @ViewChild('editor') private editor: DialogComponent;
+  @ViewChild('adder') private adder: DialogComponent;
+  private id: number;
+  private subscription: Subscription;
 
   constructor(
+    public account: AccountService,
     private route: ActivatedRoute,
-    private router: Router, 
-    private userService: UserService, 
-    private domSanitizer: DomSanitizer, 
-    private authService: AuthenticationService,
-    private modalService: NgbModal,
-    private skillsexperienceService:SkillsExperienceService,
-    private networkService: NetworkService,
-    ) { }
+    private users: UserService,
+    private entries: SkillsExperienceService,
+    private recent: RecentService,
+    private toast: ToastService
+  ) {}
 
   ngOnInit(): void {
-    this.authService.getLoggedInUser().subscribe((userDetails) => {
-      this.userDetails = userDetails;
-    });
+    this.subscription = this.route.paramMap.pipe(
+      map((params) => Number(params.get('id'))),
+      distinctUntilChanged(),
+      switchMap((id) => {
+        this.id = id;
+        this.mine = id === this.account.id;
+        return this.find();
+      })
+    ).subscribe((person) => this.person = person);
+  }
 
-    this.userService.getOtherUser(this.userDetails.id.toString(),this.route.snapshot.paramMap.get('id').toString()).subscribe((user) => {
-        Object.assign(this.user , user);
-      },
-      error => {
-        alert(error.message);
-      }
+  ngOnDestroy(): void {
+    this.subscription.unsubscribe();
+  }
+
+  again(): void {
+    this.find().subscribe((person) => this.person = person);
+  }
+
+  connections(person: User, me: User): string {
+    const theirs = connectionsOf(person);
+    const all = `${theirs.length} connection${theirs.length === 1 ? '' : 's'}`;
+    const known = new Set(this.mine || !me ? [] : connectionsOf(me).map((user) => user.id));
+    const shared = theirs.filter((user) => known.has(user.id)).length;
+    return shared ? `${all}, ${shared} shared` : all;
+  }
+
+  visible(part: ProfilePart, me: User): SkillsAndExperience[] {
+    return visibleEntries(this.person, part, this.mine, linkBetween(me, this.person.id).state === 'connected');
+  }
+
+  isEmpty(me: User): boolean {
+    return !this.mine && this.parts.every((part) => !this.visible(part, me).length);
+  }
+
+  edit(): void {
+    const { currentJob, currentCompany, city, website, github, twitter } = this.person;
+    this.details = { currentJob, currentCompany, city, website, github, twitter };
+    this.saveProblem = '';
+    this.editor.open();
+  }
+
+  saveDetails(form: NgForm, submit: Event): void {
+    if (this.cannotSave(form, submit)) {
+      return;
+    }
+    const details = this.details;
+    // The server skips what is missing, so a link that was removed is sent as empty text
+    const change = { ...details, website: details.website || '', github: details.github || '', twitter: details.twitter || '' };
+    this.saving = true;
+    this.users.editUserJob({ id: this.account.id, ...change }).subscribe(
+      () => this.saved(this.editor, change, 'Profile updated'),
+      (error) => this.fail(error)
     );
+  }
 
-    this.userService.getUser(this.userDetails.id.toString()).subscribe((user1) => {
-      Object.assign(this.connectedUser , user1);
-    },
-      error => {
-        alert(error.message);
-      }
+  add(part: ProfilePart): void {
+    this.part = part;
+    this.entry = { description: '', isPublic: 1 };
+    this.saveProblem = '';
+    this.adder.open();
+  }
+
+  saveEntry(form: NgForm, submit: Event): void {
+    if (this.cannotSave(form, submit)) {
+      return;
+    }
+    const part = this.part;
+    const entry = { ...this.entry, description: this.entry.description.trim(), type: part.type };
+    this.saving = true;
+    this.entries.addSkill(entry, this.account.id).subscribe(
+      // My own list, because someone else's profile may be open by now
+      () => this.account.me$.pipe(take(1)).subscribe((me) =>
+        this.saved(this.adder, { [part.list]: [...(me[part.list] || []), entry] }, part.added)),
+      (error) => this.fail(error)
     );
+  }
 
-    this.networkService.getNetwork(this.userDetails.id).subscribe(
-      (network) => {
-        Object.assign(this.userNetwork , network);
-      }
+  private cannotSave(form: NgForm, submit: Event): boolean {
+    this.saveProblem = '';
+    if (form.invalid) {
+      focusFirstProblem(submit);
+    }
+    return form.invalid || this.saving;
+  }
+
+  private saved(dialog: DialogComponent, change: Partial<User>, message: string): void {
+    this.saving = false;
+    this.account.update(change);
+    if (dialog) {
+      dialog.close();
+    }
+    this.toast.success(message);
+  }
+
+  private fail(error: any): void {
+    this.saving = false;
+    this.saveProblem = problemWith(error, 'This wasn’t saved. Please try again.');
+  }
+
+  private find(): Observable<User> {
+    this.person = null;
+    this.problem = null;
+    const person$ = this.mine ? this.account.load()
+      : this.recent.load(`person.${this.id}`, this.users.getOtherUser(String(this.account.id), String(this.id)));
+    return person$.pipe(
+      catchError((error) => {
+        if (!this.person) {
+          this.problem = error && error.status === 404 ? 'missing' : 'failed';
+        }
+        return EMPTY;
+      })
     );
   }
-
-  connected(id: number): boolean {
-
-    for (let u of this.userNetwork) {
-      if(u.id == id)
-        return true;
-    }
-      return false;    
-  }
-
-  hasRequestPending(id: number): boolean {
-
-    let flag=false;
-
-    this.connectedUser.usersFollowing.forEach(
-      con => {
-        if(con.userFollowed.id == this.user.id && !con.isAccepted)
-          flag=true;
-      }
-    );
-
-    this.connectedUser.userFollowedBy.forEach(
-      con => {
-        if(con.userFollowing.id == this.user.id && !con.isAccepted)
-          flag=true;
-      }
-    );
-
-    return flag;
-  }
-
-  getRoles(){
-    let str = '';
-    this.user.roles.forEach((role) => {
-      if(role.name === 'ROLE_ADMIN')
-        str = str + 'Admin,';
-      else if(role.name === 'ROLE_PRO')
-        str = str + 'Pro,';
-      });
-
-    return str.slice(0, -1);
-  }
-
-  displayProfilePhoto(): any{
-    if(this.user.profilePicture) {
-      if (this.user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + this.user.profilePicture.bytes);
-      else if (this.user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + this.user.profilePicture.bytes);
-    }
-    return null;
-  }
-    
-  hasRole(rolename: string): boolean {
-    let flag = false;
-    if (this.userDetails) {
-      this.userDetails.roles.forEach((role) => {
-        if (role === rolename) flag = true;
-      });
-    }
-    return flag;
-  }
-
-  open(content) {
-    this.modalService.open(content, {ariaLabelledBy: 'modal-basic-title'}).result.then((result) => {
-      this.closeResult = `Closed with: ${result}`;
-    }, (reason) => {
-      this.closeResult = `Dismissed ${this.getDismissReason(reason)}`;
-    });
-  }
-
-  private getDismissReason(reason: any): string {
-    if (reason === ModalDismissReasons.ESC) {
-      return 'by pressing ESC';
-    } else if (reason === ModalDismissReasons.BACKDROP_CLICK) {
-      return 'by clicking on a backdrop';
-    } else {
-      return `with: ${reason}`;
-    }
-  }
-
-  informSkillsAndExperience(skillsForm,model: string){
-    if(skillsForm.form.valid) {
-      // modal.close('Save click');
-      if(model == 'EXPERIENCE'){
-        this.skillsexperience.type = 'EXPERIENCE';
-      }else if(model == 'SKILL'){
-        this.skillsexperience.type = 'SKILL';
-      }else if(model == 'EDUCATION'){
-        this.skillsexperience.type = 'EDUCATION';
-      }
-
-      this.skillsexperienceService.addSkill(this.skillsexperience,this.userDetails.id)
-        .subscribe(
-          responce => {},
-            error => {
-              alert(error.message);
-            } 
-        );
-    }
-    location.reload();
-  }
-
-  addConnection(user: User) {
-    this.networkService.addNewConnection(this.userDetails.id,user.id).subscribe(
-      responce => {},
-      error => {
-        alert(error.message);
-      }      
-    );     
-    
-    this.networkService.getNetwork(this.userDetails.id).subscribe(
-      (network) => {
-        Object.assign(this.userNetwork , network);
-      }
-    );
-
-    location.reload();
-  }
-
-  isAdmin(user: User){
-    for (let role of user.roles){
-      if(role.name == 'ADMIN')
-        return true;
-    }
-    return false;
-  }
-
-  changeJobStatus(editform){
-    if(editform.form.valid) {
-      this.userService.editUserJob(this.user)
-        .subscribe(
-          responce => {},
-            error => {
-              alert(error.message);
-            } 
-        );
-    }
-    location.reload();
-  }
-
-  
 }
