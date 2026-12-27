@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Page, play, sent, setUp, signIn, toast } from '../../../testing/page';
+import { nothingElseSent, Page, play, sent, setUp, signIn, toast } from '../../../testing/page';
 import { chat, message, person } from '../../../testing/samples';
 import { ConversationComponent } from './conversation.component';
 
@@ -60,6 +60,15 @@ describe('ConversationComponent', () => {
     request.flush(message(9, 'See you there', me));
     page.settle();
     expect(page.field('Write to Priya Nair').value).toBe('');
+  }));
+
+  it('lets Enter finish a word in languages that are written that way', play(() => {
+    page = new Page(TwoConversationsComponent).settle().type('Write to Priya Nair', 'こんにちは');
+    press('Enter', { isComposing: true });
+    // Safari has stopped composing by now, and only this number tells
+    press('Enter', { keyCode: 229 });
+    nothingElseSent();
+    expect(page.field('Write to Priya Nair').value).toBe('こんにちは');
   }));
 
   it('keeps the words when a message didn’t arrive', play(() => {

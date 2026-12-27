@@ -72,8 +72,9 @@ export class ConversationComponent implements OnChanges, OnDestroy {
 
   /** Enter sends and Shift with Enter starts a new line. */
   sendOnEnter(event: Event): void {
-    // Some languages use Enter to finish a word
-    if (!(event as KeyboardEvent).isComposing) {
+    // Some languages use Enter to finish a word. In Safari only the number 229 tells.
+    const { isComposing, keyCode } = event as KeyboardEvent;
+    if (!isComposing && keyCode !== 229) {
       event.preventDefault();
       this.send();
     }
