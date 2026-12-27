@@ -21,7 +21,7 @@
     <div class="people-grid">
       <div *ngFor="let user of searchResults | slice : startPage:paginationLimit" class="card people-card-clean">
         <button type="button" class="avatar-button" (click)="goToProfile(user)" aria-label="Open profile">
-          <app-avatar [src]="user.profilePicture ? displayProfilePhoto(user) : null" [name]="user.name + ' ' + user.surname" [size]="72"></app-avatar>
+          <app-avatar [user]="user" [size]="72"></app-avatar>
         </button>
         <h3>{{user.name}} {{user.surname}}</h3>
         <p class="muted role-line" *ngIf="user.currentJob">{{user.currentJob}} at {{user.currentCompany}}</p>
@@ -55,12 +55,12 @@
       </div>
     </div>
 
-    <app-empty-state *ngIf="network.length == 0" title="Build your network" message="Find people you know and start building your feed." cta="Find people you may know"></app-empty-state>
+    <app-empty-state *ngIf="network.length == 0" heading="Build your network" text="Find people you know and start building your feed."></app-empty-state>
 
     <div *ngIf="network.length" class="people-grid">
       <div *ngFor="let user of network" class="card people-card-clean">
         <button type="button" class="avatar-button" (click)="goToProfile(user)" aria-label="Open profile">
-          <app-avatar [src]="user.profilePicture ? displayProfilePhoto(user) : null" [name]="user.name + ' ' + user.surname" [size]="72"></app-avatar>
+          <app-avatar [user]="user" [size]="72"></app-avatar>
         </button>
         <h3>{{user.name}} {{user.surname}}</h3>
         <p class="muted role-line" *ngIf="user.currentJob">{{user.currentJob}} at {{user.currentCompany}}</p>

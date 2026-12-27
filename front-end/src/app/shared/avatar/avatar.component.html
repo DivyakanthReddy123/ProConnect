@@ -1,1 +1,2 @@
-<img *ngIf="src" [src]="src" class="app-avatar" [style.width.px]="size" [style.height.px]="size" [alt]="name || 'User avatar'"><div *ngIf="!src" class="app-avatar app-avatar-fallback" [style.width.px]="size" [style.height.px]="size" [style.background]="bg" [style.fontSize.px]="size / 2.6">{{ initials }}</div>
+<img *ngIf="photo; else noPhoto" [src]="photo" alt="" (error)="photo = null">
+<ng-template #noPhoto>{{ letters }}</ng-template>

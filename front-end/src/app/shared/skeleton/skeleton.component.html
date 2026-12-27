@@ -1,1 +1,7 @@
-<div class="skeleton-card"><div class="sk sk-title"></div><div class="sk" *ngFor="let r of [].constructor(rows)"></div></div>
+<div role="status">
+  <span class="sr-only">Loading</span>
+  <div class="bone-row" *ngFor="let row of list" aria-hidden="true">
+    <span class="bone face"></span>
+    <span class="lines"><span class="bone"></span><span class="bone"></span></span>
+  </div>
+</div>

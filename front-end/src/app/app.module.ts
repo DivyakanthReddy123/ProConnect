@@ -40,11 +40,7 @@ import { RecruiterPostJobComponent } from './recruiter/recruiter-post-job/recrui
 import { RecruiterMyJobsComponent } from './recruiter/recruiter-my-jobs/recruiter-my-jobs.component';
 import { RecruiterApplicantsComponent } from './recruiter/recruiter-applicants/recruiter-applicants.component';
 import { RecruiterProfileComponent } from './recruiter/recruiter-profile/recruiter-profile.component';
-import { AvatarComponent } from './shared/avatar/avatar.component';
-import { EmptyStateComponent } from './shared/empty-state/empty-state.component';
-import { SkeletonComponent } from './shared/skeleton/skeleton.component';
-import { ToastComponent } from './shared/toast/toast.component';
-import { PageHeaderComponent } from './shared/page-header/page-header.component';
+import { SharedModule } from './shared/shared.module';
 
 @NgModule({
   declarations: [
@@ -70,11 +66,6 @@ import { PageHeaderComponent } from './shared/page-header/page-header.component'
     RecruiterMyJobsComponent,
     RecruiterApplicantsComponent,
     RecruiterProfileComponent,
-    AvatarComponent,
-    EmptyStateComponent,
-    SkeletonComponent,
-    ToastComponent,
-    PageHeaderComponent,
   ],
   imports: [
     NgxPaginationModule,
@@ -91,6 +82,7 @@ import { PageHeaderComponent } from './shared/page-header/page-header.component'
     MatRadioModule,
     TooltipModule.forRoot(),
     NgbModule,
+    SharedModule,
   ],
   providers:  [
     UserService,

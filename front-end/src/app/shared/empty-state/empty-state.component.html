@@ -1,1 +1,5 @@
-<div class="empty-state"><div class="empty-illustration"><i class="far fa-compass"></i></div><h3>{{title}}</h3><p>{{message}}</p><button *ngIf="cta" class="btn btn-primary">{{cta}}</button></div>
+<div class="empty rise">
+  <h2 [attr.aria-level]="main ? 1 : null">{{ heading }}</h2>
+  <p class="muted" *ngIf="text">{{ text }}</p>
+  <ng-content></ng-content>
+</div>

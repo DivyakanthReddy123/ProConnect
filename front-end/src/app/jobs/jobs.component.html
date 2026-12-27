@@ -39,7 +39,7 @@
         </mat-radio-group>
       </div>
 
-      <app-empty-state *ngIf="jobs.length==0" title="No jobs match your filters" message="Try clearing filters or check again after recruiters post new roles." cta="Clear filters"></app-empty-state>
+      <app-empty-state *ngIf="jobs.length==0" heading="No jobs match your filters" text="Try clearing filters or check again after recruiters post new roles."></app-empty-state>
       <div *ngIf="jobs.length==0" class="text-center"><button type="button" class="btn btn-outline-primary btn-sm" (click)="clearFilters()">Clear filters</button></div>
 
       <ng-container *ngFor="let job of jobs">

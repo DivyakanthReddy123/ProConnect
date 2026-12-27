@@ -3,6 +3,8 @@ import { Role } from './role';
 import { SkillsAndExperience } from './skills-experience';
 import { Connection } from './connection';
 import { Chat } from './chat';
+import { Notification } from './notification';
+import { Job } from './job';
 
 export class User {
   id: number;
@@ -28,5 +30,7 @@ export class User {
   twitter: string;
   github: string;
   chats: Array <Chat> = new Array <Chat>();
+  notifications: Array <Notification> = new Array <Notification>();
+  jobsCreated: Array <Job> = new Array <Job>();
 
 }

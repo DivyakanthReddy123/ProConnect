@@ -3,4 +3,5 @@ export class Picture {
     name: string;
     type: string;
     bytes: any;
+    compressed: boolean;
   }

@@ -28,7 +28,7 @@
         <li class="nav-item text-center">
           <div ngbDropdown class="d-inline-block">
             <button class="btn p-1" id="dropdownBasic1" ngbDropdownToggle aria-label="Open account menu">
-              <app-avatar [src]="user.profilePicture ? displayProfilePhoto() : null" [name]="user.name + ' ' + user.surname" [size]="36"></app-avatar>
+              <app-avatar [user]="user" [size]="36"></app-avatar>
             </button>
             <div ngbDropdownMenu id="mydropdown">
               <button ngbDropdownItem *ngIf="userDetails" type="button" class="btn" (click)="goToProfile()">Profile</button>

@@ -3,7 +3,7 @@ import { User } from "./user";
 
 export class Message{
     id: number;
-    content: String;
+    content: string;
     timestamp: Date;
     chat: Chat;
     userMadeBy: User;

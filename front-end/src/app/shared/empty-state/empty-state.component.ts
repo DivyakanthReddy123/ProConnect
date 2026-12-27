@@ -1,3 +1,14 @@
 import { Component, Input } from '@angular/core';
-@Component({selector:'app-empty-state',templateUrl:'./empty-state.component.html',styleUrls:['./empty-state.component.css']})
-export class EmptyStateComponent{ @Input() title='Nothing here yet'; @Input() message='When there is data, it will appear here.'; @Input() cta=''; }
+
+/** What a list says when it has nothing to show, with room for one thing to do about it. */
+@Component({
+  selector: 'app-empty-state',
+  templateUrl: './empty-state.component.html',
+  styleUrls: ['./empty-state.component.css']
+})
+export class EmptyStateComponent {
+  @Input() heading = '';
+  @Input() text = '';
+  /** True when this is all there is on the page. */
+  @Input() main = false;
+}

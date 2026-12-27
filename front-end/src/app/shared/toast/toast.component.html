@@ -1,1 +1,6 @@
-<div class="toast-stack"><div class="app-toast" *ngFor="let t of toast.toasts$ | async" [ngClass]="t.type">{{t.text}}</div></div>
+<div class="toast" [class.is-shown]="shown">
+  <app-icon *ngIf="toast" [name]="isError ? 'alert' : 'check'"></app-icon>
+  <span role="status">{{ shown && !isError ? toast.text : '' }}</span>
+  <span role="alert">{{ shown && isError ? toast.text : '' }}</span>
+  <span class="leaving" aria-hidden="true" *ngIf="!shown && toast">{{ toast.text }}</span>
+</div>
