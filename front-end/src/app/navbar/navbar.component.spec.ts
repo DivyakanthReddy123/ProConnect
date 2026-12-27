@@ -46,6 +46,14 @@ describe('NavbarComponent', () => {
     expect(page.control('Notifications, 2 new')).toBeTruthy();
   }));
 
+  it('finds out who I am once the server is back', play(() => {
+    signIn(1, 'PROFESSIONAL');
+    setUp([], [NavbarComponent]);
+    page = new Page(NavbarComponent).visit('/feed').refuse('GET', '/in/1');
+    page.answer('GET', '/in/1/unread', { messages: 0, notifications: 0 }).answer('GET', '/in/1', person(1, 'Maya Rao'));
+    expect(page.control('Your account, Maya Rao')).toBeTruthy();
+  }));
+
   it('searches jobs first, or people first on the network page', play(() => {
     open('/feed');
     page.type('Search jobs and people', 'designer');

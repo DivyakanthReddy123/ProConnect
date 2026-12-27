@@ -65,6 +65,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => this.moveTo(event.urlAfterRedirects));
     this.subscription.add(this.unread.watch());
+    // When the record didn’t arrive, an answer about something else means that the server is back
+    this.subscription.add(this.unread.counts$.pipe(filter(() => !this.loadedAt)).subscribe(() => this.loadAccount()));
   }
 
   ngOnDestroy(): void {
