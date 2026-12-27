@@ -19,4 +19,6 @@ export interface Job {
   /** How many people applied, and whether I am one of them. */
   applicants: number;
   applied: boolean;
+  /** I put it aside for later. */
+  saved: boolean;
 }

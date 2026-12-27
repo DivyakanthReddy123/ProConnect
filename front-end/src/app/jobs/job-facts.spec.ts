@@ -9,14 +9,14 @@ describe('job facts', () => {
   });
 
   it('filters by what the recruiter picked, or by the words of an older post', () => {
-    const fits = (name: string, opening = designer, saved: number[] = []) => FILTERS.find((filter) => filter.name === name).fits(opening, saved);
+    const fits = (name: string, opening = designer) => FILTERS.find((filter) => filter.name === name).fits(opening);
     expect(fits('Full-time')).toBeTrue();
     expect(fits('Internships')).toBeFalse();
     expect(fits('Internships', job(2, 'Summer intern'))).toBeTrue();
     expect(fits('Internships', job(3, 'Engineer', { jobType: 'Full-time', description: 'Lead our interns' }))).toBeFalse();
     expect(fits('Remote')).toBeFalse();
     expect(fits('Remote', job(4, 'Writer', { location: 'Remote, US' }))).toBeTrue();
-    expect(fits('Saved', designer, [1])).toBeTrue();
+    expect([fits('Saved'), fits('Saved', { ...designer, saved: true })]).toEqual([false, true]);
   });
 
   it('finds a job by any of its words, in any order', () => {

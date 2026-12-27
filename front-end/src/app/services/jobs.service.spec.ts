@@ -41,6 +41,13 @@ describe('JobsService', () => {
     expect(found).toEqual(['Priya']);
   });
 
+  it('saves a job and lets go of it', () => {
+    api.save(5, 1, true).subscribe();
+    expect(sent('PUT', '/in/1/jobs/5/saved').request.body).toEqual({});
+    api.save(5, 1, false).subscribe();
+    expect(sent('DELETE', '/in/1/jobs/5/saved').request.body).toBeNull();
+  });
+
   it('publishes, changes and deletes a job', () => {
     api.addJob(designer, 1).subscribe();
     expect(sent('POST', '/in/1/new-job').request.body).toBe(designer);

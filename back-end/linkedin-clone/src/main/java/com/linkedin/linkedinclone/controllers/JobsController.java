@@ -71,6 +71,16 @@ public class JobsController {
         return jobsService.apply(id, jobId);
     }
 
+    @PutMapping("/in/{id}/jobs/{jobId}/saved")
+    public void saveJob(@PathVariable Long id, @PathVariable Long jobId) {
+        jobsService.save(id, jobId);
+    }
+
+    @DeleteMapping("/in/{id}/jobs/{jobId}/saved")
+    public void forgetJob(@PathVariable Long id, @PathVariable Long jobId) {
+        jobsService.forget(id, jobId);
+    }
+
     @GetMapping("/in/{id}/jobs/{jobId}/applicants")
     public List<ApplicantView> getJobApplicants(@PathVariable Long id, @PathVariable Long jobId) {
         return jobsService.applicants(id, jobId);

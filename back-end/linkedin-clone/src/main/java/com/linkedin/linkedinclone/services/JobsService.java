@@ -14,11 +14,13 @@ import com.linkedin.linkedinclone.exceptions.ApiException;
 import com.linkedin.linkedinclone.model.Job;
 import com.linkedin.linkedinclone.model.JobApplication;
 import com.linkedin.linkedinclone.model.Notification;
+import com.linkedin.linkedinclone.model.SavedJob;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.recommendation.Relevance;
 import com.linkedin.linkedinclone.repositories.JobApplicationRepository;
 import com.linkedin.linkedinclone.repositories.JobsRepository;
 import com.linkedin.linkedinclone.repositories.NotificationRepository;
+import com.linkedin.linkedinclone.repositories.SavedJobRepository;
 import com.linkedin.linkedinclone.repositories.SkillsAndExperienceRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -58,10 +60,11 @@ public class JobsService {
     private final JobsRepository jobsRepository;
     private final NotificationRepository notificationRepository;
     private final Relevance relevance;
+    private final SavedJobRepository savedRepository;
     private final SkillsAndExperienceRepository entryRepository;
     private final UserRepository userRepository;
 
-    /** The jobs someone can apply for, and those they posted or applied for before, open or not. The latest first. */
+    /** The jobs someone can apply for, and those they posted, applied for or saved before, open or not. The latest first. */
     @Transactional(readOnly = true)
     public List<JobView> latest(Long userId) {
         return show(userId, jobsRepository.findInReach(userId, PageRequest.of(0, MOST_SENT)));
@@ -138,7 +141,7 @@ public class JobsService {
         return show(userId, job);
     }
 
-    /** Takes a job away with everything about it: who applied and the notifications. */
+    /** Takes a job away with everything about it: who applied, who saved it and the notifications. */
     @Transactional
     public void remove(Long userId, Long jobId) {
         Job job = find(jobId);
@@ -147,6 +150,7 @@ public class JobsService {
         }
         notificationRepository.deleteAboutJob(jobId);
         applicationRepository.deleteByJob(jobId);
+        savedRepository.deleteByJob(jobId);
         jobsRepository.delete(job);
     }
 
@@ -167,6 +171,17 @@ public class JobsService {
         }
         applicationRepository.save(new JobApplication(jobId, userId, now()));
         return show(userId, job);
+    }
+
+    /** Puts a job aside for later. Doing it twice changes nothing. */
+    @Transactional
+    public void save(Long userId, Long jobId) {
+        savedRepository.save(new SavedJob(userId, find(jobId).getId()));
+    }
+
+    @Transactional
+    public void forget(Long userId, Long jobId) {
+        savedRepository.deleteOne(userId, jobId);
     }
 
     @Transactional(readOnly = true)
@@ -234,7 +249,9 @@ public class JobsService {
         List<Long> ids = jobs.stream().map(Job::getId).collect(Collectors.toList());
         Map<Long, Long> applicants = applicationRepository.countByJobs(ids).stream().collect(Collectors.toMap((count) -> (Long) count[0], (count) -> (Long) count[1]));
         Set<Long> applied = applicationRepository.findApplied(userId, ids);
-        return jobs.stream().map((job) -> new JobView(job, applicants.getOrDefault(job.getId(), 0L), applied.contains(job.getId()))).collect(Collectors.toList());
+        Set<Long> saved = savedRepository.findSaved(userId, ids);
+        return jobs.stream().map((job) -> new JobView(job, applicants.getOrDefault(job.getId(), 0L), applied.contains(job.getId()), saved.contains(job.getId())))
+                .collect(Collectors.toList());
     }
 
     private static boolean isBlank(String text) {

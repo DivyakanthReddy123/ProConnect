@@ -1,6 +1,7 @@
 import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { finalize } from 'rxjs/operators';
 import { Job } from '../model/job';
 import { AccountService } from '../services/account.service';
 import { JobsService } from '../services/jobs.service';
@@ -9,7 +10,6 @@ import { newestFirst } from '../shared/dates';
 import { ToastService } from '../shared/toast/toast.service';
 import { Turns } from '../shared/turns';
 import { FILTERS, isMine, isOpen, JobFilter, matchesSearch, placeOf, typeOf } from './job-facts';
-import { keepApplication, keepSavedJobs, lastApplication, savedJobs } from './kept-jobs';
 
 type Order = 'latest' | 'relevant';
 
@@ -34,11 +34,13 @@ export class JobsComponent implements OnInit, OnDestroy {
   selected: Job = null;
   /** Counts choices, so the details can play their entrance every time. */
   turn = 0;
-  saved = savedJobs(this.account.id);
   failed = false;
 
   /** The list has arrived from the server; until then it can be the one from last time. */
   private upToDate = false;
+  /** What I did to jobs on this page. A list that left the server before that doesn’t know about it. */
+  private readonly done = new Map<number, Partial<Job>>();
+  private saving = false;
   private readonly turns: Turns;
   private subscription: Subscription;
 
@@ -82,18 +84,15 @@ export class JobsComponent implements OnInit, OnDestroy {
 
   load(): void {
     const order = this.order;
-    const latest = order === 'latest';
     this.failed = false;
     this.upToDate = false;
     this.recent
-      .load(`jobs.${order}`, latest ? this.api.getJobs(this.account.id) : this.api.getRecommendedJobs(this.account.id))
+      .load(`jobs.${order}`, order === 'latest' ? this.api.getJobs(this.account.id) : this.api.getRecommendedJobs(this.account.id))
       .subscribe(
         (jobs) => {
           if (order === this.order) {
             this.jobs = jobs;
-            if (latest) {
-              this.rememberApplication();
-            }
+            jobs.forEach((job) => Object.assign(job, this.done.get(job.id)));
             this.arrange();
           }
         },
@@ -161,38 +160,47 @@ export class JobsComponent implements OnInit, OnDestroy {
     return !this.query && this.filter.name === 'All' ? 'New jobs show up here, and you’ll get a notification.' : '';
   }
 
-  isSaved(job: Job): boolean {
-    return this.saved.indexOf(job.id) !== -1;
-  }
-
+  /** Shows it at once, and takes it back when it didn’t arrive. */
   save(job: Job): void {
-    const saved = this.isSaved(job);
-    this.saved = saved ? this.saved.filter((id) => id !== job.id) : [...this.saved, job.id];
-    keepSavedJobs(this.account.id, this.saved);
-    this.toast.info(saved ? 'Removed from saved' : 'Job saved');
-    this.arrange();
+    if (this.saving) {
+      return;
+    }
+    const saved = !job.saved;
+    this.saving = true;
+    this.mark(job, { saved });
+    this.toast.info(saved ? 'Job saved' : 'Removed from saved');
+    this.api.save(job.id, this.account.id, saved).pipe(finalize(() => this.saving = false)).subscribe({
+      error: () => {
+        this.mark(job, { saved: !saved });
+        this.toast.error('That didn’t work. Please try again.');
+      }
+    });
   }
 
   applied(job: Job): void {
-    // The list may have been brought up to date while the application was on its way
-    const current = (this.jobs || []).find((each) => each.id === job.id);
-    if (current) {
-      Object.assign(current, { applicants: job.applicants, applied: true });
-    }
-    keepApplication(this.account.id, job);
+    this.mark(job, { applied: true, applicants: job.applicants });
+    this.account.update({ lastApplication: job });
   }
 
   byId(_: number, job: Job): number {
     return job.id;
   }
 
+  private mark(job: Job, change: Partial<Job>): void {
+    this.done.set(job.id, { ...this.done.get(job.id), ...change });
+    // The list may have been brought up to date in the meantime
+    const current = (this.jobs || []).find((each) => each.id === job.id) || job;
+    Object.assign(current, change);
+    this.arrange();
+  }
+
   /** Puts the right jobs in the list and one of them in the details. */
   private arrange(): void {
     const jobs = this.jobs || [];
-    const mine = (job: Job) => isMine(job, this.account.id) || job.applied || this.isSaved(job);
+    const mine = (job: Job) => isMine(job, this.account.id) || job.applied || job.saved;
     const inReach = jobs.filter((job) => (isOpen(job) || mine(job)) && matchesSearch(job, this.query));
-    this.filters = FILTERS.filter((filter) => filter.usual || inReach.some((job) => filter.fits(job, this.saved)));
-    this.shown = inReach.filter((job) => this.filter.fits(job, this.saved));
+    this.filters = FILTERS.filter((filter) => filter.usual || inReach.some((job) => filter.fits(job)));
+    this.shown = inReach.filter((job) => this.filter.fits(job));
 
     const before = this.selected;
     this.selected = this.openId ? jobs.find((job) => job.id === this.openId) || null
@@ -239,12 +247,5 @@ export class JobsComponent implements OnInit, OnDestroy {
         }
       }
     );
-  }
-
-  /** The feed shows how the last application is doing. */
-  private rememberApplication(): void {
-    const kept = lastApplication(this.account.id);
-    const sent = this.jobs.filter((job) => job.applied);
-    keepApplication(this.account.id, sent.find((job) => kept && job.id === kept.id) || sent[0] || null);
   }
 }

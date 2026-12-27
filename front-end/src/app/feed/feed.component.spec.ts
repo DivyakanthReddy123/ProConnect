@@ -2,7 +2,6 @@ import { Component, Input } from '@angular/core';
 import { Page, play, setUp, signIn, toast } from '../../testing/page';
 import { job, person, post } from '../../testing/samples';
 import { CreatePostComponent } from '../create-post/create-post.component';
-import { keepApplication } from '../jobs/kept-jobs';
 import { Post } from '../model/post';
 import { FeedComponent } from './feed.component';
 import { HighlightComponent } from './highlight/highlight.component';
@@ -74,11 +73,10 @@ describe('FeedComponent', () => {
   }));
 
   it('says how the last application is doing', play(() => {
-    signIn(1, 'PROFESSIONAL');
     open();
-    keepApplication(1, job(5, 'Designer', { companyName: 'Northwind' }));
-    page.load(me);
+    page.load({ ...me, lastApplication: job(5, 'Designer', { companyName: 'Northwind', status: 'CLOSED' }) });
     expect(page.find('app-highlight').innerText).toContain('Your application to Northwind');
+    expect(page.find('app-highlight').innerText).toContain('Job closed');
     page.press('See the job');
     expect(page.address).toBe('/jobs?job=5');
   }));

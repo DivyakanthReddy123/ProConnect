@@ -2,8 +2,7 @@ import { Component } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
-import { lastApplication } from '../../jobs/kept-jobs';
-import { isOpen } from '../../jobs/job-facts';
+import { companyOf, isOpen } from '../../jobs/job-facts';
 
 interface Highlight {
   heading: string;
@@ -34,12 +33,12 @@ function forRecruiter(me: User): Highlight {
 }
 
 function forProfessional(me: User): Highlight {
-  const sent = lastApplication(me.id);
+  const sent = me.lastApplication;
   if (sent) {
     return {
       heading: sent.title,
-      text: sent.company ? `Your application to ${sent.company}` : 'Your application',
-      steps: [{ name: 'Sent', reached: true }, { name: sent.open ? 'Job still open' : 'Job closed', reached: sent.open }],
+      text: companyOf(sent) ? `Your application to ${companyOf(sent)}` : 'Your application',
+      steps: [{ name: 'Sent', reached: true }, { name: isOpen(sent) ? 'Job still open' : 'Job closed', reached: isOpen(sent) }],
       action: 'See the job', link: '/jobs', query: { job: sent.id }
     };
   }

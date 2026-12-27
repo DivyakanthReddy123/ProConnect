@@ -30,7 +30,7 @@
     </section>
 
     <app-job-detail class="split-detail panel" tabindex="-1" [class.swap-a]="turn && turn % 2" [class.swap-b]="turn && turn % 2 === 0"
-      [job]="selected" [saved]="isSaved(selected)" (save)="save(selected)" (applied)="applied($event)" (back)="backToList()"></app-job-detail>
+      [job]="selected" (save)="save(selected)" (applied)="applied($event)" (back)="backToList()"></app-job-detail>
   </div>
 
   <app-skeleton *ngIf="(!jobs || missing) && !failed" [rows]="5"></app-skeleton>

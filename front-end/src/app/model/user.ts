@@ -30,7 +30,8 @@ export class User {
   twitter: string;
   github: string;
   jobsCreated: Array <Job> = new Array <Job>();
-  /** On my own record: the latest job someone can apply to. */
+  /** On my own record: the last job I applied for, and the latest one anyone can apply for. */
+  lastApplication: Job;
   newestJob: Job;
 
 }

@@ -18,7 +18,6 @@ export class JobDetailComponent {
   /** Who may apply; the server turns recruiters away. */
   readonly jobSeeker = this.account.hasRole('PROFESSIONAL') && !this.account.hasRole('RECRUITER');
   @Input() job: Job;
-  @Input() saved = false;
   @Output() save = new EventEmitter<void>();
   @Output() applied = new EventEmitter<Job>();
   @Output() back = new EventEmitter<void>();

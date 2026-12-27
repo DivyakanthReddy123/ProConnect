@@ -1,10 +1,12 @@
-import { Page, play, setUp, signIn, toast } from '../../testing/page';
+import { TestBed } from '@angular/core/testing';
+import { take } from 'rxjs/operators';
+import { Page, play, sent, setUp, signIn, toast } from '../../testing/page';
 import { job, person } from '../../testing/samples';
 import { Job } from '../model/job';
+import { AccountService } from '../services/account.service';
 import { Turns } from '../shared/turns';
 import { JobDetailComponent } from './job-detail/job-detail.component';
 import { JobsComponent } from './jobs.component';
-import { lastApplication, savedJobs } from './kept-jobs';
 
 describe('JobsComponent', () => {
   const daniel = person(7, 'Daniel Osei', { currentCompany: 'Northwind' });
@@ -22,6 +24,12 @@ describe('JobsComponent', () => {
   ];
   const listed = () => page.texts('.option > .option-text > strong');
   const chosen = () => page.find('app-job-detail h2').textContent;
+  /** What the feed says about it. */
+  const lastApplication = () => {
+    let last: Job;
+    TestBed.inject(AccountService).me$.pipe(take(1)).subscribe((me) => last = me.lastApplication);
+    return last;
+  };
 
   beforeEach(() => spyOnProperty(Turns.prototype, 'onPhone').and.returnValue(false));
 
@@ -63,19 +71,19 @@ describe('JobsComponent', () => {
 
   it('applies, and remembers it for the feed', play(() => {
     open('/jobs?job=2', jobs());
-    page.press('Apply now');
+    page.load(person(1, 'Maya Rao')).press('Apply now');
     expect(page.text).toContain('Sending');
     page.answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer', { applicants: 5, applied: true }));
     expect(toast()).toBe('Application sent to Northwind');
     expect(page.texts('.facts dd')).toContain('5');
     expect(page.control('Apply now')).toBeUndefined();
-    expect(lastApplication(1)).toEqual({ id: 2, title: 'Writer', company: 'Northwind', open: true });
+    expect(lastApplication().title).toBe('Writer');
   }));
 
   it('remembers the job I applied for, not the one I opened since', play(() => {
     open('/jobs?job=2', jobs());
-    page.press('Apply now').visit('/jobs?job=1').answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer'));
-    expect(lastApplication(1).title).toBe('Writer');
+    page.load(person(1, 'Maya Rao')).press('Apply now').visit('/jobs?job=1').answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer'));
+    expect(lastApplication().title).toBe('Writer');
     page.visit('/jobs?job=2');
     expect(page.control('Apply now')).toBeUndefined();
   }));
@@ -85,13 +93,6 @@ describe('JobsComponent', () => {
     page.visit('/elsewhere').visit('/jobs?job=2').press('Apply now').answer('GET', '/in/1/jobs', jobs());
     page.answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer'));
     expect(page.control('Apply now')).toBeUndefined();
-  }));
-
-  it('remembers the last application when the relevant jobs leave it out', play(() => {
-    open('/jobs', jobs());
-    expect(lastApplication(1).title).toBe('Job I had');
-    page.press('Relevant').answer('GET', '/in/1/recommended-jobs', [jobs()[2]]);
-    expect(lastApplication(1).title).toBe('Job I had');
   }));
 
   it('says when the job in a link is gone', play(() => {
@@ -133,16 +134,31 @@ describe('JobsComponent', () => {
     expect(page.control('Apply now').disabled).toBeFalse();
   }));
 
-  it('saves jobs on this device', play(() => {
+  it('saves a job at once, and lets go of it again', play(() => {
     open('/jobs?job=2', jobs());
     page.press('Save Writer');
-    expect(savedJobs(1)).toEqual([2]);
     expect(page.control('Save Writer').getAttribute('aria-pressed')).toBe('true');
-    page.press('Saved');
+    page.answer('PUT', '/in/1/jobs/2/saved', null).press('Saved');
     expect(listed()).toEqual(['Writer']);
-    page.press('Save Writer');
-    expect(savedJobs(1)).toEqual([]);
+    page.press('Save Writer').answer('DELETE', '/in/1/jobs/2/saved', null);
     expect(page.texts('.split-list h2')).toEqual(['No saved jobs yet']);
+  }));
+
+  it('takes the mark back when a job wasn’t saved', play(() => {
+    open('/jobs?job=2', jobs());
+    page.press('Save Writer').refuse('PUT', '/in/1/jobs/2/saved');
+    expect(page.control('Save Writer').getAttribute('aria-pressed')).toBe('false');
+    expect(toast()).toBe('That didn’t work. Please try again.');
+  }));
+
+  it('keeps the mark when an older list arrives after it', play(() => {
+    open('/jobs?job=2', jobs());
+    page.visit('/elsewhere').visit('/jobs?job=2');
+    const list = sent('GET', '/in/1/jobs');
+    page.press('Save Writer').answer('PUT', '/in/1/jobs/2/saved', null);
+    list.flush(jobs());
+    page.settle();
+    expect(page.control('Save Writer').getAttribute('aria-pressed')).toBe('true');
   }));
 
   it('lets recruiters look, but not apply', play(() => {

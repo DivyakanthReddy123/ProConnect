@@ -21,8 +21,8 @@
   <p *ngSwitchCase="'closed'" class="muted">This job is closed.</p>
   <p *ngSwitchCase="'others'" class="muted">Applying is for professional accounts.</p>
 
-  <button *ngIf="state !== 'mine'" type="button" class="btn btn-line btn-lg btn-round" [class.is-saved]="saved" [attr.aria-pressed]="saved"
+  <button *ngIf="state !== 'mine'" type="button" class="btn btn-line btn-lg btn-round" [class.is-saved]="job.saved" [attr.aria-pressed]="job.saved"
     [attr.aria-label]="'Save ' + job.title" (click)="save.emit()">
-    <app-icon name="bookmark" [filled]="saved" [class.pop]="saved"></app-icon>
+    <app-icon name="bookmark" [filled]="job.saved" [class.pop]="job.saved"></app-icon>
   </button>
 </div>

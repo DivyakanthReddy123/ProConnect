@@ -37,6 +37,12 @@ export class JobsService {
     return this.http.put<Job>(`${this.baseUrl}/in/${userId}/jobs/make-application/${jobId}`, {});
   }
 
+  /** Puts a job aside for later, or lets go of it. */
+  save(jobId: number, userId: number, saved: boolean): Observable<void> {
+    const address = `${this.baseUrl}/in/${userId}/jobs/${jobId}/saved`;
+    return saved ? this.http.put<void>(address, {}) : this.http.delete<void>(address);
+  }
+
   getRecruiterJobs(userId: number): Observable<Job[]> {
     return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/recruiter/jobs`);
   }

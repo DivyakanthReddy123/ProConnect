@@ -14,7 +14,7 @@ export interface JobFilter {
   name: string;
   /** Always offered; the others only when a job would match. */
   usual: boolean;
-  fits: (job: Job, saved: number[]) => boolean;
+  fits: (job: Job) => boolean;
 }
 
 export const FILTERS: JobFilter[] = [
@@ -24,7 +24,7 @@ export const FILTERS: JobFilter[] = [
   { name: 'Remote', usual: true, fits: (job) => /remote/i.test(`${job.workMode} ${job.location}`) },
   { name: 'Research', usual: false, fits: (job) => has(job, 'research') },
   { name: 'Volunteer', usual: false, fits: (job) => has(job, 'volunteer') },
-  { name: 'Saved', usual: true, fits: (job, saved) => saved.indexOf(job.id) !== -1 }
+  { name: 'Saved', usual: true, fits: (job) => job.saved }
 ];
 
 export const matchesSearch = (job: Job, query: string): boolean =>

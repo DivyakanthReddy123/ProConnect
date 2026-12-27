@@ -178,4 +178,42 @@ class JobsTest extends ApiTest {
         assertEquals("[Job 6, Job 5, Job 4, Job 3, Job 2]", all(dashboard.get("recentJobs"), "title").toString());
         assertEquals("[Job 6, Job 5, Job 4, Job 3, Job 2, Job 1]", all(daniel.get("/in/{me}/recruiter/jobs").body(), "title").toString());
     }
+
+    @Test
+    void savedJobsStayWithTheAccount() throws Exception {
+        Member daniel = recruiter("Daniel");
+        Member maya = professional("Maya");
+        long job = daniel.offer("Backend engineer");
+        assertEquals(200, maya.put("/in/{me}/jobs/" + job + "/saved", body()).status);
+        assertEquals(200, maya.put("/in/{me}/jobs/" + job + "/saved", body()).status);
+        assertEquals(404, maya.put("/in/{me}/jobs/999999/saved", body()).status);
+        daniel.put("/in/{me}/jobs/" + job, body("status", "CLOSED")).body();
+
+        assertTrue(find(maya.get("/in/{me}/jobs").body(), "id", String.valueOf(job)).get("saved").asBoolean());
+        assertFalse(daniel.get("/in/{me}/jobs/" + job).body().get("saved").asBoolean());
+
+        assertEquals(200, maya.delete("/in/{me}/jobs/" + job + "/saved").status);
+        assertFalse(all(maya.get("/in/{me}/jobs").body(), "id").contains(String.valueOf(job)));
+        maya.put("/in/{me}/jobs/" + job + "/saved", body());
+        assertEquals(200, daniel.delete("/in/{me}/jobs/" + job).status);
+        assertFalse(all(maya.get("/in/{me}/jobs").body(), "id").contains(String.valueOf(job)));
+    }
+
+    @Test
+    void myRecordHasTheLastJobIAppliedFor() throws Exception {
+        Member daniel = recruiter("Daniel");
+        Member maya = professional("Maya");
+        long nurse = daniel.offer("Nurse");
+        long baker = daniel.offer("Baker");
+        assertTrue(maya.get("/in/{me}").body().get("lastApplication").isNull());
+
+        maya.put("/in/{me}/jobs/make-application/" + baker, body()).body();
+        maya.put("/in/{me}/jobs/make-application/" + nurse, body()).body();
+        daniel.put("/in/{me}/jobs/" + nurse, body("status", "CLOSED")).body();
+
+        JsonNode last = maya.get("/in/{me}").body().get("lastApplication");
+        assertEquals("Nurse CLOSED", last.get("title").asText() + " " + last.get("status").asText());
+        daniel.delete("/in/{me}/jobs/" + nurse);
+        assertEquals("Baker", maya.get("/in/{me}").body().get("lastApplication").get("title").asText());
+    }
 }

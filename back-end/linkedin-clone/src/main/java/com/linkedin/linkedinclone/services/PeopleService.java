@@ -8,6 +8,7 @@ import com.linkedin.linkedinclone.dto.ProfileView;
 import com.linkedin.linkedinclone.dto.SuggestionView;
 import com.linkedin.linkedinclone.enumerations.SkillType;
 import com.linkedin.linkedinclone.exceptions.ApiException;
+import com.linkedin.linkedinclone.model.Job;
 import com.linkedin.linkedinclone.model.SkillsAndExperience;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.repositories.ConnectionRepository;
@@ -46,8 +47,12 @@ public class PeopleService {
     public MeView me(Long userId) {
         List<LinkView> links = connectionRepository.findAllOf(userId).stream().map(LinkView::of).collect(Collectors.toList());
         List<JobSummary> jobs = jobsRepository.findPostedBy(userId).stream().map(JobSummary::of).collect(Collectors.toList());
-        JobSummary newest = jobsRepository.findOpen(PageRequest.of(0, 1)).stream().map(JobSummary::of).findFirst().orElse(null);
-        return new MeView(find(userId), entryRepository.findByOwner(userId), audience.connectionsOf(userId).size(), links, jobs, newest);
+        return new MeView(find(userId), entryRepository.findByOwner(userId), audience.connectionsOf(userId).size(), links, jobs,
+                first(jobsRepository.findAppliedBy(userId, PageRequest.of(0, 1))), first(jobsRepository.findOpen(PageRequest.of(0, 1))));
+    }
+
+    private static JobSummary first(List<Job> jobs) {
+        return jobs.isEmpty() ? null : JobSummary.of(jobs.get(0));
     }
 
     @Transactional(readOnly = true)

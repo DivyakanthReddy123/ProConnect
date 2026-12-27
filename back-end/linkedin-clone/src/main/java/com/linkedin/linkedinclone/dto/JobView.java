@@ -26,8 +26,9 @@ public class JobView {
     private final long applicants;
     /** Whether the reader is one of them. */
     private final boolean applied;
+    private final boolean saved;
 
-    public JobView(Job job, long applicants, boolean applied) {
+    public JobView(Job job, long applicants, boolean applied, boolean saved) {
         this.id = job.getId();
         this.title = job.getTitle();
         this.description = job.getDescription();
@@ -45,5 +46,6 @@ public class JobView {
         this.userMadeBy = PersonView.of(job.getUserMadeBy());
         this.applicants = applicants;
         this.applied = applied;
+        this.saved = saved;
     }
 }
