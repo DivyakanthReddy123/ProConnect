@@ -1,0 +1,37 @@
+import { Chat } from '../app/model/chat';
+import { Connection } from '../app/model/connection';
+import { Job } from '../app/model/job';
+import { Message } from '../app/model/message';
+import { Post } from '../app/model/post';
+import { Role } from '../app/model/role';
+import { User } from '../app/model/user';
+
+/** Made-up people, posts and jobs, with only what a spec is about. */
+
+export function person(id: number, fullName: string, more: Partial<User> = {}): User {
+  const [name, surname] = fullName.split(' ');
+  return { id, name, surname, roles: [role('PROFESSIONAL')], ...more } as User;
+}
+
+export const role = (name: string): Role => ({ name } as Role);
+
+/** I asked them. */
+export const asked = (id: number, userFollowed: User, isAccepted = false): Connection => ({ id, isAccepted, userFollowed } as Connection);
+/** They asked me. */
+export const askedBy = (id: number, userFollowing: User, isAccepted = false): Connection => ({ id, isAccepted, userFollowing } as Connection);
+
+export const job = (id: number, title: string, more: Partial<Job> = {}): Job =>
+  ({ id, title, status: 'ACTIVE', timestamp: at(id), usersApplied: [], ...more } as Job);
+
+export const post = (id: number, content: string, owner: User, more: Partial<Post> = {}): Post =>
+  ({ id, content, owner, timestamp: at(id), comments: [], interestReactions: [], pictures: [], ...more } as Post);
+
+export const message = (id: number, content: string, userMadeBy: User, timestamp = at(id)): Message =>
+  ({ id, content, userMadeBy, timestamp } as Message);
+
+export const chat = (id: number, users: User[], messages: Message[]): Chat => ({ id, users, messages, timestamp: at(0) } as Chat);
+
+/** A time in the past; higher numbers are later. */
+export function at(minute: number): Date {
+  return new Date(2026, 0, 5, 9, minute);
+}

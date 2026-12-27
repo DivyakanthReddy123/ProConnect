@@ -1,25 +1,71 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
+import { nothingElseSent, Page, play, sent, setUp, signIn } from '../../../testing/page';
+import { person } from '../../../testing/samples';
+import { FooterComponent } from '../../footer/footer.component';
+import { WelcomeComponent } from '../welcome/welcome.component';
 import { SignupComponent } from './signup.component';
 
 describe('SignupComponent', () => {
-  let component: SignupComponent;
-  let fixture: ComponentFixture<SignupComponent>;
+  let page: Page;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [ SignupComponent ]
-    })
-    .compileComponents();
-  });
+  const open = () => {
+    signIn();
+    setUp([{ path: 'signup', component: SignupComponent }], [SignupComponent, WelcomeComponent, FooterComponent]);
+    page = new Page().visit('/signup');
+  };
+  const fillIn = () => page
+    .type('First name', 'Maya').type('Last name', 'Rao').type('Email', 'maya@example.com').type('Phone number', '617 555 0100')
+    .type('Password', 'a password').type('Password again', 'a password');
+  const agree = () => {
+    page.field('I agree').click();
+    page.settle();
+  };
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(SignupComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+  it('asks for what is missing before it sends anything', play(() => {
+    open();
+    fillIn().type('Last name', '').press('Create account');
+    expect(page.problemWith('Last name')).toBe('Please enter your last name');
+    expect(page.text).toContain('Please agree before you continue');
+    nothingElseSent();
+  }));
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('wants the same password twice', play(() => {
+    open();
+    fillIn().type('Password again', 'another password');
+    agree();
+    page.press('Create account');
+    expect(page.problemWith('Password again')).toBe('The two passwords are different');
+    nothingElseSent();
+  }));
+
+  it('says when there is already an account', play(() => {
+    open();
+    fillIn();
+    agree();
+    page.press('Create account').refuse('POST', '/signup', 400, 'Email exists already!');
+    expect(page.text).toContain('There is already an account with this email.');
+    expect(page.field('Email').value).toBe('maya@example.com');
+  }));
+
+  describe('for a recruiter', () => {
+    let form: FormData;
+
+    beforeEach(play(() => {
+      open();
+      fillIn();
+      agree();
+      page.field('A recruiter').click();
+      page.settle().type('Company', 'Northwind').type('Your job title', 'Recruiter').type('City', 'Boston').press('Create account');
+      const request = sent('POST', '/signup');
+      form = request.request.body;
+      request.flush(person(1, 'Maya Rao', { roles: [{ name: 'RECRUITER' }] as any }), { headers: { Authorization: 'a token' } });
+      page.settle();
+    }));
+
+    it('sends where they recruit and signs them in', async () => {
+      const account = await new Response(form.get('object') as Blob).json();
+      expect(account).toEqual(jasmine.objectContaining({ signupRole: 'RECRUITER', name: 'Maya', currentCompany: 'Northwind', city: 'Boston' }));
+      expect(form.has('imageFile')).toBeFalse();
+      expect(page.address).toBe('/recruiter/dashboard');
+    });
   });
 });

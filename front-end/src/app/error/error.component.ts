@@ -33,7 +33,7 @@ export class ErrorComponent implements OnInit {
       if( this.hasRole('PROFESSIONAL')){
         this.router.navigate(['/in']);
       }
-      else( this.hasRole('ADMIN')) {
+      else if( this.hasRole('ADMIN')) {
         this.router.navigate(['/admin']);
       }
 
