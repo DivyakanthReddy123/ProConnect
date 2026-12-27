@@ -1,3 +1,8 @@
 # Your own settings and keys
 back-end/linkedin-clone/src/main/resources/application.properties
 *.p12
+
+# What editors and the Mac keep for themselves
+.idea/
+.vs/
+.DS_Store
