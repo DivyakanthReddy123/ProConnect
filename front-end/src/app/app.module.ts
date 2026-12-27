@@ -5,7 +5,9 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
 import { LoginComponent } from './auth/login/login.component';
+import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 import { SessionInterceptor } from './auth/session.interceptor';
 import { SignupComponent } from './auth/signup/signup.component';
 import { WelcomeComponent } from './auth/welcome/welcome.component';
@@ -28,6 +30,7 @@ import { UsersettingsComponent } from './usersettings/usersettings.component';
     CreatePostComponent,
     FeedComponent,
     FooterComponent,
+    ForgotPasswordComponent,
     HighlightComponent,
     LoginComponent,
     NavbarComponent,
@@ -35,6 +38,7 @@ import { UsersettingsComponent } from './usersettings/usersettings.component';
     NotFoundComponent,
     NotificationsComponent,
     PostComponent,
+    ResetPasswordComponent,
     SignupComponent,
     SuggestionsComponent,
     UsersettingsComponent,

@@ -20,7 +20,7 @@ import java.util.Base64;
 import java.util.Date;
 import java.util.Optional;
 
-/** Makes the tokens that keep someone signed in, and tells whose they are. */
+/** Makes the tokens that keep someone signed in or let them choose a new password, and tells whose they are. */
 @Slf4j
 @Service
 public class TokenService {
@@ -28,6 +28,9 @@ public class TokenService {
     private static final int SHORTEST_SECRET = 32;
     private static final Duration SIGNED_IN_FOR = Duration.ofDays(10);
     private static final String SITE = "site";
+    /** How long the link for a new password works. */
+    public static final Duration LINK_WORKS_FOR = Duration.ofMinutes(30);
+    private static final String NEW_PASSWORD = "new password";
     /** Goes by the password of that moment, so a new password ends every token made before it. */
     private static final String STAMP = "stamp";
 
@@ -59,6 +62,15 @@ public class TokenService {
     /** The person who is signed in with this token, with their roles. Nobody when it has run out or is not one of ours. */
     public Optional<User> signedIn(String token) {
         return whose(token, SITE);
+    }
+
+    /** For someone who forgot their password. It works once, because the new password ends it. */
+    public String forNewPassword(User user) {
+        return make(user, NEW_PASSWORD, LINK_WORKS_FOR);
+    }
+
+    public Optional<User> choosesPassword(String token) {
+        return whose(token, NEW_PASSWORD);
     }
 
     private String make(User user, String purpose, Duration validFor) {

@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone.security;
 
+import com.linkedin.linkedinclone.config.Site;
 import com.linkedin.linkedinclone.enumerations.RoleType;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
@@ -17,7 +17,6 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
-import java.net.URI;
 import java.util.Arrays;
 import java.util.Collections;
 
@@ -37,7 +36,7 @@ public class WebSecurity {
                 .addFilterBefore(new TokenFilter(tokens), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling().authenticationEntryPoint(refusals).accessDeniedHandler(refusals).and()
                 .authorizeRequests()
-                .antMatchers(HttpMethod.POST, "/login", "/signup").permitAll()
+                .antMatchers(HttpMethod.POST, "/login", "/signup", "/forgot-password", "/reset-password").permitAll()
                 // "/error" is where the server itself goes to say what went wrong
                 .antMatchers("/error", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                 .antMatchers("/in/{id}/**").access("isAuthenticated() and principal.toString() == #id")
@@ -53,10 +52,9 @@ public class WebSecurity {
 
     /** Only the site itself may use this server from a browser, and whatever runs on the same computer while you work on it. */
     @Bean
-    public CorsConfigurationSource corsConfigurationSource(@Value("${app.site-url:http://localhost:4200}") URI site) {
+    public CorsConfigurationSource corsConfigurationSource(Site site) {
         CorsConfiguration rules = new CorsConfiguration();
-        rules.setAllowedOriginPatterns(Arrays.asList(site.getScheme() + "://" + site.getRawAuthority(),
-                "http://localhost:[*]", "https://localhost:[*]", "http://127.0.0.1:[*]"));
+        rules.setAllowedOriginPatterns(Arrays.asList(site.getOrigin(), "http://localhost:[*]", "https://localhost:[*]", "http://127.0.0.1:[*]"));
         rules.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
         rules.setAllowedHeaders(Collections.singletonList(CorsConfiguration.ALL));
         rules.addExposedHeader(HttpHeaders.AUTHORIZATION);

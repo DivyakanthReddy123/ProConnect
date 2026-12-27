@@ -2,7 +2,9 @@ package com.linkedin.linkedinclone;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 
 import java.util.Map;
 
@@ -15,6 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AccountTest extends ApiTest {
 
     private static final String BETTER = "an even better password";
+
+    @Autowired
+    private Mailbox mailbox;
 
     @Test
     void aNewMemberIsSignedInRightAway() throws Exception {
@@ -140,5 +145,61 @@ class AccountTest extends ApiTest {
 
     private Reply changePassword(Member member, String current, String next, String again) throws Exception {
         return member.put("/in/{me}/settings/change-password", body("currentPassword", current, "newPassword", next, "passwordConfirm", again));
+    }
+
+    @Test
+    void aForgottenPasswordIsReplacedThroughALink() throws Exception {
+        Member maya = professional("Maya");
+        String token = linkFor(maya);
+
+        assertEquals("Use 8 characters or more for your password", reset(token, "short", "short").message());
+        assertEquals("Passwords do not match!", reset(token, BETTER, "another one").message());
+        Reply done = reset(token, BETTER, BETTER);
+
+        assertEquals(200, done.status, done.text);
+        assertEquals(401, maya.get("/in/{me}").status, "Whoever was signed in with the old password no longer is");
+        assertEquals(401, signIn(maya.email, PASSWORD).status);
+        assertEquals(200, signIn(maya.email, BETTER).status);
+        Reply again = reset(token, PASSWORD, PASSWORD);
+        assertEquals(400, again.status);
+        assertEquals("This link doesn’t work anymore.", again.message());
+    }
+
+    @Test
+    void aLinkForAPasswordOpensNothingElse() throws Exception {
+        Member maya = professional("Maya");
+        String signedIn = maya.token.substring("Bearer ".length());
+
+        assertEquals(400, reset(signedIn, BETTER, BETTER).status);
+        maya.token = "Bearer " + linkFor(maya);
+        assertEquals(401, maya.get("/in/{me}").status);
+    }
+
+    @Test
+    void nobodyLearnsWhoHasAnAccount() throws Exception {
+        Member maya = professional("Maya");
+        Reply known = forget(maya.email);
+        Reply unknown = forget("nobody@example.com");
+
+        assertEquals(known.status + known.text, unknown.status + unknown.text);
+        mailbox.firstTo(maya.email);
+        assertTrue(mailbox.allTo("nobody@example.com").isEmpty());
+    }
+
+    private Reply forget(String email) throws Exception {
+        return visitor(HttpMethod.POST, "/forgot-password", body("username", email));
+    }
+
+    private Reply reset(String token, String password, String again) throws Exception {
+        return visitor(HttpMethod.POST, "/reset-password", body("token", token, "newPassword", password, "passwordConfirm", again));
+    }
+
+    /** Asks for a link and takes the token out of the email. */
+    private String linkFor(Member member) throws Exception {
+        assertEquals(200, forget(" " + member.email.toUpperCase()).status);
+        String text = mailbox.firstTo(member.email).getText();
+        String start = "http://localhost:4200/reset-password?token=";
+        assertTrue(text.contains(start) && text.contains("within 30 minutes"), text);
+        return text.substring(text.indexOf(start) + start.length()).split("\\s")[0];
     }
 }

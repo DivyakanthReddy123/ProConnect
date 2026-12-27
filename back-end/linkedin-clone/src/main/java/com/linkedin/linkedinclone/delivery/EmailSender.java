@@ -29,8 +29,17 @@ public class EmailSender {
         }
     }
 
+    /** Whether an email gets anywhere. While you work on the site, the log will do. */
+    public boolean isReady() {
+        return on || log.isDebugEnabled();
+    }
+
     public void send(String to, String subject, String text) {
-        if (!on || to == null || to.trim().isEmpty()) {
+        if (to == null || to.trim().isEmpty()) {
+            return;
+        }
+        if (!on) {
+            log.debug("Emails are switched off, so this one did not go to {}: {}\n\n{}\n", to, subject, text);
             return;
         }
         SimpleMailMessage message = new SimpleMailMessage();

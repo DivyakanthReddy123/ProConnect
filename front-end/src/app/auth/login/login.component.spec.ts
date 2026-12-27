@@ -39,6 +39,8 @@ describe('LoginComponent', () => {
     expect(page.text).toContain('Please sign in to open that page.');
     page.visit('/elsewhere').visit('/login?returnUrl=%2Fjobs&ended=true');
     expect(page.text).toContain('You’ve been signed out. Sign in again to go on where you were.');
+    page.visit('/elsewhere').visit('/login?changed=true');
+    expect(page.text).toContain('Your password is changed. Sign in with the new one.');
     page.visit('/elsewhere').visit('/login');
     expect(page.find('.notice')).toBeNull();
   }));

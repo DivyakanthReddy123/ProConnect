@@ -3,6 +3,7 @@ import { problemWith } from './forms';
 describe('problemWith', () => {
   it('uses the server’s own words when it has some', () => {
     expect(problemWith({ status: 400, error: { message: 'Email exists already!' } }, 'Please try again.')).toBe('Email exists already!');
+    expect(problemWith({ status: 503, error: { message: 'There are no emails yet.' } }, 'Please try again.')).toBe('There are no emails yet.');
   });
 
   it('never shows an address, a code or a crash', () => {

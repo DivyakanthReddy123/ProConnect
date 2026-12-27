@@ -1,7 +1,12 @@
 package com.linkedin.linkedinclone.services;
 
+import com.linkedin.linkedinclone.config.Site;
+import com.linkedin.linkedinclone.delivery.EmailSender;
+import com.linkedin.linkedinclone.delivery.Letter;
+import com.linkedin.linkedinclone.dto.ForgottenPassword;
 import com.linkedin.linkedinclone.dto.NewEmail;
 import com.linkedin.linkedinclone.dto.NewPassword;
+import com.linkedin.linkedinclone.dto.ResetPassword;
 import com.linkedin.linkedinclone.dto.SignIn;
 import com.linkedin.linkedinclone.dto.SignUp;
 import com.linkedin.linkedinclone.enumerations.RoleType;
@@ -9,7 +14,10 @@ import com.linkedin.linkedinclone.exceptions.ApiException;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.repositories.RoleRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
+import com.linkedin.linkedinclone.security.Limit;
+import com.linkedin.linkedinclone.security.TokenService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.lang.Nullable;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -17,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.Optional;
 
 /** Becoming a member, signing in, and changing what someone signs in with. */
@@ -32,6 +41,12 @@ public class AccountService {
     private final RoleRepository roleRepository;
     private final PictureService pictureService;
     private final PasswordEncoder encoder;
+    private final TokenService tokens;
+    private final ApplicationEventPublisher events;
+    private final EmailSender emails;
+    private final Site site;
+    /** Nobody can fill someone's mailbox by asking again and again. */
+    private final Limit links = new Limit(3, Duration.ofHours(1));
 
     public User signIn(SignIn details) {
         Optional<User> user = userRepository.findByEmail(details.getUsername().trim());
@@ -75,6 +90,27 @@ public class AccountService {
         User user = confirm(userId, details.getCurrentPassword());
         user.setPassword(password);
         return user;
+    }
+
+    /** Sends a link to choose a new password. Whoever asks is not told whether there is an account with this email. */
+    @Transactional(readOnly = true)
+    public void forgotPassword(ForgottenPassword details) {
+        if (!emails.isReady()) {
+            throw ApiException.notReady("ProConnect isn’t set up to send emails yet. Please ask whoever runs this site.");
+        }
+        userRepository.findByEmail(details.getUsername().trim()).filter((user) -> links.allows(user.getId())).ifPresent((user) -> {
+            String link = site.linkTo("/reset-password?token=" + tokens.forNewPassword(user));
+            events.publishEvent(Letter.aboutPassword(user, link, TokenService.LINK_WORKS_FOR));
+        });
+    }
+
+    /** The link in the email stands in for the old password. */
+    @Transactional
+    public void resetPassword(ResetPassword details) {
+        String password = hash(details.getNewPassword(), details.getPasswordConfirm());
+        tokens.choosesPassword(details.getToken())
+                .orElseThrow(() -> ApiException.badRequest("This link doesn’t work anymore."))
+                .setPassword(password);
     }
 
     @Transactional

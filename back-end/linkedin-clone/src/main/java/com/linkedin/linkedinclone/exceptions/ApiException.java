@@ -31,4 +31,9 @@ public class ApiException extends RuntimeException {
     public static ApiException notFound(String what) {
         return new ApiException(HttpStatus.NOT_FOUND, what + " was not found");
     }
+
+    /** The settings lack something that this needs. */
+    public static ApiException notReady(String message) {
+        return new ApiException(HttpStatus.SERVICE_UNAVAILABLE, message);
+    }
 }

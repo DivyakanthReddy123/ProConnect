@@ -14,7 +14,7 @@ export class LoginComponent implements OnInit {
   model = new Login();
   loading = false;
   problem = '';
-  private readonly sentWith = this.route.snapshot.queryParams;
+  readonly sentWith = this.route.snapshot.queryParams;
 
   constructor(
     private route: ActivatedRoute,
@@ -29,8 +29,11 @@ export class LoginComponent implements OnInit {
     }
   }
 
-  /** Why someone is here who wanted to be on another page. */
+  /** What someone should know before they sign in. */
   get note(): string {
+    if (this.sentWith.changed) {
+      return 'Your password is changed. Sign in with the new one.';
+    }
     if (this.sentWith.ended) {
       return 'You’ve been signed out. Sign in again to go on where you were.';
     }

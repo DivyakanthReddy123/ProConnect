@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Params, Router } from '@angular/router';
 import { Observable } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { environment } from '../environments/environment';
 import { User } from './model/user';
 import { UserDetails } from './model/user-details';
@@ -29,6 +29,18 @@ export class AuthenticationService {
 
   signup(user: User, photo?: File): Observable<User> {
     return formWith(photo ? [photo] : [], user).pipe(switchMap((form) => this.enter('/signup', form)));
+  }
+
+  /** Asks for an email with a link to choose a new password. */
+  forgotPassword(username: string): Observable<void> {
+    return this.http.post<void>(environment.apiUrl + '/forgot-password', { username });
+  }
+
+  /** The token comes from that link. Nobody stays signed in after this, so it leads to the sign-in page. */
+  resetPassword(token: string, newPassword: string, passwordConfirm: string): Observable<void> {
+    return this.http.post<void>(environment.apiUrl + '/reset-password', { token, newPassword, passwordConfirm }).pipe(
+      tap(() => this.leave({ changed: true }))
+    );
   }
 
   /** The server gave this member a new token, because the one before has stopped working. */

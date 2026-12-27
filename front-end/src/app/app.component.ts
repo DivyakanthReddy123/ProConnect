@@ -6,7 +6,7 @@ import { AuthenticationService } from './authentication.service';
 import { AccountService } from './services/account.service';
 import { ToastService } from './shared/toast/toast.service';
 
-const PAGES_WITHOUT_MENU = ['/', '/login', '/signup'];
+const PAGES_WITHOUT_MENU = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
 
 @Component({
   selector: 'app-root',

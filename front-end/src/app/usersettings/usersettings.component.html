@@ -17,7 +17,7 @@
 
   <section class="panel rise" aria-labelledby="password-heading">
     <h2 id="password-heading">Password</h2>
-    <p class="muted">Changing it signs you out everywhere else.</p>
+    <p class="muted">Changing it signs you out everywhere else. <a routerLink="/forgot-password" [state]="{ email: shown.me?.username }">Forgot your current one?</a></p>
     <form #passwordForm="ngForm" (ngSubmit)="changePassword(passwordForm, $event)" novalidate>
       <!-- Lets password managers know whose password this is -->
       <input class="sr-only" type="email" autocomplete="username" [value]="shown.me?.username" readonly tabindex="-1" aria-hidden="true">

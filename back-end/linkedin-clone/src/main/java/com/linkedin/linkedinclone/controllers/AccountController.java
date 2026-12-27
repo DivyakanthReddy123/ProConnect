@@ -1,8 +1,10 @@
 package com.linkedin.linkedinclone.controllers;
 
 import com.linkedin.linkedinclone.dto.AccountView;
+import com.linkedin.linkedinclone.dto.ForgottenPassword;
 import com.linkedin.linkedinclone.dto.NewEmail;
 import com.linkedin.linkedinclone.dto.NewPassword;
+import com.linkedin.linkedinclone.dto.ResetPassword;
 import com.linkedin.linkedinclone.dto.SignIn;
 import com.linkedin.linkedinclone.dto.SignUp;
 import com.linkedin.linkedinclone.model.User;
@@ -40,6 +42,17 @@ public class AccountController {
     public ResponseEntity<AccountView> signUp(@Valid @RequestPart("object") SignUp details,
                                               @RequestPart(value = "imageFile", required = false) MultipartFile photo) {
         return welcome(accountService.signUp(details, photo));
+    }
+
+    @PostMapping("/forgot-password")
+    public void forgotPassword(@Valid @RequestBody ForgottenPassword details) {
+        accountService.forgotPassword(details);
+    }
+
+    /** Signs nobody in. That takes the new password. */
+    @PostMapping("/reset-password")
+    public void resetPassword(@Valid @RequestBody ResetPassword details) {
+        accountService.resetPassword(details);
     }
 
     /** Every token from before stops working, so whoever changes the password here gets a new one. */

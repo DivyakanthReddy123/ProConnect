@@ -17,6 +17,8 @@ public class DeliveryService {
     @TransactionalEventListener(fallbackExecution = true)
     public void deliver(Letter letter) {
         emails.send(letter.getTo().getEmail(), letter.getSubject(), letter.getText());
-        textMessages.send(letter.getTo().getPhoneNumber(), letter.getShortText());
+        if (letter.getShortText() != null) {
+            textMessages.send(letter.getTo().getPhoneNumber(), letter.getShortText());
+        }
     }
 }

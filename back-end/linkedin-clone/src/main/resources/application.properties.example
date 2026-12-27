@@ -23,10 +23,12 @@ app.jwt.secret=
 app.admin.email=
 app.admin.password=
 
-# Where people open the site. It is the only address, next to localhost, that may use this server from a browser.
+# Where people open the site. Links in emails lead there, and it is the only address, next to localhost, that may use
+# this server from a browser.
 app.site-url=http://localhost:4200
 
-# Emails about connection requests and new jobs
+# Emails about connection requests and new jobs, and the link for people who forgot their password.
+# While they are off, logging.level.com.linkedin.linkedinclone.delivery=debug writes them to the log instead.
 app.notifications.email.enabled=false
 app.notifications.email.from=
 spring.mail.host=smtp.gmail.com
@@ -39,7 +41,7 @@ spring.mail.properties.mail.smtp.connectiontimeout=5000
 spring.mail.properties.mail.smtp.timeout=10000
 spring.mail.properties.mail.smtp.writetimeout=10000
 
-# Text messages about the same, through Twilio
+# Text messages about connection requests and new jobs, through Twilio
 app.notifications.sms.enabled=false
 twilio.account-sid=
 twilio.auth-token=

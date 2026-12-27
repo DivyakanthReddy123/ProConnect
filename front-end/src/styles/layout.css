@@ -151,6 +151,7 @@
 }
 .door-form h1 { margin-bottom: 6px; font-size: 36px; }
 .door-form .intro { margin-bottom: 30px; }
+.door-form .forgot { margin: -4px 0 16px; text-align: right; }
 .door-form .btn { width: 100%; min-height: 52px; font-size: 16px; }
 .door-form .btn-primary { margin-top: 10px; }
 .door-form .btn-round { width: 44px; min-height: 44px; }

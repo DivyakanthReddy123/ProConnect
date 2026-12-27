@@ -4,6 +4,7 @@ import com.linkedin.linkedinclone.model.Job;
 import com.linkedin.linkedinclone.model.User;
 import lombok.Value;
 
+import java.time.Duration;
 import java.util.Objects;
 import java.util.stream.Stream;
 
@@ -13,6 +14,7 @@ public class Letter {
     Recipient to;
     String subject;
     String text;
+    /** Empty when it is not for a phone. */
     String shortText;
 
     private static Letter to(Recipient to, String subject, String text, String shortText) {
@@ -34,6 +36,12 @@ public class Letter {
                         + "Role: " + job.getTitle() + "\nCompany: " + company + "\nLocation: " + firstOf(job.getLocation(), "Location not specified")
                         + "\n\nOpen the Jobs page in the app to view and apply.",
                 "New job posted on ProConnect: " + job.getTitle() + " at " + company + ".");
+    }
+
+    public static Letter aboutPassword(User receiver, String link, Duration worksFor) {
+        return to(Recipient.of(receiver), "Choose a new password",
+                "You asked for a new password for ProConnect. Open this link within " + worksFor.toMinutes() + " minutes to choose one:\n\n" + link
+                        + "\n\nIf it wasn’t you who asked, you don’t have to do anything. Your password stays as it is.", null);
     }
 
     /** The first of these that says something. */

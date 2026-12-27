@@ -1,8 +1,10 @@
 import { NgModule } from '@angular/core';
 import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 
+import { ForgotPasswordComponent } from './auth/forgot-password/forgot-password.component';
 import { LoginComponent } from './auth/login/login.component';
 import { MemberGuard } from './auth/member.guard';
+import { ResetPasswordComponent } from './auth/reset-password/reset-password.component';
 import { SignupComponent } from './auth/signup/signup.component';
 import { FeedComponent } from './feed/feed.component';
 import { NetworkComponent } from './network/network.component';
@@ -16,6 +18,8 @@ const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
   { path: 'login', component: LoginComponent, data: { title: 'Sign in' } },
   { path: 'signup', component: SignupComponent, data: { title: 'Create an account' } },
+  { path: 'forgot-password', component: ForgotPasswordComponent, data: { title: 'Forgot your password?' } },
+  { path: 'reset-password', component: ResetPasswordComponent, data: { title: 'Choose a new password' } },
   { path: 'feed', canActivate, component: FeedComponent, data: { title: 'Home' } },
   { path: 'network', canActivate, component: NetworkComponent, data: { title: 'Network' } },
   { path: 'jobs', canActivate, loadChildren: () => import('./jobs/jobs.module').then((area) => area.JobsModule) },
