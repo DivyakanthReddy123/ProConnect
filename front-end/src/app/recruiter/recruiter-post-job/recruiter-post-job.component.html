@@ -1,23 +1,44 @@
-<div class="container recruiter-shell">
-  <div class="card form-card p-4">
-    <h1>Post a Job</h1>
-    <p class="muted">Create a detailed job post that job seekers can apply to.</p>
-    <form #jobForm="ngForm" (ngSubmit)="submit(jobForm)">
-      <div class="row">
-        <div class="col-md-6 mb-3"><label>Job title</label><input class="form-control" name="title" [(ngModel)]="job.title" required></div>
-        <div class="col-md-6 mb-3"><label>Company name</label><input class="form-control" name="companyName" [(ngModel)]="job.companyName" required></div>
-        <div class="col-md-6 mb-3"><label>Location</label><input class="form-control" name="location" [(ngModel)]="job.location" required></div>
-        <div class="col-md-3 mb-3"><label>Job type</label><select class="form-control" name="jobType" [(ngModel)]="job.jobType"><option>Full-time</option><option>Internship</option><option>Part-time</option><option>Contract</option></select></div>
-        <div class="col-md-3 mb-3"><label>Work mode</label><select class="form-control" name="workMode" [(ngModel)]="job.workMode"><option>Remote</option><option>Hybrid</option><option>Onsite</option></select></div>
-        <div class="col-md-4 mb-3"><label>Experience required</label><input class="form-control" name="experienceRequired" [(ngModel)]="job.experienceRequired" placeholder="0-2 years"></div>
-        <div class="col-md-4 mb-3"><label>Salary / stipend</label><input class="form-control" name="salary" [(ngModel)]="job.salary" placeholder="$80k - $120k"></div>
-        <div class="col-md-4 mb-3"><label>Openings</label><input class="form-control" type="number" name="numberOfOpenings" [(ngModel)]="job.numberOfOpenings"></div>
-        <div class="col-md-6 mb-3"><label>Application deadline</label><input class="form-control" type="date" name="applicationDeadline" [(ngModel)]="job.applicationDeadline"></div>
-        <div class="col-md-6 mb-3"><label>Skills required</label><input class="form-control" name="skillsRequired" [(ngModel)]="job.skillsRequired" placeholder="Java, Spring Boot, Angular"></div>
-        <div class="col-12 mb-3"><label>Job description</label><textarea class="form-control" rows="6" name="description" [(ngModel)]="job.description" required></textarea></div>
-      </div>
-      <button class="btn btn-primary" type="submit">Publish Job</button>
-      <button class="btn btn-outline-secondary ms-2" type="button" routerLink="/recruiter/dashboard">Cancel</button>
-    </form>
-  </div>
+<div class="page page-narrow">
+  <app-recruiter-tabs></app-recruiter-tabs>
+  <h1>Post a job</h1>
+  <p class="muted">Every professional on ProConnect gets a notification about it.</p>
+
+  <form #form="ngForm" class="rise" (ngSubmit)="publish(form, $event)" novalidate>
+    <app-field label="Job title" missing="Please enter the job title">
+      <input class="input" name="title" [(ngModel)]="job.title" required [maxLength]="longest.line" autocomplete="off">
+    </app-field>
+    <div class="pair">
+      <app-field label="Company" missing="Please enter the company">
+        <input class="input" name="companyName" [(ngModel)]="job.companyName" required [maxLength]="longest.line" autocomplete="organization">
+      </app-field>
+      <app-field label="Location" missing="Please enter the location">
+        <input class="input" name="location" [(ngModel)]="job.location" required [maxLength]="longest.line" autocomplete="off">
+      </app-field>
+      <app-field label="Type">
+        <select class="input" name="jobType" [(ngModel)]="job.jobType"><option *ngFor="let type of types">{{ type }}</option></select>
+      </app-field>
+      <app-field label="Where people work">
+        <select class="input" name="workMode" [(ngModel)]="job.workMode"><option *ngFor="let mode of modes">{{ mode }}</option></select>
+      </app-field>
+    </div>
+    <app-field label="Description" missing="Please describe the job" [hint]="(longest.description - job.description.length) + ' characters left'">
+      <textarea appGrow class="input" name="description" rows="6" [(ngModel)]="job.description" required [maxLength]="longest.description"></textarea>
+    </app-field>
+
+    <h2>Good to know</h2>
+    <p class="muted">All optional. Details like the pay help people decide.</p>
+    <div class="pair">
+      <app-field label="Pay"><input class="input" name="salary" [(ngModel)]="job.salary" [maxLength]="longest.line" placeholder="$80k to $120k" autocomplete="off"></app-field>
+      <app-field label="Experience"><input class="input" name="experienceRequired" [(ngModel)]="job.experienceRequired" [maxLength]="longest.line" placeholder="2 years or more" autocomplete="off"></app-field>
+      <app-field label="Openings" wrong="Please enter 1 or more"><input class="input" type="number" min="1" step="1" inputmode="numeric" name="numberOfOpenings" [(ngModel)]="job.numberOfOpenings"></app-field>
+      <app-field label="Apply by"><input class="input" type="date" name="applicationDeadline" [(ngModel)]="job.applicationDeadline"></app-field>
+    </div>
+    <app-field label="Skills"><input class="input" name="skillsRequired" [(ngModel)]="job.skillsRequired" [maxLength]="longest.skills" placeholder="Java, Spring Boot, Angular" autocomplete="off"></app-field>
+
+    <div role="alert"><p class="notice is-bad" *ngIf="problem"><app-icon name="alert" [size]="22"></app-icon>{{ problem }}</p></div>
+    <div class="actions">
+      <button type="submit" class="btn btn-primary btn-lg" [class.is-busy]="sending" [disabled]="sending"><span class="spinner" *ngIf="sending"></span>{{ sending ? 'Publishing' : 'Publish job' }}</button>
+      <a class="btn btn-quiet btn-lg" routerLink="/recruiter/dashboard">Cancel</a>
+    </div>
+  </form>
 </div>

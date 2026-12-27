@@ -1,1 +1,13 @@
- .recruiter-shell{padding:100px 0 40px}.metric-card{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}.action-card{border-radius:14px}.muted{color:#666}.pill{display:inline-block;border-radius:999px;padding:4px 10px;background:#eef3f8;font-size:12px;margin-right:6px}.form-card{border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)} 
+h1 { margin-bottom: 24px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 28px clamp(20px, 4vw, 36px); border-radius: 24px; }
+.stats > div { display: flex; flex-direction: column; justify-content: space-between; }
+dt { color: var(--on-night-muted); font-size: 15px; line-height: 1.35; }
+dd { margin-top: 8px; color: var(--gold); font-size: 44px; font-weight: 700; line-height: 1; letter-spacing: -.03em; }
+
+.option { flex-wrap: wrap; gap: 8px 32px; width: auto; margin: 4px -16px 0; }
+.option-text { flex: 1 1 260px; }
+.tag { margin-left: 10px; vertical-align: 1px; }
+/* One bar for each job, all from the same line, with the number at its end */
+.meter { flex: 1 1 260px; display: flex; align-items: center; min-height: 36px; border-left: 1px solid var(--edge-strong); }
+.bar { flex: none; width: calc((100% - 48px) * var(--share)); height: 12px; border-radius: 0 4px 4px 0; background: var(--gold-deep); }
+.number { padding-left: 10px; font-size: 17px; font-weight: 700; }

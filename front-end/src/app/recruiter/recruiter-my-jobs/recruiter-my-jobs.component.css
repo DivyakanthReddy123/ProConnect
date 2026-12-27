@@ -1,1 +1,12 @@
- .recruiter-shell{padding:100px 0 40px}.metric-card{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}.action-card{border-radius:14px}.muted{color:#666}.pill{display:inline-block;border-radius:999px;padding:4px 10px;background:#eef3f8;font-size:12px;margin-right:6px}.form-card{border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)} 
+article { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.about { flex: 1 1 380px; min-width: 0; }
+h2 { overflow-wrap: anywhere; }
+.brief {
+  display: -webkit-box; margin: 8px 0 12px; overflow: hidden; -webkit-line-clamp: 2;
+  /* autoprefixer: ignore next */
+  -webkit-box-orient: vertical;
+}
+.tag { margin-right: 10px; }
+.actions { gap: 8px; }
+app-dialog .actions { margin-top: 22px; }
+.delete { background: var(--danger); color: var(--paper); }

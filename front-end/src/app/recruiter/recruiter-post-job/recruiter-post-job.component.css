@@ -1,1 +1,4 @@
- .recruiter-shell{padding:100px 0 40px}.metric-card{border:0;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)}.action-card{border-radius:14px}.muted{color:#666}.pill{display:inline-block;border-radius:999px;padding:4px 10px;background:#eef3f8;font-size:12px;margin-right:6px}.form-card{border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,.08)} 
+form { margin-top: 26px; }
+h2 { margin-top: 34px; }
+h2 + p { margin: 2px 0 18px; }
+.actions { margin-top: 8px; }

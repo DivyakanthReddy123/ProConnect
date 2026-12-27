@@ -1,17 +1,16 @@
-<div class="container recruiter-shell">
-  <div class="mb-4"><h1>Applicants</h1><p class="muted">Review candidates who applied for this job.</p></div>
-  <div *ngIf="applicants.length === 0" class="card p-4 text-center text-muted">No applicants yet.</div>
-  <div *ngFor="let candidate of applicants" class="card action-card p-4 mb-3">
-    <div class="d-flex justify-content-between align-items-center">
-      <div>
-        <h3>{{candidate.name}} {{candidate.surname}}</h3>
-        <p class="muted mb-1">{{candidate.currentJob || 'Candidate'}} · {{candidate.currentCompany || 'Company not added'}} · {{candidate.city || 'Location not added'}}</p>
-        <span class="pill" *ngIf="candidate.skills && candidate.skills.length">Skills added</span>
-      </div>
-      <div>
-        <button class="btn btn-outline-primary me-2" [routerLink]="['/users', candidate.id]">View Profile</button>
-        <button class="btn btn-primary" [routerLink]="['/messaging', candidate.id]">Message</button>
-      </div>
-    </div>
-  </div>
+<div class="page" *ngIf="{ me: account.me$ | async } as shown">
+  <app-recruiter-tabs></app-recruiter-tabs>
+  <h1>Applicants</h1>
+  <p class="muted" *ngIf="shown.me && job(shown.me) as job">For <a routerLink="/jobs" [queryParams]="{ job: jobId }">{{ job.title }}</a></p>
+
+  <app-person class="rise" *ngFor="let person of people; trackBy: byId" [person]="person" [note]="skills(person)">
+    <a class="btn btn-line wide-only" [routerLink]="['/users', person.id]" [attr.aria-label]="'View the profile of ' + (person | fullName)">View profile</a>
+    <app-connect [person]="person"></app-connect>
+  </app-person>
+
+  <app-skeleton *ngIf="!people && !failed" [rows]="4"></app-skeleton>
+  <app-empty-state *ngIf="failed" heading="The applicants didn’t load" text="Please check your connection and try again.">
+    <button type="button" class="btn btn-line" (click)="load()">Try again</button>
+  </app-empty-state>
+  <app-empty-state *ngIf="people && !people.length" heading="No applicants yet" text="They show up here as soon as someone applies."></app-empty-state>
 </div>

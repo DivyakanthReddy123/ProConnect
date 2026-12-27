@@ -1,19 +1,27 @@
-<div class="container recruiter-shell">
-  <div class="card form-card p-4">
-    <h1>Company / Recruiter Profile</h1>
-    <p class="muted">These details are shown on your job posts and recruiter workspace.</p>
-    <div *ngIf="saved" class="alert alert-success">Profile updated successfully.</div>
-    <form #profileForm="ngForm" (ngSubmit)="save()">
-      <div class="row">
-        <div class="col-md-6 mb-3"><label>Recruiter designation</label><input class="form-control" name="currentJob" [(ngModel)]="user.currentJob"></div>
-        <div class="col-md-6 mb-3"><label>Company name</label><input class="form-control" name="currentCompany" [(ngModel)]="user.currentCompany"></div>
-        <div class="col-md-6 mb-3"><label>Company location</label><input class="form-control" name="city" [(ngModel)]="user.city"></div>
-        <div class="col-md-6 mb-3"><label>Company website</label><input class="form-control" name="website" [(ngModel)]="user.website"></div>
-        <div class="col-md-6 mb-3"><label>Professional profile / company page</label><input class="form-control" name="twitter" [(ngModel)]="user.twitter"></div>
-        <div class="col-md-6 mb-3"><label>Hiring domain / industry</label><input class="form-control" name="github" [(ngModel)]="user.github"></div>
-      </div>
-      <button class="btn btn-primary" type="submit">Save Profile</button>
-      <button class="btn btn-outline-secondary ms-2" type="button" routerLink="/recruiter/dashboard">Back</button>
-    </form>
-  </div>
+<div class="page page-narrow">
+  <app-recruiter-tabs></app-recruiter-tabs>
+  <h1>Company profile</h1>
+  <p class="muted">People see this on your jobs and on <a [routerLink]="['/users', account.id]">your profile</a>.</p>
+
+  <form class="rise" *ngIf="ready; else waiting" (ngSubmit)="save()" novalidate>
+    <div class="pair">
+      <app-field label="Company"><input class="input" name="currentCompany" [(ngModel)]="details.currentCompany" [maxLength]="longest" autocomplete="organization"></app-field>
+      <app-field label="Your job title"><input class="input" name="currentJob" [(ngModel)]="details.currentJob" [maxLength]="longest" autocomplete="organization-title"></app-field>
+      <app-field label="City"><input class="input" name="city" [(ngModel)]="details.city" [maxLength]="longest" autocomplete="address-level2"></app-field>
+      <app-field label="Industry"><input class="input" name="industry" [(ngModel)]="details.github" [maxLength]="longest" placeholder="Health care" autocomplete="off"></app-field>
+    </div>
+    <app-field label="Website"><input class="input" name="website" [(ngModel)]="details.website" [maxLength]="longest" placeholder="https://" autocomplete="url"></app-field>
+    <app-field label="Company page"><input class="input" name="companyPage" [(ngModel)]="details.twitter" [maxLength]="longest" placeholder="https://" autocomplete="off"></app-field>
+
+    <div role="alert"><p class="notice is-bad" *ngIf="problem"><app-icon name="alert" [size]="22"></app-icon>{{ problem }}</p></div>
+    <button type="submit" class="btn btn-primary btn-lg" [class.is-busy]="saving" [disabled]="saving"><span class="spinner" *ngIf="saving"></span>{{ saving ? 'Saving' : 'Save' }}</button>
+  </form>
+  <ng-template #waiting>
+    <app-skeleton *ngIf="!failed; else broken" [rows]="4"></app-skeleton>
+    <ng-template #broken>
+      <app-empty-state heading="Your details didn’t load" text="Please check your connection and try again.">
+        <button type="button" class="btn btn-line" (click)="load()">Try again</button>
+      </app-empty-state>
+    </ng-template>
+  </ng-template>
 </div>

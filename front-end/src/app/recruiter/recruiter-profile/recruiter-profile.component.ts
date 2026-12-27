@@ -1,26 +1,56 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
-import { AuthenticationService } from '../../authentication.service';
+import { take } from 'rxjs/operators';
+import { AccountService } from '../../services/account.service';
 import { UserService } from '../../services/user.service';
-import { User } from '../../model/user';
-import { UserDetails } from '../../model/user-details';
+import { problemWith } from '../../shared/forms';
+import { ToastService } from '../../shared/toast/toast.service';
 
-@Component({ selector: 'app-recruiter-profile', templateUrl: './recruiter-profile.component.html', styleUrls: ['./recruiter-profile.component.css'] })
+/** The company details people see on a recruiter's profile and jobs. */
+@Component({
+  selector: 'app-recruiter-profile',
+  templateUrl: './recruiter-profile.component.html',
+  styleUrls: ['./recruiter-profile.component.css']
+})
 export class RecruiterProfileComponent implements OnInit {
-  user: User = new User();
-  userDetails: UserDetails;
-  saved = false;
+  readonly longest = 255;
+  /** For recruiters the server keeps the company page under "twitter" and the industry under "github". */
+  details = { currentJob: '', currentCompany: '', city: '', website: '', twitter: '', github: '' };
+  ready = false;
+  failed = false;
+  saving = false;
+  problem = '';
 
-  constructor(private authService: AuthenticationService, private userService: UserService, private router: Router) {}
+  constructor(public account: AccountService, private users: UserService, private toast: ToastService) {}
 
   ngOnInit(): void {
-    this.authService.getLoggedInUser().subscribe(userDetails => this.userDetails = userDetails);
-    if (!this.userDetails) { this.router.navigate(['/login']); return; }
-    this.userService.getUser(this.userDetails.id.toString()).subscribe(user => Object.assign(this.user, user));
+    this.load();
+  }
+
+  load(): void {
+    this.failed = false;
+    this.account.load().pipe(take(1)).subscribe((me) => {
+      Object.keys(this.details).forEach((name) => this.details[name] = me[name] || '');
+      this.ready = true;
+    }, () => this.failed = true);
   }
 
   save(): void {
-    this.user.id = this.userDetails.id;
-    this.userService.editUserJob(this.user).subscribe(() => this.saved = true);
+    if (this.saving) {
+      return;
+    }
+    const details = { ...this.details };
+    this.problem = '';
+    this.saving = true;
+    this.users.editUserJob({ id: this.account.id, ...details }).subscribe(
+      () => {
+        this.saving = false;
+        this.account.update(details);
+        this.toast.success('Company profile saved');
+      },
+      (error) => {
+        this.saving = false;
+        this.problem = problemWith(error, 'This wasn’t saved. Please try again.');
+      }
+    );
   }
 }

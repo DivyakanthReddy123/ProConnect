@@ -7,11 +7,6 @@ import { FeedComponent } from './feed/feed.component';
 import { NetworkComponent } from './network/network.component';
 import { NotificationsComponent } from './notifications/notifications.component';
 import { UsersettingsComponent } from './usersettings/usersettings.component';
-import { RecruiterApplicantsComponent } from './recruiter/recruiter-applicants/recruiter-applicants.component';
-import { RecruiterDashboardComponent } from './recruiter/recruiter-dashboard/recruiter-dashboard.component';
-import { RecruiterMyJobsComponent } from './recruiter/recruiter-my-jobs/recruiter-my-jobs.component';
-import { RecruiterPostJobComponent } from './recruiter/recruiter-post-job/recruiter-post-job.component';
-import { RecruiterProfileComponent } from './recruiter/recruiter-profile/recruiter-profile.component';
 import { AdminComponent } from './admin/admin.component';
 
 const routes: Routes = [
@@ -25,11 +20,7 @@ const routes: Routes = [
   { path: 'notifications', component: NotificationsComponent, data: { title: 'Notifications' } },
   { path: 'users', loadChildren: () => import('./user-details/user-details.module').then((area) => area.UserDetailsModule) },
   { path: 'settings', component: UsersettingsComponent, data: { title: 'Settings' } },
-  { path: 'recruiter/dashboard', component: RecruiterDashboardComponent, data: { title: 'Recruiting' } },
-  { path: 'recruiter/post-job', component: RecruiterPostJobComponent, data: { title: 'Post a job' } },
-  { path: 'recruiter/jobs', component: RecruiterMyJobsComponent, data: { title: 'My jobs' } },
-  { path: 'recruiter/jobs/:jobId/applicants', component: RecruiterApplicantsComponent, data: { title: 'Applicants' } },
-  { path: 'recruiter/profile', component: RecruiterProfileComponent, data: { title: 'Company profile' } },
+  { path: 'recruiter', loadChildren: () => import('./recruiter/recruiter.module').then((area) => area.RecruiterModule) },
   { path: 'admin', component: AdminComponent, data: { title: 'Users' } }
 ];
 

@@ -1,22 +1,36 @@
-<div class="container recruiter-shell">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div><h1>My Posted Jobs</h1><p class="muted">Manage jobs created by you.</p></div>
-    <button class="btn btn-primary" routerLink="/recruiter/post-job">Post New Job</button>
-  </div>
-  <div *ngIf="jobs.length === 0" class="card p-4 text-center text-muted">No jobs posted yet.</div>
-  <div *ngFor="let job of jobs" class="card action-card p-4 mb-3">
-    <div class="d-flex justify-content-between">
-      <div>
-        <h3>{{job.title}}</h3>
-        <p class="muted mb-1">{{job.companyName}} · {{job.location}} · {{job.jobType}} · {{job.workMode}}</p>
-        <span class="pill">{{job.status || 'ACTIVE'}}</span><span class="pill">{{job.usersApplied?.length || 0}} applicants</span>
-      </div>
-      <div>
-        <button class="btn btn-sm btn-outline-primary me-2" [routerLink]="['/recruiter/jobs', job.id, 'applicants']">Applicants</button>
-        <button class="btn btn-sm btn-outline-warning me-2" (click)="closeJob(job)">Close</button>
-        <button class="btn btn-sm btn-outline-danger" (click)="deleteJob(job)">Delete</button>
-      </div>
+<div class="page">
+  <app-recruiter-tabs></app-recruiter-tabs>
+  <h1>My jobs</h1>
+
+  <article class="rise" *ngFor="let job of jobs; trackBy: byId" [attr.aria-label]="job.title">
+    <div class="about">
+      <h2><a class="plain-link" routerLink="/jobs" [queryParams]="{ job: job.id }">{{ job.title }}</a></h2>
+      <p class="muted">{{ about(job) }}</p>
+      <p class="brief muted">{{ job.description }}</p>
+      <p class="muted small"><span class="tag" [class.is-off]="!open(job)">{{ open(job) ? 'Open' : 'Closed' }}</span>Posted {{ job.timestamp | ago: 'long' }}</p>
     </div>
-    <p class="mt-3 mb-0">{{job.description}}</p>
-  </div>
+    <div class="actions">
+      <a class="btn btn-soft" [routerLink]="['/recruiter/jobs', job.id, 'applicants']" [attr.aria-label]="applicants(job) + ' for ' + job.title"><app-icon name="network"></app-icon>{{ applicants(job) }}</a>
+      <button type="button" class="btn btn-line" [disabled]="busy === job" [attr.aria-label]="(open(job) ? 'Close ' : 'Reopen ') + job.title" (click)="turn(job)">{{ open(job) ? 'Close' : 'Reopen' }}</button>
+      <button type="button" class="btn btn-danger btn-round" [disabled]="busy === job" [attr.aria-label]="'Delete ' + job.title" (click)="ask(job)"><app-icon name="trash"></app-icon></button>
+    </div>
+  </article>
+
+  <app-skeleton *ngIf="!jobs && !failed" [rows]="4"></app-skeleton>
+  <app-empty-state *ngIf="failed" heading="Your jobs didn’t load" text="Please check your connection and try again.">
+    <button type="button" class="btn btn-line" (click)="load()">Try again</button>
+  </app-empty-state>
+  <app-empty-state *ngIf="jobs && !jobs.length" heading="No jobs here yet" text="Your job posts show up here with everyone who applied.">
+    <a class="btn btn-primary" routerLink="/recruiter/post-job">Post your first job</a>
+  </app-empty-state>
 </div>
+
+<app-dialog #sure heading="Delete this job?" (closed)="leaving = null">
+  <ng-container *ngIf="leaving">
+    <p>“{{ leaving.title }}” and its list of {{ applicants(leaving) }} will be gone for good. Close the job if you only want to stop new applications.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-lg delete" [disabled]="busy" (click)="remove()"><span class="spinner" *ngIf="busy"></span>Delete job</button>
+      <button type="button" class="btn btn-quiet btn-lg" (click)="sure.close()">Keep it</button>
+    </div>
+  </ng-container>
+</app-dialog>

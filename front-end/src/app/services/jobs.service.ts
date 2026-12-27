@@ -33,10 +33,6 @@ export class JobsService {
     return this.http.put<string>(`${this.baseUrl}/in/${userId}/jobs/make-application/${jobId}`, {});
   }
 
-  getRecruiterDashboard(userId: number): Observable<any> {
-    return this.http.get<any>(`${this.baseUrl}/in/${userId}/recruiter/dashboard`);
-  }
-
   getRecruiterJobs(userId: number): Observable<Job[]> {
     return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/recruiter/jobs`)
       .pipe(map((jobs) => jobs.map(lightJob)));

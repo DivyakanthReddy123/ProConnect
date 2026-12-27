@@ -1,37 +1,58 @@
 import { Component, OnInit } from '@angular/core';
+import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
-import { AuthenticationService } from '../../authentication.service';
-import { JobsService } from '../../services/jobs.service';
-import { UserService } from '../../services/user.service';
+import { take } from 'rxjs/operators';
 import { Job } from '../../model/job';
-import { User } from '../../model/user';
-import { UserDetails } from '../../model/user-details';
+import { AccountService } from '../../services/account.service';
+import { JobsService } from '../../services/jobs.service';
+import { focusFirstProblem, problemWith } from '../../shared/forms';
+import { ToastService } from '../../shared/toast/toast.service';
 
-@Component({ selector: 'app-recruiter-post-job', templateUrl: './recruiter-post-job.component.html', styleUrls: ['./recruiter-post-job.component.css'] })
+@Component({
+  selector: 'app-recruiter-post-job',
+  templateUrl: './recruiter-post-job.component.html',
+  styleUrls: ['./recruiter-post-job.component.css']
+})
 export class RecruiterPostJobComponent implements OnInit {
-  job: Job = new Job();
-  user: User = new User();
-  userDetails: UserDetails;
-  submitted = false;
+  readonly types = ['Full-time', 'Internship', 'Part-time', 'Contract'];
+  readonly modes = ['Remote', 'Hybrid', 'Onsite'];
+  /** The most the server keeps in one line, in the list of skills and in the description. */
+  readonly longest = { line: 255, skills: 1000, description: 1500 };
+  job = new Job();
+  sending = false;
+  problem = '';
 
-  constructor(private authService: AuthenticationService, private jobsService: JobsService, private userService: UserService, private router: Router) {}
+  constructor(private account: AccountService, private api: JobsService, private router: Router, private toast: ToastService) {}
 
   ngOnInit(): void {
-    this.authService.getLoggedInUser().subscribe(userDetails => this.userDetails = userDetails);
-    if (!this.userDetails) { this.router.navigate(['/login']); return; }
     this.job.jobType = 'Full-time';
     this.job.workMode = 'Hybrid';
     this.job.status = 'ACTIVE';
-    this.userService.getUser(this.userDetails.id.toString()).subscribe(user => {
-      Object.assign(this.user, user);
-      this.job.companyName = this.user.currentCompany;
-      this.job.location = this.user.city;
+    this.job.description = '';
+    this.account.me$.pipe(take(1)).subscribe((me) => {
+      this.job.companyName = this.job.companyName || me.currentCompany;
+      this.job.location = this.job.location || me.city;
     });
   }
 
-  submit(form): void {
-    this.submitted = true;
-    if (!form.form.valid) { return; }
-    this.jobsService.addJob(this.job, this.userDetails.id).subscribe(() => this.router.navigate(['/recruiter/jobs']));
+  publish(form: NgForm, submit: Event): void {
+    this.problem = '';
+    if (form.invalid || this.sending) {
+      focusFirstProblem(submit);
+      return;
+    }
+    this.sending = true;
+    this.api.addJob(this.job, this.account.id).subscribe(
+      () => {
+        this.toast.success('Job published');
+        // The new job is part of the member's own record too
+        this.account.refresh().subscribe({ error: () => null });
+        this.router.navigate(['/recruiter/jobs']);
+      },
+      (error) => {
+        this.sending = false;
+        this.problem = problemWith(error, 'Your job wasn’t published. Please try again.');
+      }
+    );
   }
 }
