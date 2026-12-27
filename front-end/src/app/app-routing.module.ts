@@ -7,7 +7,6 @@ import { FeedComponent } from './feed/feed.component';
 import { NetworkComponent } from './network/network.component';
 import { NotificationsComponent } from './notifications/notifications.component';
 import { UsersettingsComponent } from './usersettings/usersettings.component';
-import { AdminComponent } from './admin/admin.component';
 
 const routes: Routes = [
   { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -21,7 +20,7 @@ const routes: Routes = [
   { path: 'users', loadChildren: () => import('./user-details/user-details.module').then((area) => area.UserDetailsModule) },
   { path: 'settings', component: UsersettingsComponent, data: { title: 'Settings' } },
   { path: 'recruiter', loadChildren: () => import('./recruiter/recruiter.module').then((area) => area.RecruiterModule) },
-  { path: 'admin', component: AdminComponent, data: { title: 'Users' } }
+  { path: 'admin', loadChildren: () => import('./admin/admin.module').then((area) => area.AdminModule) }
 ];
 
 @NgModule({

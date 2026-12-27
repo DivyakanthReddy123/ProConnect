@@ -32,13 +32,9 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import { NgbModule } from '@ng-bootstrap/ng-bootstrap';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { NgxPaginationModule } from 'ngx-pagination';
-import { AdminComponent } from './admin/admin.component';
-import { AdminNavComponent } from './admin/admin-nav/admin-nav.component';
 
 @NgModule({
   declarations: [
-    AdminComponent,
-    AdminNavComponent,
     AppComponent,
     CreatePostComponent,
     FeedComponent,

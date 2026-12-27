@@ -1,19 +1,9 @@
-.more-btn:focus,.more-btn:active  {
-    outline: none !important;
-    box-shadow: none !important;
-    border-color: none;
-}
-
-.container{
-    font-family: sans-serif;
-}
-
-.btn-download{
-    color: white;
-    border-color: var(--primary);
-    background-color: var(--primary);
-}
-
-.btn-download:hover{
-    background-color: var(--primary-hover);
-}
+.everyone { display: flex; align-items: center; border-bottom: 1px solid var(--line); font-weight: 600; cursor: pointer; }
+.line { display: flex; align-items: center; }
+.line app-person { flex: 1; min-width: 0; }
+.line.is-fixed { padding-left: 34px; }
+/* The box is small, the space that reacts to it is not */
+.tick { flex: none; display: grid; place-items: center; width: 46px; min-height: 48px; margin-left: -12px; cursor: pointer; }
+input { width: 22px; height: 22px; margin: 0; accent-color: var(--button); cursor: pointer; }
+.more { margin-top: 24px; }
+@media (max-width: 560px) { .actions app-icon { display: none; } }

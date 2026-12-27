@@ -1,113 +1,101 @@
 import { Component, OnInit } from '@angular/core';
-import {User} from '../model/user';
+import { Router } from '@angular/router';
+import { User } from '../model/user';
+import { AccountService } from '../services/account.service';
 import { AdminService } from '../services/admin.service';
-import {AuthenticationService} from '../authentication.service';
-import { DomSanitizer } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
-import { UserDetails } from '../model/user-details';
-import * as JsonToXML from 'js2xmlparser';
+import { fullName } from '../shared/people';
+import { ToastService } from '../shared/toast/toast.service';
 
+const AT_ONCE = 12;
+
+const isAdmin = (user: User): boolean => (user.roles || []).some((role) => role.name === 'ADMIN');
+
+/** Everyone on ProConnect. Administrators can pick people here and download their records. */
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
 export class AdminComponent implements OnInit {
+  readonly isAdmin = isAdmin;
+  people: User[] = null;
+  /** The people who can be picked: everyone but the administrators. */
+  members: User[] = [];
+  /** The people to download, in the order they were picked. */
+  readonly picked = new Set<User>();
+  shown = AT_ONCE;
+  failed = false;
+  /** Someone asked for a download before picking anyone. */
+  tooEarly = false;
 
-  users: User[] = new Array<User>();
-  paginationLimit:number; 
-  startPage : number;
-  usersToExtract: User[] = new Array<User>();
-  downloadAttempt: boolean;
-
-  constructor(
-    private adminService: AdminService,
-    private authService: AuthenticationService,
-    private router: Router,
-    private domSanitizer: DomSanitizer,   
-    ){}
+  constructor(private account: AccountService, private api: AdminService, private router: Router, private toast: ToastService) {}
 
   ngOnInit(): void {
-    this.getUsers();
-    this.startPage = 0;
-    this.paginationLimit = 12;
-    this.downloadAttempt = false;
-    this.adminService.getUsers().subscribe(
-      users => this.users = users
+    if (this.account.hasRole('ADMIN')) {
+      this.load();
+    } else {
+      this.router.navigate([this.account.startPage]);
+    }
+  }
+
+  load(): void {
+    this.failed = false;
+    this.api.getUsers().subscribe(
+      (people) => {
+        this.people = people.sort((a, b) => fullName(a).localeCompare(fullName(b)));
+        this.members = this.people.filter((person) => !isAdmin(person));
+      },
+      () => this.failed = true
     );
-    
   }
 
-  addToList(user: User){
-    let flag = false;
-    this.usersToExtract.forEach( (item, index) => {
-      if(item === user) {
-        this.usersToExtract.splice(index,1);
-        flag = true
-      }
-    });
-    if(flag == false)
-      this.usersToExtract.push(user);
-  }
-
-  getUsers(): void {
-    this.adminService.getUsers().subscribe(users => this.users = users);
-
-  }
-
-  logout(){
-    this.authService.logout();
-  }
-
-  displayProfilePhoto(user: User): any{
-    if(user.profilePicture) {
-      if (user.profilePicture.type === 'image/png')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/png;base64,' + user.profilePicture.bytes);
-      else if (user.profilePicture.type === 'image/jpeg')
-        return this.domSanitizer.bypassSecurityTrustUrl('data:image/jpeg;base64,' + user.profilePicture.bytes);
+  pick(person: User): void {
+    if (!this.picked.delete(person)) {
+      this.picked.add(person);
     }
-    return null;
+    this.tooEarly = false;
   }
 
-  goToProfile(user: User) {
-    this.router.navigate(['/users/' + user.id.toString()]).then(() => {
-      location.reload();
-    });   
-  }
-
-  isAdmin(user: User){
-    for (let role of user.roles){
-      if(role.name == 'ADMIN')
-        return true;
+  pickEveryone(everyone: boolean): void {
+    this.picked.clear();
+    if (everyone) {
+      this.members.forEach((person) => this.picked.add(person));
     }
-    return false;
+    this.tooEarly = false;
   }
 
-  showMoreItems(){
-    this.paginationLimit = Number(this.paginationLimit) + 4;        
+  showMore(): void {
+    this.shown += AT_ONCE;
   }
 
-  downloadUSers(type: string, element){   
-
-    this.downloadAttempt = true;
-    if(this.usersToExtract.length != 0){
-
-      if(type == 'xml'){
-        var JSONfile = JSON.stringify(this.usersToExtract);
-        JSONfile = JSON.parse(JSONfile)
-        var js2xmlparser = require("js2xmlparser");
-        let XMLfile = js2xmlparser.parse("user",JSONfile);
-            
-        element.setAttribute('href', 'data:text/' + type + ';charset=UTF-8,' + XMLfile);  
-      
-        element.setAttribute('download', 'users.' + type);
-        element.click();
-      }else{
-        element.setAttribute('href', 'data:text/' + type + ';charset=UTF-8,' + encodeURIComponent(JSON.stringify(this.usersToExtract)));
-        element.setAttribute('download', 'users.' + type);
-        element.click();
-      }
+  async download(type: 'json' | 'xml'): Promise<void> {
+    this.tooEarly = !this.picked.size;
+    if (this.tooEarly) {
+      return;
+    }
+    try {
+      const records = JSON.stringify(Array.from(this.picked));
+      saveAs(type, type === 'xml' ? await toXml(records) : records);
+    } catch {
+      this.toast.error('The download didn’t start. Please try again.');
     }
   }
 
+  byId(_: number, person: User): number {
+    return person.id;
+  }
+}
+
+/** The code for XML is only loaded when someone asks for it. */
+async function toXml(records: string): Promise<string> {
+  const { parse } = await import('js2xmlparser');
+  return parse('user', JSON.parse(records));
+}
+
+function saveAs(type: string, text: string): void {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type: `application/${type}` }));
+  link.download = `users.${type}`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
