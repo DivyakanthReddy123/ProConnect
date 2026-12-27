@@ -18,9 +18,10 @@
 }
 .btn:active { transform: scale(.97); }
 .btn:disabled { cursor: not-allowed; opacity: .45; }
-.btn.is-busy { background: var(--button-busy); opacity: 1; cursor: progress; }
+.btn.is-busy { opacity: 1; cursor: progress; }
 
 .btn-primary { background: var(--button); color: var(--on-button); }
+.btn-primary.is-busy { background: var(--button-busy); }
 .btn-soft { background: var(--soft); color: var(--on-soft); }
 .btn-line { background: var(--paper); border-color: var(--edge-strong); color: var(--ink); }
 .btn-quiet { background: none; color: var(--muted); }
