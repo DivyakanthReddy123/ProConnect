@@ -63,6 +63,7 @@ class OlderDatabaseTest extends ApiTest {
             assertEquals(count("connection where user_following_id = ?", id), me.get("usersFollowing").size());
             assertEquals(count("skills_and_experience where user_sk_id = ?", id), me.get("skills").size());
             assertEquals(count("chat_users where users_id = ?", id), person.get("/in/{me}/chats").body().size());
+            assertEquals(0, person.get("/in/{me}/unread").body().get("messages").asInt(), "What was written before the update is not new");
             person.put("/in/{me}/profile/new-info", body("type", "SKILL", "description", "Something new", "isPublic", 1)).body();
         }
     }
@@ -81,6 +82,8 @@ class OlderDatabaseTest extends ApiTest {
                 .replaceAll("(?s)/\\*.*?\\*/;?", "")
                 .replaceAll("(?m)^(--|CREATE DATABASE|USE |LOCK |UNLOCK ).*$", "")
                 .replaceAll(" COLLATE=\\w+", "")
+                // The numbers for new entries used to come from somewhere else
+                .replaceAll("(CREATE TABLE `skills_and_experience` \\(\\s+`id` bigint NOT NULL) AUTO_INCREMENT", "$1")
                 .replaceAll("_binary '\\\\0'", "FALSE").replaceAll("_binary '[^']*'", "TRUE")
                 .replace("\\'", "''").replace("\\n", "\n").replace("\\r", "")
                 .trim().split(";\\s*\\n");
