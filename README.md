@@ -48,6 +48,8 @@ You need Java 11, MySQL 8, and Node.js 16 with npm.
 
 Sign in as the administrator from your settings, or create an account.
 
+__Emails and text messages__ are off until you [switch them on](SMS_EMAIL_NOTIFICATION_SETUP.md). They tell people about connection requests and new jobs, and an email brings the link for a forgotten password.
+
 __Tests:__ `./mvnw test` in `back-end/linkedin-clone` and `npm test` in `front-end`. They need no database and no settings.
 
 ## Updating from an older version

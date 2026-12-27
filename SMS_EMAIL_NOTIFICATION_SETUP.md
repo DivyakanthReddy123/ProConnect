@@ -1,24 +1,16 @@
 # SMS and Email Notification Setup
 
-This update adds external email/SMS delivery for two app events:
+ProConnect can send emails and text messages about three things:
 
-1. A user sends a connection request.
-2. A recruiter posts a new job.
+| What happened | Email | SMS |
+| ---- | ---- | ---- |
+| Someone sent you a connection request | Yes | Yes |
+| A recruiter posted a new job | Yes, to every professional | Yes |
+| You forgot your password | Yes, with a link that works for 30 minutes | No |
 
-The app still creates the in-app notification first. External delivery is best-effort: if email/SMS fails, the app action still succeeds.
+Connection requests and new jobs show up under Notifications in the app as well. External delivery is best-effort and happens in the background: if an email or a text message fails, the app action still succeeds, and the log says what went wrong.
 
-## What changed
-
-Backend:
-- Added `NotificationDeliveryService`.
-- Added email delivery through Spring Mail.
-- Added SMS delivery through Twilio REST API.
-- Added `JOB_POST` notification type.
-- When a recruiter posts a job, professional users receive an in-app job alert and optional email/SMS.
-- When a connection request is sent, the receiver gets optional email/SMS.
-
-Frontend:
-- Notifications page now has a `Job alerts` section for new job-post notifications.
+The code is in the `delivery` package of the back end. `DeliveryService` hands each `Letter` to `EmailSender`, which uses Spring Mail, and to `TextMessageSender`, which uses the Twilio REST API.
 
 ## Enable email
 
@@ -59,4 +51,12 @@ app.notifications.email.enabled=false
 app.notifications.sms.enabled=false
 ```
 
-So the app runs normally without provider credentials.
+So the app runs normally without provider credentials. Only the link for a forgotten password needs email, and the page says so while email is off.
+
+## Try it without a mail server
+
+While email is off, this line in `application.properties` writes every email to the log of the back end instead, with the link for a new password in it. Use it on your own computer only.
+
+```properties
+logging.level.com.linkedin.linkedinclone.delivery=debug
+```
