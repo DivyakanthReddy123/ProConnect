@@ -5,13 +5,14 @@ import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { User } from '../model/user';
 import { lightJob, lightProfile } from '../shared/light';
+import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class JobsService {
 
-  private baseUrl = 'https://localhost:8443';
+  private baseUrl = environment.apiUrl;
 
   constructor(private http: HttpClient) {}
 

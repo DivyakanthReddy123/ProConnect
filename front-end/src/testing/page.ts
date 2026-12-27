@@ -8,13 +8,14 @@ import { User } from '../app/model/user';
 import { AccountService } from '../app/services/account.service';
 import { SharedModule } from '../app/shared/shared.module';
 import { ToastService } from '../app/shared/toast/toast.service';
+import { environment } from '../environments/environment';
 
 /*
  * Lets a spec use a page the way people do: open an address, fill in a field by its label, press a button by its name.
  * The server is not there, so a spec answers for it.
  */
 
-const SERVER = 'https://localhost:8443';
+const SERVER = environment.apiUrl;
 
 @Component({ template: '<router-outlet></router-outlet>' })
 class WindowComponent {}
