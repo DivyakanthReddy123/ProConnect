@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.util.StreamUtils;
 
@@ -19,7 +20,10 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-/** Starts on a database from an earlier version, which is what schema.sql and data.sql make: five people with posts, jobs and messages. */
+/**
+ * Starts on a database from an earlier version: what schema.sql and data.sql make, five people with posts, jobs and messages,
+ * and the administrator who used to come with it.
+ */
 @TestPropertySource(properties = {"spring.datasource.url=" + OlderDatabaseTest.ADDRESS, "spring.jpa.hibernate.ddl-auto=update"})
 class OlderDatabaseTest extends ApiTest {
 
@@ -38,6 +42,9 @@ class OlderDatabaseTest extends ApiTest {
                 database.execute(statement);
             }
         }
+        database.update("insert into `user` (id, name, surname, email, password) values (1, 'admin', 'admin', 'admin@mail.com', ?)",
+                new BCryptPasswordEncoder().encode(PASSWORD));
+        database.update("insert into user_roles (users_id, roles_id) values (1, 1), (1, 2)");
         before = columns(database);
     }
 
@@ -66,6 +73,17 @@ class OlderDatabaseTest extends ApiTest {
             assertEquals(0, person.get("/in/{me}/unread").body().get("messages").asInt(), "What was written before the update is not new");
             person.put("/in/{me}/profile/new-info", body("type", "SKILL", "description", "Something new", "isPublic", 1)).body();
         }
+    }
+
+    @Test
+    void theAdministratorEveryoneKnewAboutGetsAnotherPassword() throws Exception {
+        assertEquals(401, signIn("admin@mail.com", PASSWORD).status);
+
+        String email = known(1).email;
+        assertEquals("admin@proconnect.local", email);
+        assertEquals(401, signIn(email, PASSWORD).status);
+        assertEquals(1, count("user_roles r join role on role.id = r.roles_id where role.name = 'ADMIN' and r.users_id = ?", 1L));
+        assertEquals(6, database.queryForObject("select count(*) from `user`", Integer.class));
     }
 
     private int count(String what, Long id) {

@@ -56,7 +56,7 @@ __Tests:__ `./mvnw test` in `back-end/linkedin-clone` and `npm test` in `front-e
 
 * The HTTPS key that used to be in this repository is gone, because everyone could read it. Make your own (step 2) and copy the `server.ssl` lines from the example into your settings.
 * Set `app.jwt.secret` in your settings. Everyone has to sign in once more.
-* Change the administrator's password under Settings in the app. The old one used to be on this page.
+* Set `app.admin.email` and `app.admin.password` in your settings before you start. Everyone could read the old administrator's password on this page, so the first start replaces it with yours, or with a random one that it writes to the log once. If you gave that administrator another email address, change the password yourself under Settings.
 
 ## Sample people
 

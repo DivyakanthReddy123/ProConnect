@@ -36,6 +36,8 @@ public class AccountService {
     private static final int SHORTEST_PASSWORD = 8;
     /** What bcrypt reads of a password. It ignores the rest, so a longer one would promise more than it does. */
     private static final int LONGEST_PASSWORD = 72;
+    /** Earlier versions came with this administrator, and with a password that everyone could read. */
+    private static final String KNOWN_ADMINISTRATOR = "admin@mail.com";
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -75,13 +77,31 @@ public class AccountService {
         return userRepository.save(user);
     }
 
-    /** Someone to look after the members. Nobody can sign up for this. */
+    /** Whether nobody looks after the members yet, or only someone whose password everyone can know. */
+    @Transactional(readOnly = true)
+    public boolean needsAdministrator() {
+        return knownAdministrator().isPresent() || !userRepository.existsByRolesName(RoleType.ADMIN);
+    }
+
+    /** Someone to look after the members. Nobody can sign up for this. The administrator of an earlier version goes on under this name. */
     @Transactional
     public void addAdministrator(String email, String password) {
-        User user = new User(free(email, null), hash(password, password), "Admin", "ProConnect");
+        Optional<User> known = knownAdministrator();
+        String address = free(email, known.map(User::getId).orElse(null));
+        String hash = hash(password, password);
+        if (known.isPresent()) {
+            known.get().setUsername(address);
+            known.get().setPassword(hash);
+            return;
+        }
+        User user = new User(address, hash, "Admin", "ProConnect");
         user.getRoles().add(roleRepository.findByName(RoleType.ADMIN));
         user.getRoles().add(roleRepository.findByName(RoleType.PROFESSIONAL));
         userRepository.save(user);
+    }
+
+    private Optional<User> knownAdministrator() {
+        return userRepository.findByEmail(KNOWN_ADMINISTRATOR).filter((user) -> user.is(RoleType.ADMIN));
     }
 
     @Transactional

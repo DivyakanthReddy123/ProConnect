@@ -19,7 +19,8 @@ server.ssl.key-store-password=
 # Without it everyone has to sign in again after each restart. A new one signs everyone out.
 app.jwt.secret=
 
-# The first administrator, made when there is none yet. Without a password, a random one is written to the log once.
+# The first administrator, made when there is none yet, or in place of the one that earlier versions came with.
+# Without a password, a random one is written to the log once.
 app.admin.email=
 app.admin.password=
 
