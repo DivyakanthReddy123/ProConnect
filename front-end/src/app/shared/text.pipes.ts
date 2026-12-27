@@ -18,7 +18,8 @@ export class RoleLinePipe implements PipeTransform {
   }
 }
 
-@Pipe({ name: 'ago' })
+/** Looks at the clock every time, because "now" doesn’t stay true. */
+@Pipe({ name: 'ago', pure: false })
 export class AgoPipe implements PipeTransform {
   transform(value: When, length: 'short' | 'long' = 'short'): string {
     return ago(value, length === 'long');

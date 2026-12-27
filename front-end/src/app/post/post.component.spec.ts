@@ -27,12 +27,17 @@ class PostWithManyCommentsComponent {
   post = post(9, 'Any advice?', priya, { comments: [{ id: 22, content: 'Latest', timestamp: at(22), userMadeBy: tomas }], commentCount: 22 });
 }
 
+@Component({ template: '<app-post [post]="post"></app-post>' })
+class NewPostComponent {
+  post = post(10, 'Good morning', priya, { timestamp: new Date() });
+}
+
 describe('PostComponent', () => {
   let page: Page;
 
   beforeEach(() => {
     signIn(1, 'PROFESSIONAL');
-    setUp([], [PostComponent, FeedWithOnePostComponent, FeedFromAnAlertComponent, PostFromAFriendOfAFriendComponent, PostWithManyCommentsComponent]);
+    setUp([], [PostComponent, FeedWithOnePostComponent, FeedFromAnAlertComponent, PostFromAFriendOfAFriendComponent, PostWithManyCommentsComponent, NewPostComponent]);
   });
 
   it('shows a like at once', play(() => {
@@ -75,6 +80,13 @@ describe('PostComponent', () => {
     expect(page.texts('.said p').length).toBe(23);
     expect(page.control('Show earlier comments')).toBeUndefined();
     expect(page.control('23 comments')).toBeTruthy();
+  }));
+
+  it('keeps the time up to date', play(() => {
+    page = new Page(NewPostComponent).settle();
+    expect(page.find('header time').textContent).toBe('now');
+    page.settle(5 * 60 * 1000);
+    expect(page.find('header time').textContent).toBe('5m');
   }));
 
   it('opens them by itself when an alert leads here', play(() => {
