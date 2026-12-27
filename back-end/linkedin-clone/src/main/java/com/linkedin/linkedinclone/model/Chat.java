@@ -10,6 +10,8 @@ import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.JoinTable;
 import javax.persistence.ManyToMany;
 import javax.persistence.Table;
 import java.sql.Timestamp;
@@ -32,5 +34,6 @@ public class Chat {
     private Timestamp timestamp;
 
     @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "chat_users", joinColumns = @JoinColumn(name = "chats_id"), inverseJoinColumns = @JoinColumn(name = "users_id"))
     private Set<User> users = new HashSet<>();
 }

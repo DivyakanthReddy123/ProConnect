@@ -6,6 +6,8 @@ import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.repositories.RoleRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
+import com.linkedin.linkedinclone.security.TokenFilter;
+import com.linkedin.linkedinclone.security.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -47,6 +49,8 @@ public abstract class ApiTest {
     @Autowired
     private RoleRepository roleRepository;
     @Autowired
+    private TokenService tokenService;
+    @Autowired
     private UserRepository userRepository;
 
     protected Member professional(String name) throws Exception {
@@ -64,6 +68,11 @@ public abstract class ApiTest {
         user.getRoles().add(roleRepository.findByName(RoleType.ADMIN));
         userRepository.save(user);
         return member;
+    }
+
+    /** Someone who was in the database already, signed in without their password. */
+    protected Member known(long id) {
+        return new Member(userRepository.findWithRolesById(id).orElseThrow(AssertionError::new));
     }
 
     private Member signUp(String name, String role) throws Exception {
@@ -177,6 +186,13 @@ public abstract class ApiTest {
             this.name = name;
             this.email = reply.body().path("username").asText();
             this.token = reply.header(HttpHeaders.AUTHORIZATION);
+        }
+
+        private Member(User user) {
+            this.id = user.getId();
+            this.name = user.getName();
+            this.email = user.getUsername();
+            this.token = TokenFilter.PREFIX + tokenService.signIn(user);
         }
 
         /** "{me}" in a path stands for the id of this member. */
