@@ -1,62 +1,52 @@
 package com.linkedin.linkedinclone.controllers;
 
-import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
-import com.linkedin.linkedinclone.model.*;
-import com.linkedin.linkedinclone.repositories.ChatRepository;
-import com.linkedin.linkedinclone.repositories.MessageRepository;
-import com.linkedin.linkedinclone.repositories.RoleRepository;
-import com.linkedin.linkedinclone.repositories.UserRepository;
-import com.linkedin.linkedinclone.services.UserService;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import com.linkedin.linkedinclone.dto.ChatView;
+import com.linkedin.linkedinclone.dto.MessageView;
+import com.linkedin.linkedinclone.dto.NewText;
+import com.linkedin.linkedinclone.dto.Seen;
+import com.linkedin.linkedinclone.services.ChatService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Set;
+import javax.validation.Valid;
+import java.util.List;
 
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class ChatController {
 
-    @Autowired
-    UserService userService;
+    private final ChatService chatService;
 
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-    private final ChatRepository chatRepository;
-    private final MessageRepository messageRepository;
-
-    @CrossOrigin(origins = "*")
     @GetMapping("/in/{id}/chats")
-    public Set<Chat> getAllChats(@PathVariable Long id) {
-        System.out.println("\n\n\n");
-        User currentUser = userRepository.findById(id).orElseThrow(()->new UserNotFoundException("User with "+id+" not found"));
-        for(Chat c: currentUser.getChats())
-            System.out.println(c);
-
-        return currentUser.getChats();
+    public List<ChatView> getAllChats(@PathVariable Long id) {
+        return chatService.chatsOf(id);
     }
 
-    @CrossOrigin(origins = "*")
     @GetMapping("/in/{id}/chat/{chatId}")
-    public Chat getChat(@PathVariable Long id, @PathVariable Long chatId) {
-        User currentUser = userRepository.findById(id).orElseThrow(()->new UserNotFoundException("User with "+id+" not found"));
-        Chat chat = chatRepository.findById(chatId).orElseThrow(()->new UserNotFoundException("Chat with "+id+" not found"));
-        return chat;
+    public ChatView getChat(@PathVariable Long id, @PathVariable Long chatId) {
+        return chatService.chat(id, chatId);
     }
 
-    @CrossOrigin(origins = "*")
+    @GetMapping("/in/{id}/messages")
+    public List<MessageView> getNewMessages(@PathVariable Long id, @RequestParam Long after) {
+        return chatService.after(id, after);
+    }
+
     @PostMapping("/in/{id}/chat/{chatId}/new-message")
-    public ResponseEntity<?> newMessage(@PathVariable Long id, @PathVariable Long chatId, @RequestBody Message message) {
-        User currentUser = userRepository.findById(id).orElseThrow(()->new UserNotFoundException("User with "+id+" not found"));
-        Chat chat = chatRepository.findById(chatId).orElseThrow(()->new UserNotFoundException("Chat with "+id+" not found"));
-        message.setUserMadeBy(currentUser);
-        message.setChat(chat);
-
-        messageRepository.save(message);
-
-        return ResponseEntity.ok(message);
+    public MessageView newMessage(@PathVariable Long id, @PathVariable Long chatId, @Valid @RequestBody NewText message) {
+        return chatService.write(id, chatId, message.getContent());
     }
 
+    @PutMapping("/in/{id}/chat/{chatId}/seen")
+    public void saw(@PathVariable Long id, @PathVariable Long chatId, @Valid @RequestBody Seen seen) {
+        chatService.saw(id, chatId, seen.getUpTo());
+    }
 }
-

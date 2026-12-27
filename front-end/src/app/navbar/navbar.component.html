@@ -1,4 +1,4 @@
-<header class="side" *ngIf="{ me: account.me$ | async, unread: account.unread$ | async } as shown">
+<header class="side" *ngIf="{ me: account.me$ | async, unread: unread.counts$ | async } as shown">
   <a class="brand" [routerLink]="account.startPage"><app-logo></app-logo>ProConnect</a>
 
   <form *ngIf="!adminArea" class="find" role="search" (ngSubmit)="search(places[0])">

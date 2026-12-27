@@ -1,16 +1,30 @@
 package com.linkedin.linkedinclone.repositories;
 
-import com.linkedin.linkedinclone.model.Connection;
 import com.linkedin.linkedinclone.model.Notification;
-import com.linkedin.linkedinclone.model.User;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
-public interface NotificationRepository extends JpaRepository<Notification, Long>  {
+public interface NotificationRepository extends JpaRepository<Notification, Long> {
+
+    /** The latest first. A request that was answered has nothing more to say. */
+    @Query("select n from Notification n left join n.connection_request request "
+            + "where n.user.id = :userId and (request.id is null or request.isAccepted = false) order by n.id desc")
+    List<Notification> findLatest(@Param("userId") Long userId, Pageable howMany);
+
+    @Query("select count(n) from Notification n left join n.connection_request request "
+            + "where n.user.id = :userId and n.isShown = false and (request.id is null or request.isAccepted = false)")
+    long countUnread(@Param("userId") Long userId);
+
+    @Modifying
+    @Query("update Notification n set n.isShown = true where n.user.id = :userId and n.id <= :upTo and n.isShown = false")
+    void markSeen(@Param("userId") Long userId, @Param("upTo") Long upTo);
 
     @Query("SELECT n FROM Notification n WHERE n.connection_request.id  = :id ")
-    Optional<Notification> findByConnectionId(@PathVariable Long id);
+    Optional<Notification> findByConnectionId(@Param("id") Long id);
 }

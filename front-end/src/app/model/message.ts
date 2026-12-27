@@ -1,10 +1,7 @@
-import { Chat } from "./chat";
-import { User } from "./user";
-
-export class Message{
-    id: number;
-    content: string;
-    timestamp: Date;
-    chat: Chat;
-    userMadeBy: User;
+export class Message {
+  id: number;
+  chatId: number;
+  content: string;
+  timestamp: Date;
+  userMadeBy: { id: number };
 }

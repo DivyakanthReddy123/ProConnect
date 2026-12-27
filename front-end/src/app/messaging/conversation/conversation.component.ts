@@ -15,11 +15,6 @@ interface Run {
   messages: Message[];
 }
 
-export interface SentMessage {
-  message: Message;
-  chatId: number;
-}
-
 const PAUSE = 10 * 60 * 1000;
 
 /** One conversation: who it is with, what was said and a place to write. */
@@ -34,12 +29,12 @@ export class ConversationComponent implements OnChanges {
   @Input() chat: Chat;
   @Input() messages: Message[];
   @Input() person: User;
-  @Output() sent = new EventEmitter<SentMessage>();
+  @Output() sent = new EventEmitter<Message>();
   @Output() back = new EventEmitter<void>();
   runs: Run[] = [];
   draft = '';
   sending = false;
-  /** The message that was just sent, which moves into place. */
+  /** The message that was just sent or arrived, which moves into place. */
   latest: Message = null;
 
   @ViewChild('scroll') private scroll: ElementRef<HTMLElement>;
@@ -48,7 +43,7 @@ export class ConversationComponent implements OnChanges {
 
   constructor(private account: AccountService, private api: ChatService, private toast: ToastService) {}
 
-  ngOnChanges({ chat }: SimpleChanges): void {
+  ngOnChanges({ chat, messages }: SimpleChanges): void {
     if (chat && (!chat.previousValue || chat.previousValue.id !== this.chat.id)) {
       if (chat.previousValue) {
         this.drafts.set(chat.previousValue.id, this.draft);
@@ -56,6 +51,8 @@ export class ConversationComponent implements OnChanges {
       this.draft = this.drafts.get(this.chat.id) || '';
       this.latest = null;
       this.showNewest();
+    } else if (messages && lastId(messages.previousValue) < lastId(this.messages)) {
+      this.latest = this.messages[this.messages.length - 1];
     }
     this.runs = runsOf(this.messages, this.account.id);
   }
@@ -76,16 +73,15 @@ export class ConversationComponent implements OnChanges {
       return;
     }
     this.sending = true;
-    this.api.newMessage({ content, timestamp: new Date() }, this.account.id, chat.id).subscribe(
+    this.api.newMessage(content, this.account.id, chat.id).subscribe(
       (message) => {
         this.sending = false;
         this.drafts.delete(chat.id);
         if (chat.id === this.chat.id) {
           this.draft = '';
-          this.latest = message;
           this.showNewest();
         }
-        this.sent.emit({ message, chatId: chat.id });
+        this.sent.emit(message);
       },
       () => {
         this.sending = false;
@@ -109,6 +105,8 @@ export class ConversationComponent implements OnChanges {
     }
   }
 }
+
+const lastId = (messages: Message[]): number => messages.length ? messages[messages.length - 1].id : 0;
 
 function runsOf(messages: Message[], myId: number): Run[] {
   const runs: Run[] = [];

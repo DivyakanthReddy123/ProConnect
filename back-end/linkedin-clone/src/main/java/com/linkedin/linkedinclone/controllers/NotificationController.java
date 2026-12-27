@@ -1,56 +1,40 @@
 package com.linkedin.linkedinclone.controllers;
 
-import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
-import com.linkedin.linkedinclone.model.*;
-import com.linkedin.linkedinclone.repositories.ConnectionRepository;
-import com.linkedin.linkedinclone.repositories.NotificationRepository;
-import com.linkedin.linkedinclone.repositories.RoleRepository;
-import com.linkedin.linkedinclone.repositories.UserRepository;
-import com.linkedin.linkedinclone.services.UserService;
-import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.linkedin.linkedinclone.dto.NotificationView;
+import com.linkedin.linkedinclone.dto.Seen;
+import com.linkedin.linkedinclone.dto.UnreadView;
+import com.linkedin.linkedinclone.services.NotificationService;
+import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.HashSet;
-import java.util.Set;
-
-import static com.linkedin.linkedinclone.enumerations.NotificationType.*;
+import javax.validation.Valid;
+import java.util.List;
 
 @RestController
-@AllArgsConstructor
+@RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class NotificationController {
 
-    @Autowired
-    UserService userService;
+    private final NotificationService notificationService;
 
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
-    private final ConnectionRepository connectionRepository;
-    private final NotificationRepository notificationRepository;
-
-    @CrossOrigin(origins = "*")
-    //@PreAuthorize("hasRole('PROFESSIONAL')")
     @GetMapping("/in/{id}/notifications")
-    public Set<Notification> getNotifications(@PathVariable Long id) {
-        System.out.println("\n\n\n>GET notifications");
-        User currentUser = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        Set<Notification> notificationsActive = new HashSet<>();
-        for(Notification not: currentUser.getNotifications()){
-            System.out.println(not);
-            if(!not.getIsShown() && not.getType() == COMMENT ) {
-                notificationsActive.add(not);
-            } else if (!not.getIsShown() && not.getType() == INTEREST) {
-                notificationsActive.add(not);
-            } else if (!not.getIsShown() && not.getType() == CONNECTION_REQUEST && not.getConnection_request() != null && !not.getConnection_request().getIsAccepted()) {
-                notificationsActive.add(not);
-            } else if (!not.getIsShown() && not.getType() == JOB_POST) {
-                notificationsActive.add(not);
-            } else;
-        }
+    public List<NotificationView> getNotifications(@PathVariable Long id) {
+        return notificationService.latest(id);
+    }
 
-        return notificationsActive;
+    @PutMapping("/in/{id}/notifications/seen")
+    public void saw(@PathVariable Long id, @Valid @RequestBody Seen seen) {
+        notificationService.saw(id, seen.getUpTo());
+    }
+
+    /** Light enough to ask for every now and then. */
+    @GetMapping("/in/{id}/unread")
+    public UnreadView getUnread(@PathVariable Long id) {
+        return notificationService.unread(id);
     }
 }

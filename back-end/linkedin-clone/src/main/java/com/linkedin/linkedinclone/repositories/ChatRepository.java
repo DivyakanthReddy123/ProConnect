@@ -1,14 +1,24 @@
 package com.linkedin.linkedinclone.repositories;
 
-import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.model.Chat;
-import com.linkedin.linkedinclone.model.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+import java.util.Optional;
 
 public interface ChatRepository extends JpaRepository<Chat, Long> {
-    /*@Query("SELECT c FROM Chat c JOIN User u WHERE u.id = :id AND u.id  ")
-    Chat findChatByUsers(@PathVariable Long id, @PathVariable Long otherUserId);
-    */
+
+    List<Chat> findByUsersId(Long userId);
+
+    /** A conversation, for someone who takes part in it. */
+    Optional<Chat> findByIdAndUsersId(Long id, Long userId);
+
+    /** Conversations where the last word is from the other person and has not been seen yet. */
+    @Query("select count(m) from Message m left join ChatSeen s on s.chatId = m.chat.id and s.userId = :userId "
+            + "where m.userMadeBy.id <> :userId and m.id > coalesce(s.messageId, 0) "
+            + "and m.id = (select max(last.id) from Message last where last.chat.id = m.chat.id) "
+            + "and m.chat.id in (select c.id from Chat c join c.users u where u.id = :userId)")
+    long countUnread(@Param("userId") Long userId);
 }

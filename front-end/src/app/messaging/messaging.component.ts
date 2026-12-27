@@ -1,17 +1,21 @@
 import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { EMPTY, Subscription } from 'rxjs';
+import { catchError, exhaustMap, filter } from 'rxjs/operators';
 import { Chat } from '../model/chat';
 import { Message } from '../model/message';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
-import { ChatService } from '../services/chat.service';
+import { ChatService, LISTED } from '../services/chat.service';
 import { RecentService } from '../services/recent.service';
+import { UnreadService } from '../services/unread.service';
 import { newestFirst } from '../shared/dates';
 import { Turns } from '../shared/turns';
-import { SentMessage } from './conversation/conversation.component';
+import { whileVisible } from '../shared/while-visible';
 
 const lastOf = (chat: Chat): Message => chat.messages[chat.messages.length - 1];
+/** How often the page asks for new messages. */
+const OFTEN = 5 * 1000;
 
 /** Your conversations with the chosen one beside them, or on its own on a phone. */
 @Component({
@@ -28,12 +32,15 @@ export class MessagingComponent implements OnInit, OnDestroy {
   openId: number = null;
   failed = false;
 
+  /** Long conversations that were loaded from their start. */
+  private readonly complete = new Set<number>();
   private subscription: Subscription;
 
   constructor(
     public account: AccountService,
     private api: ChatService,
     private recent: RecentService,
+    private unread: UnreadService,
     private route: ActivatedRoute,
     private router: Router,
     private host: ElementRef<HTMLElement>
@@ -46,6 +53,12 @@ export class MessagingComponent implements OnInit, OnDestroy {
       this.openFromAddress(Number(params.get('id')) || null);
       this.select();
     });
+    this.subscription.add(whileVisible(OFTEN)
+      .pipe(
+        filter(() => !!this.chats),
+        exhaustMap(() => this.api.getNewMessages(this.account.id, this.newest()).pipe(catchError(() => EMPTY)))
+      )
+      .subscribe((messages) => this.receive(messages)));
     this.load();
   }
 
@@ -57,6 +70,7 @@ export class MessagingComponent implements OnInit, OnDestroy {
     this.failed = false;
     this.recent.load('chats', this.api.getChats(this.account.id)).subscribe(
       (chats) => {
+        chats.forEach((chat) => this.keepEarlier(chat));
         this.chats = this.arrange(chats);
         this.select();
       },
@@ -92,12 +106,24 @@ export class MessagingComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Goes by the id: the list may have been brought up to date while the message was on its way. */
-  sent({ message, chatId }: SentMessage): void {
-    const chat = this.chats.find((each) => each.id === chatId);
-    if (chat && !chat.messages.some((each) => each.id === message.id)) {
-      chat.messages = [...chat.messages, message];
+  /** Puts messages where they belong, whether I sent them or they arrived. */
+  receive(messages: Message[]): void {
+    const known = messages.filter((message) => this.chats.some((chat) => chat.id === message.chatId));
+    known.forEach((message) => {
+      const chat = this.chats.find((each) => each.id === message.chatId);
+      chat.unread = message.userMadeBy.id !== this.account.id;
+      chat.messages = together(chat.messages, [message]);
+    });
+    if (known.length) {
       this.chats = this.arrange(this.chats);
+      this.read();
+      if (this.chats.some((chat) => chat.unread)) {
+        this.unread.check();
+      }
+    }
+    if (known.length < messages.length) {
+      // Someone I was not connected with when the list was loaded
+      this.load();
     }
   }
 
@@ -118,9 +144,38 @@ export class MessagingComponent implements OnInit, OnDestroy {
     this.selected = this.openId
       ? chats.find((chat) => this.person(chat).id === this.openId) || null
       : this.turns.onPhone ? null : chats.find((chat) => before && chat.id === before.id) || chats[0] || null;
-    if (this.selected) {
-      this.account.sawChat(this.selected);
+    this.read();
+  }
+
+  /** The open conversation counts as read, and shows what was said from its start. */
+  private read(): void {
+    const chat = this.selected;
+    if (!chat) {
+      return;
     }
+    if (chat.unread) {
+      chat.unread = false;
+      this.api.saw(this.account.id, chat.id, lastOf(chat).id).subscribe(() => this.unread.check(), () => null);
+    }
+    if (chat.messages.length >= LISTED && !this.complete.has(chat.id)) {
+      this.complete.add(chat.id);
+      this.api.getChat(this.account.id, chat.id).subscribe(
+        (whole) => (this.chats || []).filter((each) => each.id === whole.id).forEach((each) => each.messages = together(whole.messages, each.messages)),
+        () => this.complete.delete(chat.id)
+      );
+    }
+  }
+
+  /** The list only comes with the latest messages; the ones that are here already stay. */
+  private keepEarlier(chat: Chat): void {
+    const before = (this.chats || []).find((each) => each.id === chat.id);
+    if (before) {
+      chat.messages = together(before.messages, chat.messages);
+    }
+  }
+
+  private newest(): number {
+    return Math.max(0, ...this.chats.map((chat) => chat.messages.length ? lastOf(chat).id : 0));
   }
 
   private openFromAddress(id: number): void {
@@ -130,4 +185,10 @@ export class MessagingComponent implements OnInit, OnDestroy {
       this.turns.arrive(!!id, id ? 'app-conversation' : `[data-person="${before}"]`);
     }
   }
+}
+
+/** Two parts of a conversation as one, each message once, in the order they were written. */
+function together(some: Message[], others: Message[]): Message[] {
+  const byId = new Map([...some, ...others].map((message): [number, Message] => [message.id, message]));
+  return Array.from(byId.values()).sort((a, b) => a.id - b.id);
 }

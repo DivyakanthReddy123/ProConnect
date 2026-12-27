@@ -2,17 +2,14 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { sent, signIn } from '../../testing/page';
-import { asked, askedBy, chat, message, person } from '../../testing/samples';
+import { asked, askedBy, person } from '../../testing/samples';
 import { AuthenticationService } from '../authentication.service';
-import { Notification } from '../model/notification';
 import { User } from '../model/user';
-import { AccountService, Unread } from './account.service';
+import { AccountService } from './account.service';
 
 describe('AccountService', () => {
   const priya = person(2, 'Priya Nair');
-  const note = (id: number, more: Partial<Notification> = {}) => ({ id, type: 'INTEREST', ...more } as Notification);
   let account: AccountService;
-  let unread: Unread;
   let me: User;
 
   const start = (id?: number, ...roles: string[]) => {
@@ -20,7 +17,6 @@ describe('AccountService', () => {
     TestBed.resetTestingModule().configureTestingModule({ imports: [HttpClientTestingModule, RouterTestingModule] });
     account = TestBed.inject(AccountService);
     account.me$.subscribe((user) => me = user);
-    account.unread$.subscribe((counts) => unread = counts);
   };
 
   const load = (more: Partial<User>) => {
@@ -40,30 +36,6 @@ describe('AccountService', () => {
     expect([account.signedIn, account.id, account.startPage]).toEqual([false, null, '/login']);
   });
 
-  it('counts the alerts and conversations nobody has looked at', () => {
-    start(1, 'PROFESSIONAL');
-    load({
-      notifications: [note(5), note(6), note(7, { isShown: true }), note(8, { type: 'CONNECTION_REQUEST', connection_request: askedBy(3, priya, true) })],
-      chats: [chat(1, [], [message(10, 'Hello', priya)]), chat(2, [], [message(11, 'Hi', priya), message(12, 'Hello', person(1, 'Maya Rao'))])]
-    });
-    expect(unread).toEqual({ notifications: 2, messages: 1 });
-  });
-
-  it('remembers what was seen on this device, for this member', () => {
-    const [notes, talk] = [[note(5), note(6)], chat(1, [], [message(10, 'Hello', priya)])];
-    start(1, 'PROFESSIONAL');
-    load({ notifications: notes, chats: [talk] });
-    expect(account.hasUnread(talk)).toBeTrue();
-
-    account.sawNotifications(notes);
-    account.sawChat(talk);
-    expect(unread).toEqual({ notifications: 0, messages: 0 });
-    expect(account.lastNotificationSeen).toBe(6);
-    expect(account.hasUnread(talk)).toBeFalse();
-    expect(localStorage.getItem('proconnect.seen.1')).toBe('{"notification":6,"messages":{"1":10}}');
-    expect(localStorage.getItem('proconnect.seen.2')).toBeNull();
-  });
-
   it('shows a change at once and loads the record again after a request is accepted', () => {
     start(1, 'PROFESSIONAL');
     load({ userFollowedBy: [askedBy(3, priya)] });
@@ -72,8 +44,8 @@ describe('AccountService', () => {
 
     account.accepted(3);
     expect(me.userFollowedBy[0].isAccepted).toBeTrue();
-    sent('GET', '/in/1').flush(person(1, 'Maya Rao', { chats: [chat(9, [priya], [])] }));
-    expect(me.chats.length).toBe(1);
+    sent('GET', '/in/1').flush(person(1, 'Maya Rao', { city: 'Chicago' }));
+    expect(me.city).toBe('Chicago');
   });
 
   it('does not let an older reply undo a change', () => {

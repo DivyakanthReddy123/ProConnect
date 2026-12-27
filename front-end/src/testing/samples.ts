@@ -26,10 +26,11 @@ export const job = (id: number, title: string, more: Partial<Job> = {}): Job =>
 export const post = (id: number, content: string, owner: User, more: Partial<Post> = {}): Post =>
   ({ id, content, owner, timestamp: at(id), comments: [], interestReactions: [], pictures: [], ...more } as Post);
 
-export const message = (id: number, content: string, userMadeBy: User, timestamp = at(id)): Message =>
-  ({ id, content, userMadeBy, timestamp } as Message);
+export const message = (id: number, content: string, from: User, timestamp = at(id), chatId = 0): Message =>
+  ({ id, chatId, content, timestamp, userMadeBy: { id: from.id } });
 
-export const chat = (id: number, users: User[], messages: Message[]): Chat => ({ id, users, messages, timestamp: at(0) } as Chat);
+export const chat = (id: number, users: User[], messages: Message[], unread = false): Chat =>
+  ({ id, users, unread, timestamp: at(0), messages: messages.map((each) => ({ ...each, chatId: id })) });
 
 /** A time in the past; higher numbers are later. */
 export function at(minute: number): Date {

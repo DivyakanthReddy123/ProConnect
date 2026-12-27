@@ -23,11 +23,11 @@ export interface News {
 }
 
 /** Comments, likes and jobs with the latest first. Likes of the same post share one line. */
-export function newsFrom(notes: Notification[], lastSeen: number): News[] {
+export function newsFrom(notes: Notification[]): News[] {
   const news: News[] = [];
   const likes = new Map<number, Notification[]>();
   [...notes].sort((a, b) => b.id - a.id).forEach((note) => {
-    const basics = { id: note.id, isNew: note.id > lastSeen };
+    const basics = { id: note.id, isNew: !note.isShown };
     const { new_comment: comment, new_interest: like, new_job: job } = note;
     if (note.type === 'COMMENT' && comment && comment.post) {
       news.push({

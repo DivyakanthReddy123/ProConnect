@@ -1,5 +1,5 @@
-import { asked, at, chat, job, message, person, post } from '../../testing/samples';
-import { lightChat, lightJob, lightNeighbor, lightPost, lightUser } from './light';
+import { asked, at, chat, job, person, post } from '../../testing/samples';
+import { lightJob, lightNeighbor, lightPost, lightUser } from './light';
 
 describe('light', () => {
   const priya = person(2, 'Priya Nair', { chats: [chat(1, [], [])], usersFollowing: [asked(3, person(4, 'Grace Kim'))] });
@@ -30,11 +30,5 @@ describe('light', () => {
     expect(opening.userMadeBy.chats).toBeUndefined();
     expect(opening.usersApplied[0].chats).toBeUndefined();
     expect(opening.recommendedTo).toBeUndefined();
-  });
-
-  it('puts a conversation in the order it was written', () => {
-    const light = lightChat(chat(1, [priya], [message(8, 'And you?', priya), message(7, 'Hello', priya)]));
-    expect(light.messages.map((each) => each.content)).toEqual(['Hello', 'And you?']);
-    expect(light.messages[0].userMadeBy).toEqual({ id: 2 } as any);
   });
 });

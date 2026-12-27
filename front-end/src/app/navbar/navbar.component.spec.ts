@@ -1,8 +1,7 @@
 import { Page, play, setUp, signIn } from '../../testing/page';
-import { chat, message, person } from '../../testing/samples';
+import { person } from '../../testing/samples';
 import { TestBed } from '@angular/core/testing';
 import { AuthenticationService } from '../authentication.service';
-import { Notification } from '../model/notification';
 import { User } from '../model/user';
 import { NavbarComponent } from './navbar.component';
 
@@ -41,10 +40,8 @@ describe('NavbarComponent', () => {
   }));
 
   it('counts what is waiting', play(() => {
-    open('/feed', {
-      chats: [chat(1, [], [message(1, 'Hello', person(2, 'Priya Nair'))])],
-      notifications: [{ id: 5, type: 'INTEREST' }, { id: 6, type: 'COMMENT' }] as Notification[]
-    });
+    open('/feed');
+    page.answer('GET', '/in/1/unread', { messages: 1, notifications: 2 });
     expect(page.control('Messages, 1 unread')).toBeTruthy();
     expect(page.control('Notifications, 2 new')).toBeTruthy();
   }));

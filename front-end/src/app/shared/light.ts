@@ -1,11 +1,7 @@
-import { Chat } from '../model/chat';
 import { Connection } from '../model/connection';
 import { Job } from '../model/job';
-import { Message } from '../model/message';
-import { Notification } from '../model/notification';
 import { Post } from '../model/post';
 import { User } from '../model/user';
-import { oldestFirst } from './dates';
 
 /*
  * The server sends every person with most of what belongs to them, many times over in one reply.
@@ -61,31 +57,4 @@ export function lightJob(job: Job): Job {
     userMadeBy: lightUser(job.userMadeBy),
     usersApplied: (job.usersApplied || []).map(lightUser)
   } as Job;
-}
-
-/** A conversation in the order it was written, with only the id of who wrote what. */
-export function lightChat(chat: Chat): Chat {
-  return {
-    id: chat.id,
-    timestamp: chat.timestamp,
-    users: (chat.users || []).map(lightUser),
-    messages: (chat.messages || []).map(lightMessage).sort(oldestFirst)
-  } as Chat;
-}
-
-export function lightMessage(message: Message): Message {
-  const { id, content, timestamp, userMadeBy } = message;
-  return { id, content, timestamp, userMadeBy: { id: userMadeBy && userMadeBy.id } } as Message;
-}
-
-/** An alert with only the names, words and ids it needs. */
-export function lightNotification(note: Notification): Notification {
-  const about = (post: Post) => post && { id: post.id, content: post.content };
-  const { id, isShown, type, new_comment, new_interest, new_job } = note;
-  return {
-    id, isShown, type,
-    new_comment: new_comment && { ...new_comment, userMadeBy: lightUser(new_comment.userMadeBy), post: about(new_comment.post) },
-    new_interest: new_interest && { ...new_interest, userMadeBy: lightUser(new_interest.userMadeBy), post: about(new_interest.post) },
-    new_job: new_job && lightJob(new_job)
-  } as Notification;
 }

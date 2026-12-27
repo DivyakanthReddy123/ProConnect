@@ -6,9 +6,9 @@
       <app-avatar [user]="person(chat)"></app-avatar>
       <span class="option-text">
         <span class="who"><strong class="clip">{{ person(chat) | fullName }}</strong>&ngsp;<time class="muted small" *ngIf="last(chat) as message">{{ message.timestamp | ago }}</time></span>
-        <span class="clip" [class.muted]="!account.hasUnread(chat)" [class.unread]="account.hasUnread(chat)">{{ preview(chat) }}</span>
+        <span class="clip" [class.muted]="!chat.unread" [class.unread]="chat.unread">{{ preview(chat) }}</span>
       </span>
-      <span class="new" *ngIf="account.hasUnread(chat)"><span class="sr-only">Unread</span></span>
+      <span class="new" *ngIf="chat.unread"><span class="sr-only">Unread</span></span>
     </a>
 
     <app-skeleton *ngIf="!chats && !failed" [rows]="5"></app-skeleton>
@@ -21,7 +21,7 @@
   </section>
 
   <app-conversation *ngIf="selected" class="open" tabindex="-1" [chat]="selected" [messages]="selected.messages" [person]="person(selected)"
-    (sent)="sent($event)" (back)="backToList()"></app-conversation>
+    (sent)="receive([$event])" (back)="backToList()"></app-conversation>
 
   <div class="open nobody" *ngIf="chats && openId && !selected">
     <button type="button" class="btn btn-quiet split-back" (click)="backToList()"><app-icon name="back"></app-icon>All messages</button>

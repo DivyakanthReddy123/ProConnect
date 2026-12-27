@@ -3,7 +3,8 @@ import { NavigationEnd, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { AuthenticationService } from '../authentication.service';
-import { AccountService, Unread } from '../services/account.service';
+import { AccountService } from '../services/account.service';
+import { Unread, UnreadService } from '../services/unread.service';
 import { IconName } from '../shared/icon/icon.component';
 
 interface NavItem {
@@ -52,6 +53,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
 
   constructor(
     public account: AccountService,
+    public unread: UnreadService,
     private authentication: AuthenticationService,
     private router: Router,
     private host: ElementRef
@@ -62,6 +64,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.subscription = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
       .subscribe((event) => this.moveTo(event.urlAfterRedirects));
+    this.subscription.add(this.unread.watch());
   }
 
   ngOnDestroy(): void {
@@ -133,7 +136,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** Loads the name, photo and unread counts, and brings them up to date while moving between pages. */
+  /** Loads the name and photo, and brings them up to date while moving between pages. */
   private loadAccount(): void {
     if (Date.now() - this.loadedAt > 30 * 1000) {
       this.loadedAt = Date.now();
