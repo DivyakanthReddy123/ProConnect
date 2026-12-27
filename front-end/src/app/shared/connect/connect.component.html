@@ -11,8 +11,8 @@
       <ng-container *ngIf="!compact">Accept</ng-container>
     </button>
     <ng-container *ngSwitchCase="'sent'">
-      <span *ngIf="compact; else inWords" class="sent-mark pop" role="img" aria-label="Request sent"><app-icon name="check"></app-icon></span>
-      <ng-template #inWords><span class="done can-shrink" [class.is-lg]="large"><app-icon name="check"></app-icon><span class="words">Request sent</span></span></ng-template>
+      <span *ngIf="compact; else inWords" class="sent-mark pop" role="img" aria-label="Request sent" tabindex="-1"><app-icon name="check"></app-icon></span>
+      <ng-template #inWords><span class="done can-shrink" [class.is-lg]="large" tabindex="-1"><app-icon name="check"></app-icon><span class="words">Request sent</span></span></ng-template>
     </ng-container>
     <a *ngSwitchCase="'connected'" class="btn btn-soft can-shrink" [class.btn-round]="compact" [class.btn-lg]="large" [routerLink]="['/messaging', person.id]"
       [attr.aria-label]="'Message ' + (person | fullName)">

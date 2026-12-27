@@ -16,7 +16,7 @@
     <ng-container *ngIf="sending === job; else ready"><span class="spinner"></span>Sending</ng-container>
     <ng-template #ready>Apply now<span class="slide"><app-icon name="forward"></app-icon></span></ng-template>
   </button>
-  <span *ngSwitchCase="'applied'" class="done is-lg rise"><app-icon name="check"></app-icon>Applied</span>
+  <span *ngSwitchCase="'applied'" class="done is-lg rise" tabindex="-1"><app-icon name="check"></app-icon>Applied</span>
   <a *ngSwitchCase="'mine'" class="btn btn-primary btn-lg" [routerLink]="['/recruiter/jobs', job.id, 'applicants']">See applicants<span class="slide"><app-icon name="forward"></app-icon></span></a>
   <p *ngSwitchCase="'closed'" class="muted">This job is closed.</p>
   <p *ngSwitchCase="'others'" class="muted">Applying is for professional accounts.</p>

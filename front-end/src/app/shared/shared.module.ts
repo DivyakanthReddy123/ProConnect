@@ -9,6 +9,7 @@ import { EmptyStateComponent } from './empty-state/empty-state.component';
 import { FieldComponent } from './field/field.component';
 import { GrowDirective } from './grow.directive';
 import { IconComponent } from './icon/icon.component';
+import { KeepFocusDirective } from './keep-focus.directive';
 import { LogoComponent } from './logo/logo.component';
 import { PersonComponent } from './person/person.component';
 import { PhotoComponent } from './photo/photo.component';
@@ -33,6 +34,7 @@ const PIECES = [
   SkeletonComponent,
   ToastComponent,
   GrowDirective,
+  KeepFocusDirective,
   AgoPipe,
   DayPipe,
   FullNamePipe,
