@@ -1,2 +1,3 @@
-
+# Your own settings and keys
 back-end/linkedin-clone/src/main/resources/application.properties
+*.p12

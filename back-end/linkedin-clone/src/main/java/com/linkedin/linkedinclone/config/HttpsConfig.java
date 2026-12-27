@@ -15,10 +15,9 @@ import org.springframework.context.annotation.Configuration;
 @ConditionalOnProperty("server.ssl.key-store")
 public class HttpsConfig {
 
-    private static final int PLAIN_PORT = 8080;
-
     @Bean
-    public WebServerFactoryCustomizer<TomcatServletWebServerFactory> httpsOnly(@Value("${server.port:8080}") int safePort) {
+    public WebServerFactoryCustomizer<TomcatServletWebServerFactory> httpsOnly(@Value("${server.port:8080}") int safePort,
+                                                                               @Value("${app.http-port:8080}") int plainPort) {
         return (server) -> {
             SecurityCollection everything = new SecurityCollection();
             everything.addPattern("/*");
@@ -27,9 +26,9 @@ public class HttpsConfig {
             safe.addCollection(everything);
             server.addContextCustomizers((context) -> context.addConstraint(safe));
 
-            if (safePort != PLAIN_PORT) {
+            if (safePort != plainPort) {
                 Connector plain = new Connector(TomcatServletWebServerFactory.DEFAULT_PROTOCOL);
-                plain.setPort(PLAIN_PORT);
+                plain.setPort(plainPort);
                 plain.setRedirectPort(safePort);
                 server.addAdditionalTomcatConnectors(plain);
             }

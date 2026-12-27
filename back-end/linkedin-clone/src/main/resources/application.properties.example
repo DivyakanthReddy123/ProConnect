@@ -1,0 +1,46 @@
+# Copy this file to application.properties, next to it, and fill in what is yours. Git leaves your copy alone.
+
+# The database. It is made when it does not exist yet, and new versions of the app add what they need.
+spring.datasource.url=jdbc:mysql://localhost:3306/linkedin_db?createDatabaseIfNotExist=true
+spring.datasource.username=
+spring.datasource.password=
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=false
+
+# HTTPS, which the site expects on port 8443. The README has the one command that makes the key.
+server.port=8443
+server.ssl.key-store=classpath:proconnect.p12
+server.ssl.key-store-type=PKCS12
+server.ssl.key-alias=proconnect
+server.ssl.key-store-password=
+
+# Signs the tokens that keep people signed in: 32 characters or more that nobody can guess, for example from
+# openssl rand -base64 48
+# Without it everyone has to sign in again after each restart. A new one signs everyone out.
+app.jwt.secret=
+
+# The first administrator, made when there is none yet. Without a password, a random one is written to the log once.
+app.admin.email=
+app.admin.password=
+
+# Where people open the site. It is the only address, next to localhost, that may use this server from a browser.
+app.site-url=http://localhost:4200
+
+# Emails about connection requests and new jobs
+app.notifications.email.enabled=false
+app.notifications.email.from=
+spring.mail.host=smtp.gmail.com
+spring.mail.port=587
+spring.mail.username=
+spring.mail.password=
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.connectiontimeout=5000
+spring.mail.properties.mail.smtp.timeout=10000
+spring.mail.properties.mail.smtp.writetimeout=10000
+
+# Text messages about the same, through Twilio
+app.notifications.sms.enabled=false
+twilio.account-sid=
+twilio.auth-token=
+twilio.from-number=

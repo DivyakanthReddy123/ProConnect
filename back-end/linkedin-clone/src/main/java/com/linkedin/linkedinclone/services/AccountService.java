@@ -60,6 +60,15 @@ public class AccountService {
         return userRepository.save(user);
     }
 
+    /** Someone to look after the members. Nobody can sign up for this. */
+    @Transactional
+    public void addAdministrator(String email, String password) {
+        User user = new User(free(email, null), hash(password, password), "Admin", "ProConnect");
+        user.getRoles().add(roleRepository.findByName(RoleType.ADMIN));
+        user.getRoles().add(roleRepository.findByName(RoleType.PROFESSIONAL));
+        userRepository.save(user);
+    }
+
     @Transactional
     public User changePassword(Long userId, NewPassword details) {
         String password = hash(details.getNewPassword(), details.getPasswordConfirm());

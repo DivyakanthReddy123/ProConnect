@@ -20,28 +20,48 @@ In the application there are 2 roles: __Administrator__ / __Professional__. The 
 
 ## Implementation
 
-When the application starts, the administrator is created (admin).He has access to all the information of other users. These users are professionals, who have the ability to interact with other users, exchanging messages, making friends, responding to friend posts, and more. At the same time, they can create job ads as well as make requests to other users' ads, edit their personal information and ultimately create their own professional network.
+When the application starts for the first time, it creates an administrator, who can see every member and export their data. The members are professionals, who have the ability to interact with other users, exchanging messages, making friends, responding to friend posts, and more. At the same time, they can create job ads as well as make requests to other users' ads, edit their personal information and ultimately create their own professional network.
 SpringBoot and MySQL were used for the back-end implementation, while the Angular framework was used for the front-end.
 
 ## Team members
 
 This project made by <a href="https://github.com/DivyakanthReddy123">Divyakanth Reddy</a>
 
-# Execution
+# Set up
 
-__Front:__  ```ng serve```  ✅ 
+You need Java 11, MySQL 8, and Node.js 16 with npm.
 
-__Back:__   ```JetBrains run``` ☑️
+1. __Settings.__ In `back-end/linkedin-clone/src/main/resources`, copy `application.properties.example` to `application.properties` and fill in what is yours. Git leaves your copy alone.
+2. __A key for HTTPS.__ Run this at the top of the project to make a key for your own computer. It asks for a password, which also goes into your settings as `server.ssl.key-store-password`.
+   ```bash
+   keytool -genkeypair -alias proconnect -keyalg RSA -validity 825 -storetype PKCS12 -dname "CN=localhost" -ext "SAN=dns:localhost,ip:127.0.0.1" -keystore back-end/linkedin-clone/src/main/resources/proconnect.p12
+   ```
+3. __Back end.__ Run this in `back-end/linkedin-clone`. Then open https://localhost:8443 once and tell your browser to continue, because it doesn't know the key you just made.
+   ```bash
+   ./mvnw spring-boot:run
+   ```
+4. __Front end.__ Run these in `front-end`, then open http://localhost:4200.
+   ```bash
+   npm install --legacy-peer-deps
+   npm start
+   ```
 
-__Front-end tests:__  ```ng test```
+Sign in as the administrator from your settings, or create an account.
 
-!! SSL/TLS browser security must be disabled for localhost: ```chrome://flags/#allow-insecure-localhost```
+__Tests:__ `./mvnw test` in `back-end/linkedin-clone` and `npm test` in `front-end`. They need no database and no settings.
 
-## Existed Users
+## Updating from an older version
+
+* The HTTPS key that used to be in this repository is gone, because everyone could read it. Make your own (step 2) and copy the `server.ssl` lines from the example into your settings.
+* Set `app.jwt.secret` in your settings. Everyone has to sign in once more.
+* Change the administrator's password under Settings in the app. The old one used to be on this page.
+
+## Sample people
+
+`schema.sql` and `data.sql`, next to the settings, fill a database with five people to try things with. __They replace everything in the database `linkedin_db`.__ Everyone can read the passwords below, so keep these people on your own computer.
 
 | Username | Password |
 | ---- | ---- |
-| admin@mail.com | 012345 |
 | papadopoulou@mail.com | 12345|
 | anastasiou@mail.com | 12345|
 | venetis@mail.com | 12345|

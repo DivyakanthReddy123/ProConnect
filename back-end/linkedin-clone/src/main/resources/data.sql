@@ -161,7 +161,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `user` WRITE;
 /*!40000 ALTER TABLE `user` DISABLE KEYS */;
-INSERT INTO `user` VALUES (1,NULL,NULL,NULL,NULL,'admin','$2a$10$GONFMdmEDjH04aay1pSDxucXV/u9Ea7YPqAvv9X/5GQMj.sWBQ/fG',NULL,'admin',NULL,'admin@mail.com',NULL,NULL),(2,'London','Microsoft','Software Engineer',NULL,'Anna','$2a$10$Y23Gt5ghgLNjPmjBzzck8.e8VkhM5uejpiArLXTDirh6BbrymaX/G','6972455425','Papadopoulou',NULL,'papadopoulou@mail.com','anna.com',NULL),(3,'Athens','Athena Research Center ','Machine Learning Engineer',NULL,'Nikos','$2a$10$lEDA1RR/fDN/46Wc8aRBwORTVnq2tgz/xvS6JpyUDcUpZmNs2M8YC','6975969333','Venetis',NULL,'venetis@mail.com',NULL,NULL),(4,'Athens',' Motorola Solutions','Cyber Threat Intelligence Product Manager',NULL,'Katerina','$2a$10$bimnB9t3i.bEwV8cjsrMhOrcp6ZEYh777E57..pAVwKxWZWqBUNLG','6989807306','Anastasiou',NULL,'anastasiou@mail.com',NULL,NULL),(5,'London','Google','DevOps Engineer',NULL,'Panagiotis ','$2a$10$P.3WAGsU0oSXNPjcin40v.tilhpRXqvZ.zPVgEWghelJVL0Tsu7DO','6989800983','Evangeliou',NULL,'evangeliou@mail.com',NULL,NULL),(6,'Alimos','3rd high school of Alimos','High School Teacher',NULL,'Manolis','$2a$10$6aqKmNdq7Ddxj5Z3IvilR.sndHwTr3tkc1mQuZOtvqoU92YwJpz2S','69778345260','Germanos',NULL,'germanos@mail.com',NULL,NULL);
+INSERT INTO `user` VALUES (2,'London','Microsoft','Software Engineer',NULL,'Anna','$2a$10$Y23Gt5ghgLNjPmjBzzck8.e8VkhM5uejpiArLXTDirh6BbrymaX/G','6972455425','Papadopoulou',NULL,'papadopoulou@mail.com','anna.com',NULL),(3,'Athens','Athena Research Center ','Machine Learning Engineer',NULL,'Nikos','$2a$10$lEDA1RR/fDN/46Wc8aRBwORTVnq2tgz/xvS6JpyUDcUpZmNs2M8YC','6975969333','Venetis',NULL,'venetis@mail.com',NULL,NULL),(4,'Athens',' Motorola Solutions','Cyber Threat Intelligence Product Manager',NULL,'Katerina','$2a$10$bimnB9t3i.bEwV8cjsrMhOrcp6ZEYh777E57..pAVwKxWZWqBUNLG','6989807306','Anastasiou',NULL,'anastasiou@mail.com',NULL,NULL),(5,'London','Google','DevOps Engineer',NULL,'Panagiotis ','$2a$10$P.3WAGsU0oSXNPjcin40v.tilhpRXqvZ.zPVgEWghelJVL0Tsu7DO','6989800983','Evangeliou',NULL,'evangeliou@mail.com',NULL,NULL),(6,'Alimos','3rd high school of Alimos','High School Teacher',NULL,'Manolis','$2a$10$6aqKmNdq7Ddxj5Z3IvilR.sndHwTr3tkc1mQuZOtvqoU92YwJpz2S','69778345260','Germanos',NULL,'germanos@mail.com',NULL,NULL);
 /*!40000 ALTER TABLE `user` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -209,7 +209,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `user_roles` WRITE;
 /*!40000 ALTER TABLE `user_roles` DISABLE KEYS */;
-INSERT INTO `user_roles` VALUES (1,1),(1,2),(2,2),(3,2),(4,2),(5,2),(6,2);
+INSERT INTO `user_roles` VALUES (2,2),(3,2),(4,2),(5,2),(6,2);
 /*!40000 ALTER TABLE `user_roles` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
