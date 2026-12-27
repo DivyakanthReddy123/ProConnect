@@ -1,5 +1,6 @@
 package com.linkedin.linkedinclone.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 
@@ -16,15 +17,19 @@ public class Picture {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @JsonIgnore
     @Column(name = "isCompressed") @NonNull
     private boolean isCompressed=false;
 
+    @JsonIgnore
     @Column(name = "type") @NonNull
     private String type;
 
+    @JsonIgnore
     @Column(name = "name") @NonNull
     private String name;
 
+    @JsonIgnore
     @Column(name = "bytes", length = 200000) @NonNull
     private byte[] bytes;
 

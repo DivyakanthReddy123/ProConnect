@@ -1,33 +1,4 @@
-import { Picture } from '../model/picture';
-
 const SHOWN = ['image/png', 'image/jpeg'];
-const unpacked = new Map<string, Promise<string>>();
-
-/** An address an <img> can show, or null when the picture is missing, packed or of another type. */
-export function pictureUrl(picture: Picture): string {
-  const ready = picture && picture.bytes && !picture.compressed && SHOWN.indexOf(picture.type) !== -1;
-  return ready ? `data:${picture.type};base64,${picture.bytes}` : null;
-}
-
-/**
- * People inside comments, alerts and connections arrive with their photo still packed.
- * Unpacks it in the browser, once per photo; null where the browser cannot.
- */
-export function unpackPicture(picture: Picture): Promise<string> {
-  const Unpacker = (window as any).DecompressionStream;
-  if (!picture || !picture.bytes || !Unpacker || SHOWN.indexOf(picture.type) === -1) {
-    return Promise.resolve(null);
-  }
-  const key = `${picture.id}:${picture.bytes.length}`;
-  if (!unpacked.has(key)) {
-    const bytes = Uint8Array.from(atob(picture.bytes), (letter) => letter.charCodeAt(0));
-    const stream = (new Blob([bytes]) as any).stream().pipeThrough(new Unpacker('deflate'));
-    unpacked.set(key, new Response(stream).blob()
-      .then((blob) => blob.size ? URL.createObjectURL(blob.slice(0, blob.size, picture.type)) : null)
-      .catch(() => null));
-  }
-  return unpacked.get(key);
-}
 
 export const isPhoto = (file: File): boolean => SHOWN.indexOf(file.type) !== -1;
 

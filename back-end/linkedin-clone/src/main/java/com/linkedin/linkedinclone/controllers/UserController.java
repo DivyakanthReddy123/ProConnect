@@ -1,20 +1,15 @@
 package com.linkedin.linkedinclone.controllers;
 
+import com.linkedin.linkedinclone.services.PictureService;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.linkedin.linkedinclone.dto.NewUserInfo;
-import com.linkedin.linkedinclone.dto.SkillsDTO;
 import com.linkedin.linkedinclone.enumerations.SkillType;
 import com.linkedin.linkedinclone.model.SkillsAndExperience;
 import com.linkedin.linkedinclone.enumerations.RoleType;
-import com.linkedin.linkedinclone.exceptions.EmailExistsAlreadyException;
-import com.linkedin.linkedinclone.exceptions.PasswordsNotSameException;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
-import com.linkedin.linkedinclone.exceptions.WrongPasswordException;
-import com.linkedin.linkedinclone.model.Picture;
 import com.linkedin.linkedinclone.model.Role;
 import com.linkedin.linkedinclone.model.User;
-import com.linkedin.linkedinclone.repositories.PictureRepository;
 import com.linkedin.linkedinclone.repositories.RoleRepository;
 import com.linkedin.linkedinclone.repositories.SkillsAndExperienceRepository;
 import com.linkedin.linkedinclone.repositories.UserRepository;
@@ -24,10 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -35,7 +26,6 @@ import org.springframework.web.multipart.MultipartFile;
 import java.io.IOException;
 import java.util.*;
 
-import static com.linkedin.linkedinclone.utils.PictureSave.*;
 
 @RestController
 @AllArgsConstructor
@@ -43,7 +33,7 @@ public class UserController {
 
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
-    private final PictureRepository pictureRepository;
+    private final PictureService pictureService;
     private final SkillsAndExperienceRepository skillsAndExperienceRepository;
 
     @Autowired
@@ -63,11 +53,7 @@ public class UserController {
                 roles.add(roleRepository.findByName(selectedRole));
                 user.setRoles(roles);
                 if(file!=null){
-                    Picture pic = new Picture(file.getOriginalFilename() ,file.getContentType() ,compressBytes(file.getBytes()));
-                    pic.setCompressed(true);
-                    user.setProfilePicture(pic);
-                    System.out.println(pic);
-                    System.out.println("> Picture saved");
+                    user.setProfilePicture(pictureService.from(file));
                 }
                 userRepository.save(user);
                 System.out.println("> New user signed up");
@@ -104,12 +90,6 @@ public class UserController {
     @GetMapping("/in/{id}")
     public User getProfile(@PathVariable Long id) {
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        Picture pic = user.getProfilePicture();
-        if(pic != null && pic.isCompressed()){
-            Picture tempPicture = new Picture(pic.getId(),pic.getName(),pic.getType(),decompressBytes(pic.getBytes()));
-            tempPicture.setCompressed(false);
-            user.setProfilePicture(tempPicture);
-        }
         return user;
     }
 
@@ -117,12 +97,6 @@ public class UserController {
     @GetMapping("/in/{id}/user-profile/{otherId}")
     public User getPersonalProfile(@PathVariable Long id,@PathVariable Long otherId) {
         User user = userRepository.findById(otherId).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
-        Picture pic = user.getProfilePicture();
-        if(pic != null && pic.isCompressed()){
-            Picture tempPicture = new Picture(pic.getId(),pic.getName(),pic.getType(),decompressBytes(pic.getBytes()));
-            pic.setCompressed(false);
-            user.setProfilePicture(tempPicture);
-        }
         return user;
     }
 
@@ -176,12 +150,6 @@ public class UserController {
     public User showProfile(@PathVariable Long id, @PathVariable Long otherUserId) {
         User user = userRepository.findById(id).orElseThrow(() -> new UserNotFoundException("User with id "+id+"doesn't exist"));
         User userPreview = userRepository.findById(otherUserId).orElseThrow(() -> new UserNotFoundException("User with id "+otherUserId+"doesn't exist"));
-        Picture pic = userPreview.getProfilePicture();
-        if(pic != null && pic.isCompressed()){
-            Picture tempPicture = new Picture(pic.getId(),pic.getName(),pic.getType(),decompressBytes(pic.getBytes()));
-            userPreview.setProfilePicture(tempPicture);
-            pic.setCompressed(false);
-        }
         return userPreview;
     }
 
@@ -217,7 +185,6 @@ public class UserController {
         System.out.println("\"Password Changed!\"");
         return ResponseEntity.ok("\"Password Changed!\"");
     }
-
 
     @CrossOrigin(origins = "*")
     @PutMapping("/in/{id}/settings/change-username")

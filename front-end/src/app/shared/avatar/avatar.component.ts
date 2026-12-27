@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostBinding, Input, OnChanges } from '@angular/core';
-import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component, HostBinding, Input, OnChanges } from '@angular/core';
+import { SafeUrl } from '@angular/platform-browser';
+import { Observable } from 'rxjs';
 import { User } from '../../model/user';
+import { PicturesService } from '../../services/pictures.service';
 import { fullName, initials } from '../people';
-import { pictureUrl, unpackPicture } from '../pictures';
 
 /** A photo, or initials on a soft color. Decorative: the name is always written next to it. */
 @Component({
@@ -19,21 +20,12 @@ export class AvatarComponent implements OnChanges {
   @Input() @HostBinding('class.is-round') round = false;
   @HostBinding('attr.aria-hidden') readonly hidden = 'true';
 
-  photo: string | SafeUrl = null;
+  photo$: Observable<SafeUrl> = null;
 
-  constructor(private changes: ChangeDetectorRef, private sanitizer: DomSanitizer) {}
+  constructor(private pictures: PicturesService) {}
 
   ngOnChanges(): void {
-    const picture = this.user && this.user.profilePicture;
-    this.photo = pictureUrl(picture);
-    if (picture && picture.compressed) {
-      unpackPicture(picture).then((url) => {
-        if (url && this.user && this.user.profilePicture === picture) {
-          this.photo = this.sanitizer.bypassSecurityTrustUrl(url);
-          this.changes.markForCheck();
-        }
-      });
-    }
+    this.photo$ = this.pictures.show(this.user && this.user.profilePicture);
   }
 
   @HostBinding('style.border-radius.px')

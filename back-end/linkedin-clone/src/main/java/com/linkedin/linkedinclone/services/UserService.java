@@ -1,21 +1,15 @@
 package com.linkedin.linkedinclone.services;
 
-import com.linkedin.linkedinclone.dto.NetworkUserDTO;
-import com.linkedin.linkedinclone.dto.PostDTO;
-import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.*;
 import com.linkedin.linkedinclone.repositories.*;
 import com.linkedin.linkedinclone.utils.Utils;
 import lombok.AllArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.PathVariable;
 
 import java.util.*;
 
 import static com.linkedin.linkedinclone.enumerations.NotificationType.*;
-import static com.linkedin.linkedinclone.utils.PictureSave.decompressBytes;
 
 @Service
 @AllArgsConstructor
@@ -28,7 +22,6 @@ public class UserService {
     private final ConnectionRepository connectionRepository;
     private final InterestReactionRepository interestReactionRepository;
     private final NotificationDeliveryService notificationDeliveryService;
-
 
     /* --------- NETWORK --------- */
 
@@ -51,7 +44,6 @@ public class UserService {
     public Set<Post> getFeedPosts(User user) {
         Set<Post> feedPosts = new HashSet<>();
         feedPosts.addAll(user.getPosts());
-
 
         Set<Connection> connections = user.getUsersFollowing();
         for(Connection con: connections) {
@@ -81,46 +73,6 @@ public class UserService {
             }
         }
 
-        for(Post p: feedPosts) {
-            User owner = p.getOwner();
-
-            Picture pic = owner.getProfilePicture();
-            if(pic != null){
-                if(pic.isCompressed()){
-                    Picture tempPicture = new Picture(pic.getId(),pic.getName(),pic.getType(),decompressBytes(pic.getBytes()));
-                    pic.setCompressed(false);
-                    owner.setProfilePicture(tempPicture);
-                }
-            }
-
-            Set<Comment> comments = p.getComments();
-            for(Comment c: comments){
-                User commentOwner = c.getUserMadeBy();
-                Picture cpic = commentOwner.getProfilePicture();
-                if(cpic != null){
-                    if(cpic.isCompressed()){
-                        Picture tempPicture = new Picture(cpic.getId(),cpic.getName(),cpic.getType(),decompressBytes(cpic.getBytes()));
-                        cpic.setCompressed(false);
-                        commentOwner.setProfilePicture(tempPicture);
-                    }
-                }
-            }
-
-            Set<Picture> newPicts = new HashSet<>();
-            for(Picture pict : p.getPictures()){
-                if(pict != null){
-                    if(pict.isCompressed()){
-                        Picture tempPicture = new Picture(pict.getId(),pict.getName(),pict.getType(),decompressBytes(pict.getBytes()));
-                        tempPicture.setCompressed(false);
-                        newPicts.add(tempPicture);
-                        System.out.println("> Picture compressed and saved saved ");
-                    }else
-                        newPicts.add(pict);
-                }
-            }
-            p.setPictures(newPicts);
-        }
-
         return feedPosts;
     }
 
@@ -145,7 +97,6 @@ public class UserService {
         commentRepository.save(comment);
     }
 
-
     public Set<User> getUserNetwork(User currentUser) {
         Set<User> network = new HashSet<>();
 
@@ -166,15 +117,6 @@ public class UserService {
                 User userinNetwork = con.getUserFollowing();
                 System.out.println(userinNetwork.getName());
                 network.add(userinNetwork);
-            }
-        }
-
-        for(User u: network){
-            System.out.println(u.getName());
-            Picture uPic = u.getProfilePicture();
-            if(uPic!=null && uPic.isCompressed()) {
-                Picture temp = new Picture(uPic.getName(), uPic.getType(), decompressBytes(uPic.getBytes()));
-                u.setProfilePicture(temp);
             }
         }
 

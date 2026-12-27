@@ -8,7 +8,6 @@ import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
 import { oldestFirst } from '../shared/dates';
 import { lightUser } from '../shared/light';
-import { pictureUrl, unpackPicture } from '../shared/pictures';
 import { ToastService } from '../shared/toast/toast.service';
 
 /** One post in the feed, with its likes and comments. */
@@ -23,7 +22,6 @@ export class PostComponent implements OnInit, OnChanges {
   @Input() post: Post;
   /** Opened from a notification: brings the post into view with its comments. */
   @Input() wanted = false;
-  pictures: string[] = [];
   comments: Comment[] = [];
   liked = false;
   /** Plays the small jump of the heart, only when it was just pressed. */
@@ -49,8 +47,6 @@ export class PostComponent implements OnInit, OnChanges {
   ngOnChanges(): void {
     this.liked = this.likes.some((like) => like.userMadeBy && like.userMadeBy.id === this.account.id);
     this.comments = [...(this.post.comments || [])].sort(oldestFirst);
-    Promise.all((this.post.pictures || []).map((picture) => pictureUrl(picture) || unpackPicture(picture)))
-      .then((urls) => this.pictures = urls.filter(Boolean));
   }
 
   get likes(): InterestReaction[] {

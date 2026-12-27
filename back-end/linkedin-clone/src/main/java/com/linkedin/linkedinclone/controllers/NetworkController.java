@@ -1,6 +1,5 @@
 package com.linkedin.linkedinclone.controllers;
 
-
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.*;
 import com.linkedin.linkedinclone.repositories.*;
@@ -17,7 +16,6 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 import static com.google.common.collect.Lists.reverse;
-import static com.linkedin.linkedinclone.utils.PictureSave.decompressBytes;
 import static com.linkedin.linkedinclone.utils.Utils.minDistance;
 
 @RestController
@@ -69,15 +67,6 @@ public class NetworkController {
             searchResults.addAll((List<User>)  m.getValue());
         }
 
-        for(User u: searchResults){
-            System.out.println(u.getName());
-            Picture uPic = u.getProfilePicture();
-            if(uPic!=null && uPic.isCompressed()) {
-                Picture temp = new Picture(uPic.getName(), uPic.getType(), decompressBytes(uPic.getBytes()));
-                u.setProfilePicture(temp);
-            }
-        }
-
         return reverse(searchResults);
     }
 
@@ -106,16 +95,6 @@ public class NetworkController {
                 User userinNetwork = con.getUserFollowing();
                 System.out.println(userinNetwork.getName());
                 network.add(userinNetwork);
-            }
-        }
-
-        for(User u: network){
-            System.out.println(u.getName());
-            Picture uPic = u.getProfilePicture();
-            if(uPic!=null && uPic.isCompressed()) {
-                Picture temp = new Picture(uPic.getName(), uPic.getType(), decompressBytes(uPic.getBytes()));
-                temp.setCompressed(false);
-                u.setProfilePicture(temp);
             }
         }
 
@@ -217,9 +196,7 @@ public class NetworkController {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         User currentUser = userRepository.findUserByUsername(((org.springframework.security.core.userdetails.User) auth.getPrincipal()).getUsername());
 
-
         return network;
     }*/
-
 
 }

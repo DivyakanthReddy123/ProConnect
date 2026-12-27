@@ -3,7 +3,6 @@ package com.linkedin.linkedinclone.controllers;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.Job;
-import com.linkedin.linkedinclone.model.Picture;
 import com.linkedin.linkedinclone.model.Role;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.recommendation.RecommendationAlgos;
@@ -21,7 +20,6 @@ import org.springframework.web.bind.annotation.*;
 import java.sql.Timestamp;
 import java.util.*;
 
-import static com.linkedin.linkedinclone.utils.PictureSave.decompressBytes;
 import static com.linkedin.linkedinclone.enumerations.NotificationType.JOB_POST;
 
 @RestController
@@ -69,7 +67,6 @@ public class JobsController {
     public Set<Job> getJobs(@PathVariable Long id) {
         getUser(id);
         Set<Job> jobs = new HashSet<>(jobRepository.findAll());
-        hydrateJobs(jobs);
         return jobs;
     }
 
@@ -78,7 +75,6 @@ public class JobsController {
     public List<Job> getRecruiterJobs(@PathVariable Long id) {
         User recruiter = getUser(id);
         List<Job> jobs = jobRepository.findByUserMadeBy(recruiter);
-        hydrateJobs(new HashSet<>(jobs));
         Collections.reverse(jobs);
         return jobs;
     }
@@ -156,7 +152,6 @@ public class JobsController {
         if (!isOwnerOrAdmin(recruiter, job)) {
             return new HashSet<>();
         }
-        hydrateUsers(job.getUsersApplied());
         return job.getUsersApplied();
     }
 
@@ -173,7 +168,6 @@ public class JobsController {
             return new ArrayList<>(getJobs(id));
         }
         Collections.reverse(recommendedJobs);
-        hydrateJobs(new HashSet<>(recommendedJobs));
         return recommendedJobs;
     }
 
@@ -230,25 +224,4 @@ public class JobsController {
         if (source.getStatus() != null) target.setStatus(source.getStatus());
     }
 
-    private void hydrateJobs(Set<Job> jobs) {
-        for (Job job : jobs) {
-            if (job.getUserMadeBy() != null) hydrateUser(job.getUserMadeBy());
-            hydrateUsers(job.getUsersApplied());
-        }
-    }
-
-    private void hydrateUsers(Set<User> users) {
-        for (User user : users) {
-            hydrateUser(user);
-        }
-    }
-
-    private void hydrateUser(User user) {
-        Picture pic = user.getProfilePicture();
-        if (pic != null && pic.isCompressed()) {
-            Picture tempPicture = new Picture(pic.getId(), pic.getName(), pic.getType(), decompressBytes(pic.getBytes()));
-            tempPicture.setCompressed(false);
-            user.setProfilePicture(tempPicture);
-        }
-    }
 }

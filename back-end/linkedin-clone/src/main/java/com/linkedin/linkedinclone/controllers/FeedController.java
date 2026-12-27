@@ -1,8 +1,6 @@
 package com.linkedin.linkedinclone.controllers;
 
-
-import com.intellij.util.indexing.ID;
-import com.linkedin.linkedinclone.dto.FeedDTO;
+import com.linkedin.linkedinclone.services.PictureService;
 import com.linkedin.linkedinclone.exceptions.PostNotFoundException;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.*;
@@ -13,9 +11,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,8 +18,6 @@ import java.io.IOException;
 import java.util.*;
 
 import static com.linkedin.linkedinclone.enumerations.NotificationType.INTEREST;
-import static com.linkedin.linkedinclone.utils.PictureSave.compressBytes;
-import static com.linkedin.linkedinclone.utils.PictureSave.decompressBytes;
 
 @RestController
 @AllArgsConstructor
@@ -36,10 +29,10 @@ public class FeedController {
     private final UserRepository userRepository;
     private final PostRepository postRepository;
     private final PictureRepository pictureRepository;
+    private final PictureService pictureService;
     private final CommentRepository commentRepository;
     private final NotificationRepository notificationRepository;
     private final InterestReactionRepository interestReactionRepository;
-
 
     @CrossOrigin(origins = "*")
     @GetMapping("/in/{id}/feed-posts")
@@ -49,7 +42,6 @@ public class FeedController {
 
         Set<Post> feedPosts = new HashSet<>();
         feedPosts.addAll(user.getPosts());
-
 
         Set<Connection> connections = user.getUsersFollowing();
         for(Connection con: connections) {
@@ -79,49 +71,6 @@ public class FeedController {
             }
         }
 
-        for(Post p: feedPosts) {
-            User owner = p.getOwner();
-
-            Picture pic = owner.getProfilePicture();
-            if(pic != null){
-                if(pic.isCompressed()){
-                    Picture dbPic = pictureRepository.findById(pic.getId()).orElseThrow(()->new UserNotFoundException("Pic with "+pic.getId()+" not found"));;
-                    Picture tempPicture = new Picture(dbPic.getId(),dbPic.getName(),dbPic.getType(),decompressBytes(dbPic.getBytes()));
-                    tempPicture.setCompressed(false);
-                    owner.setProfilePicture(tempPicture);
-                }
-            }
-
-            Set<Comment> comments = p.getComments();
-            for(Comment c: comments){
-                User commentOwner = c.getUserMadeBy();
-                Picture cpic = commentOwner.getProfilePicture();
-                if(cpic != null){
-                    if(cpic.isCompressed()){
-                        Picture tempPicture = new Picture(cpic.getId(),cpic.getName(),cpic.getType(),decompressBytes(cpic.getBytes()));
-                        tempPicture.setCompressed(false);
-                        commentOwner.setProfilePicture(tempPicture);
-                    }
-                }
-            }
-
-            Set<Picture> newPicts = new HashSet<>();
-            for(Picture pict : p.getPictures()){
-                if(pict != null){
-                    if(pict.isCompressed()){
-                        Picture tempPicture = new Picture(pict.getId(),pict.getName(),pict.getType(),decompressBytes(pict.getBytes()));
-                        tempPicture.setCompressed(false);
-                        newPicts.add(tempPicture);
-                        System.out.println("> Picture compressed and saved saved ");
-                    }else
-                        newPicts.add(pict);
-                }
-            }
-            p.setPictures(newPicts);
-/*            System.out.println(owner);
-            System.out.println(p);*/
-        }
-
         return feedPosts;
     }
 
@@ -136,11 +85,9 @@ public class FeedController {
         System.out.println("\n> setOwner\n");
         if(files!=null){
             for(MultipartFile file: files){
-                Picture pic = new Picture(file.getOriginalFilename() ,file.getContentType() ,compressBytes(file.getBytes()));
-                pic.setCompressed(true);
+                Picture pic = pictureService.from(file);
                 pic.setPost(post);
                 pictureRepository.save(pic);
-                System.out.println("> Picture compressed and saved saved ");
             }
         }
         System.out.println("\n> to save\n");
@@ -249,48 +196,6 @@ public class FeedController {
         Collections.reverse(recommendedPosts);
 
         System.out.println("\n\n\n 3 ===================================\n\n\n");
-        for(Post p: recommendedPosts) {
-            User owner = p.getOwner();
-
-            Picture pic = owner.getProfilePicture();
-            if(pic != null){
-                if(pic.isCompressed()){
-                    Picture dbPic = pictureRepository.findById(pic.getId()).orElseThrow(()->new UserNotFoundException("Pic with "+pic.getId()+" not found"));;
-                    Picture tempPicture = new Picture(dbPic.getId(),dbPic.getName(),dbPic.getType(),decompressBytes(dbPic.getBytes()));
-                    tempPicture.setCompressed(false);
-                    owner.setProfilePicture(tempPicture);
-                }
-            }
-
-            Set<Comment> comments = p.getComments();
-            for(Comment c: comments){
-                User commentOwner = c.getUserMadeBy();
-                Picture cpic = commentOwner.getProfilePicture();
-                if(cpic != null){
-                    if(cpic.isCompressed()){
-                        Picture tempPicture = new Picture(cpic.getId(),cpic.getName(),cpic.getType(),decompressBytes(cpic.getBytes()));
-                        tempPicture.setCompressed(false);
-                        commentOwner.setProfilePicture(tempPicture);
-                    }
-                }
-            }
-
-            Set<Picture> newPicts = new HashSet<>();
-            for(Picture pict : p.getPictures()){
-                if(pict != null){
-                    if(pict.isCompressed()){
-                        Picture tempPicture = new Picture(pict.getId(),pict.getName(),pict.getType(),decompressBytes(pict.getBytes()));
-                        tempPicture.setCompressed(false);
-                        newPicts.add(tempPicture);
-                        System.out.println("> Picture compressed and saved saved ");
-                    }else
-                        newPicts.add(pict);
-                }
-            }
-            p.setPictures(newPicts);
-/*            System.out.println(owner);
-            System.out.println(p);*/
-        }
         return recommendedPosts;
     }
 

@@ -1,2 +1,2 @@
-<img *ngIf="photo; else noPhoto" [src]="photo" alt="" (error)="photo = null">
+<img *ngIf="photo$ | async as url; else noPhoto" [src]="url" alt="" (error)="photo$ = null">
 <ng-template #noPhoto>{{ letters }}</ng-template>

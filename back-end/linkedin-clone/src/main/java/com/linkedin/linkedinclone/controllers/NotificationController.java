@@ -1,7 +1,5 @@
 package com.linkedin.linkedinclone.controllers;
 
-import com.linkedin.linkedinclone.dto.NetworkUserDTO;
-import com.linkedin.linkedinclone.dto.NotificationsDTO;
 import com.linkedin.linkedinclone.exceptions.UserNotFoundException;
 import com.linkedin.linkedinclone.model.*;
 import com.linkedin.linkedinclone.repositories.ConnectionRepository;
@@ -11,8 +9,6 @@ import com.linkedin.linkedinclone.repositories.UserRepository;
 import com.linkedin.linkedinclone.services.UserService;
 import lombok.AllArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;

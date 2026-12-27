@@ -12,10 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashSet;
 import java.util.Set;
-
-import static com.linkedin.linkedinclone.utils.PictureSave.decompressBytes;
 
 @RestController
 @AllArgsConstructor
@@ -37,32 +34,6 @@ public class ChatController {
         for(Chat c: currentUser.getChats())
             System.out.println(c);
 
-        for(Chat c: currentUser.getChats()) {
-            System.out.println(c);
-            for(User u: c.getUsers()){
-                Picture pic = u.getProfilePicture();
-                if(pic != null){
-                    if(pic.isCompressed()){
-                        Picture tempPicture = new Picture(pic.getId(),pic.getName(),pic.getType(),decompressBytes(pic.getBytes()));
-                        pic.setCompressed(false);
-                        u.setProfilePicture(tempPicture);
-                    }
-                }
-
-            }
-
-            for(Message m: c.getMessages()){
-                User u = m.getUserMadeBy();
-                Picture pic = u.getProfilePicture();
-                if(pic != null){
-                    if(pic.isCompressed()){
-                        Picture tempPicture = new Picture(pic.getId(),pic.getName(),pic.getType(),decompressBytes(pic.getBytes()));
-                        pic.setCompressed(false);
-                        u.setProfilePicture(tempPicture);
-                    }
-                }
-            }
-        }
         return currentUser.getChats();
     }
 
@@ -88,5 +59,4 @@ public class ChatController {
     }
 
 }
-
 

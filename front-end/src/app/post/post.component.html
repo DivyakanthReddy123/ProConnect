@@ -9,8 +9,8 @@
   </header>
 
   <p class="lead prose">{{ post.content }}</p>
-  <div class="pictures" *ngIf="pictures.length">
-    <img *ngFor="let url of pictures" [src]="url | trusted" [alt]="'Photo shared by ' + (post.owner | fullName)" loading="lazy">
+  <div class="pictures" *ngIf="post.pictures?.length">
+    <app-photo *ngFor="let picture of post.pictures" [picture]="picture" [about]="'Photo shared by ' + (post.owner | fullName)"></app-photo>
   </div>
 
   <div class="tools">

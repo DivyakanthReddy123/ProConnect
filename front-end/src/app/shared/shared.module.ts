@@ -11,6 +11,7 @@ import { GrowDirective } from './grow.directive';
 import { IconComponent } from './icon/icon.component';
 import { LogoComponent } from './logo/logo.component';
 import { PersonComponent } from './person/person.component';
+import { PhotoComponent } from './photo/photo.component';
 import { RevealComponent } from './reveal/reveal.component';
 import { SkeletonComponent } from './skeleton/skeleton.component';
 import { AgoPipe, DayPipe, FullNamePipe, RoleLinePipe, TrustedPipe } from './text.pipes';
@@ -25,6 +26,7 @@ const PIECES = [
   IconComponent,
   LogoComponent,
   PersonComponent,
+  PhotoComponent,
   RevealComponent,
   SkeletonComponent,
   ToastComponent,
