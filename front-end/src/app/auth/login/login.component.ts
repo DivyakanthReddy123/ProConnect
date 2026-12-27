@@ -3,7 +3,6 @@ import { NgForm } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthenticationService } from '../../authentication.service';
 import { Login } from '../../model/login';
-import { UserDetails } from '../../model/user-details';
 import { AccountService } from '../../services/account.service';
 import { focusFirstProblem, problemWith } from '../../shared/forms';
 
@@ -15,6 +14,7 @@ export class LoginComponent implements OnInit {
   model = new Login();
   loading = false;
   problem = '';
+  private readonly sentWith = this.route.snapshot.queryParams;
 
   constructor(
     private route: ActivatedRoute,
@@ -25,8 +25,16 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.account.signedIn) {
-      this.router.navigateByUrl(this.account.startPage, { replaceUrl: true });
+      this.router.navigateByUrl(this.nextPage, { replaceUrl: true });
     }
+  }
+
+  /** Why someone is here who wanted to be on another page. */
+  get note(): string {
+    if (this.sentWith.ended) {
+      return 'You’ve been signed out. Sign in again to go on where you were.';
+    }
+    return this.sentWith.returnUrl ? 'Please sign in to open that page.' : '';
   }
 
   login(form: NgForm, submit: Event): void {
@@ -37,19 +45,16 @@ export class LoginComponent implements OnInit {
     }
     this.loading = true;
     this.authentication.login(this.model.username, this.model.password).subscribe(
-      (response) => {
-        const details = new UserDetails();
-        details.id = response.body.id;
-        details.token = response.headers.get('Authorization');
-        details.roles = response.body.roles.map((role) => role.name);
-        this.authentication.setLoggedInUser(details);
-        this.router.navigateByUrl(this.route.snapshot.queryParams.returnUrl || this.account.startPage);
-      },
+      () => this.router.navigateByUrl(this.nextPage),
       (error) => {
         this.loading = false;
         const said = problemWith(error, 'We couldn’t sign you in. Please try again in a moment.');
         this.problem = said === 'Bad credentials' ? 'That email and password don’t match. Please try again.' : said;
       }
     );
+  }
+
+  private get nextPage(): string {
+    return this.sentWith.returnUrl || this.account.startPage;
   }
 }

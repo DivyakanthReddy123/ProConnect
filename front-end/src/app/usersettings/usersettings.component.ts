@@ -1,8 +1,6 @@
 import { Component } from '@angular/core';
 import { NgForm } from '@angular/forms';
-import { take } from 'rxjs/operators';
 import { AuthenticationService } from '../authentication.service';
-import { UserDetails } from '../model/user-details';
 import { AccountService } from '../services/account.service';
 import { UserService } from '../services/user.service';
 import { focusFirstProblem, problemWith } from '../shared/forms';
@@ -61,11 +59,7 @@ export class UsersettingsComponent {
       id: this.account.id, currentPassword: this.password.current, newPassword: this.password.next, passwordConfirm: this.password.again
     }).subscribe(
       (response) => {
-        // Every token from before the change has stopped working, so the server sends a new one
-        const token = response.headers.get('Authorization');
-        this.authentication.getLoggedInUser().pipe(take(1)).subscribe((details) => {
-          this.authentication.setLoggedInUser(Object.assign(new UserDetails(), details, { token }));
-        });
+        this.authentication.renew(response.headers.get('Authorization'));
         this.saved(form, 'Password changed');
       },
       (error) => this.fail('password', error, submit)

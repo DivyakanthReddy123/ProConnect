@@ -3,7 +3,6 @@ import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthenticationService } from '../../authentication.service';
 import { User } from '../../model/user';
-import { UserDetails } from '../../model/user-details';
 import { AccountService } from '../../services/account.service';
 import { focusFirstProblem, problemWith } from '../../shared/forms';
 import { fitPhoto, isPhoto } from '../../shared/pictures';
@@ -75,14 +74,7 @@ export class SignupComponent implements OnInit {
 
     this.loading = true;
     this.authentication.signup(data).subscribe(
-      (response) => {
-        const details = new UserDetails();
-        details.id = response.body.id;
-        details.token = response.headers.get('Authorization');
-        details.roles = response.body.roles.map((role) => role.name);
-        this.authentication.setLoggedInUser(details);
-        this.router.navigateByUrl(this.account.startPage, { state: { isNew: true } });
-      },
+      () => this.router.navigateByUrl(this.account.startPage, { state: { isNew: true } }),
       (error) => {
         this.loading = false;
         const said = problemWith(error, 'We couldn’t create your account. Please try again in a moment.');

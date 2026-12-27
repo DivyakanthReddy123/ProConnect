@@ -3,7 +3,6 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, Subscription } from 'rxjs';
 import { startWith } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { AuthenticationService } from '../authentication.service';
 import { whileVisible } from '../shared/while-visible';
 import { AccountService } from './account.service';
 
@@ -13,19 +12,15 @@ export interface Unread {
   notifications: number;
 }
 
-const NOTHING: Unread = { messages: 0, notifications: 0 };
 const OFTEN = 30 * 1000;
 
 /** The numbers in the menu. */
 @Injectable({ providedIn: 'root' })
 export class UnreadService {
-  private readonly latest = new BehaviorSubject<Unread>(NOTHING);
+  private readonly latest = new BehaviorSubject<Unread>({ messages: 0, notifications: 0 });
   readonly counts$: Observable<Unread> = this.latest.asObservable();
 
-  constructor(private http: HttpClient, private account: AccountService, authentication: AuthenticationService) {
-    // The next person to sign in starts from nothing
-    authentication.getLoggedInUser().subscribe(() => this.latest.next(NOTHING));
-  }
+  constructor(private http: HttpClient, private account: AccountService) {}
 
   /** Keeps the numbers up to date until it is stopped. */
   watch(): Subscription {
@@ -33,9 +28,7 @@ export class UnreadService {
   }
 
   check(): void {
-    if (this.account.signedIn) {
-      this.http.get<Unread>(`${environment.apiUrl}/in/${this.account.id}/unread`)
-        .subscribe((counts) => this.latest.next(counts), () => null);
-    }
+    this.http.get<Unread>(`${environment.apiUrl}/in/${this.account.id}/unread`)
+      .subscribe((counts) => this.latest.next(counts), () => null);
   }
 }

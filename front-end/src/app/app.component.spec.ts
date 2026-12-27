@@ -1,6 +1,8 @@
+import { TestBed } from '@angular/core/testing';
 import { AnotherPageComponent, nothingElseSent, Page, play, setUp, signIn, toast } from '../testing/page';
 import { person } from '../testing/samples';
 import { AppComponent } from './app.component';
+import { AuthenticationService } from './authentication.service';
 import { NavbarComponent } from './navbar/navbar.component';
 
 describe('AppComponent', () => {
@@ -35,6 +37,14 @@ describe('AppComponent', () => {
     const page = open('/login').visit('/elsewhere');
     expect(document.activeElement).toBe(page.find('#page'));
     expect(document.title).toBe('ProConnect');
+  }));
+
+  it('hears about signing in or out in another tab', play(() => {
+    signIn();
+    open('/login');
+    const follow = spyOn(TestBed.inject(AuthenticationService), 'followOtherTabs');
+    window.dispatchEvent(new StorageEvent('storage'));
+    expect(follow).toHaveBeenCalled();
   }));
 
   it('says what a page alerts in a message on the page', play(() => {

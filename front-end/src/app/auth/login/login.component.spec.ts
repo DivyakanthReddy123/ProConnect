@@ -34,6 +34,15 @@ describe('LoginComponent', () => {
     expect(page.address).toBe('/jobs');
   }));
 
+  it('says why someone is here', play(() => {
+    open('/login?returnUrl=%2Fjobs');
+    expect(page.text).toContain('Please sign in to open that page.');
+    page.visit('/elsewhere').visit('/login?returnUrl=%2Fjobs&ended=true');
+    expect(page.text).toContain('You’ve been signed out. Sign in again to go on where you were.');
+    page.visit('/elsewhere').visit('/login');
+    expect(page.find('.notice')).toBeNull();
+  }));
+
   it('says when the email and password don’t match', play(() => {
     open();
     fillIn().press('Sign in').refuse('POST', '/login', 401, 'Bad credentials');

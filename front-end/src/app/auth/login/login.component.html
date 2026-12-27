@@ -4,6 +4,8 @@
     <h1>Sign in</h1>
     <p class="muted intro">New to ProConnect? <a routerLink="/signup">Create an account</a></p>
 
+    <p class="notice" role="status" *ngIf="note && !problem"><app-icon name="alert" [size]="22"></app-icon>{{ note }}</p>
+
     <app-field label="Email" missing="Please enter your email" wrong="Please enter an email like name@example.com">
       <input class="input" type="email" name="username" [(ngModel)]="model.username" required email autocomplete="username" placeholder="you@example.com">
     </app-field>

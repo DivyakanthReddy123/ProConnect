@@ -4,16 +4,16 @@ import { filter, finalize, share, switchMap, take, tap, timeout } from 'rxjs/ope
 import { AuthenticationService } from '../authentication.service';
 import { Connection } from '../model/connection';
 import { User } from '../model/user';
-import { UserDetails } from '../model/user-details';
 import { otherIn } from '../shared/people';
 import { PATIENCE } from './recent.service';
 import { UserService } from './user.service';
+
+export type RoleName = 'ADMIN' | 'RECRUITER' | 'PROFESSIONAL';
 
 /** The signed-in member, loaded once and shared by the menu and every page. */
 @Injectable({ providedIn: 'root' })
 export class AccountService {
   private readonly me = new BehaviorSubject<User>(null);
-  private details: UserDetails = null;
   /** Counts the changes made here, to notice a reply that is older than one of them. */
   private changes = 0;
   /** The first request for the record, while it is on its way. */
@@ -22,25 +22,18 @@ export class AccountService {
   /** The member's own record; waits until it has loaded. */
   readonly me$: Observable<User> = this.me.pipe(filter((user) => !!user));
 
-  constructor(authentication: AuthenticationService, private users: UserService) {
-    authentication.getLoggedInUser().subscribe((details) => {
-      this.details = details;
-      if (!details) {
-        this.me.next(null);
-      }
-    });
-  }
+  constructor(private authentication: AuthenticationService, private users: UserService) {}
 
   get id(): number {
-    return this.details ? this.details.id : null;
+    return this.authentication.member?.id;
   }
 
   get signedIn(): boolean {
-    return !!this.details;
+    return !!this.authentication.member;
   }
 
-  hasRole(role: 'ADMIN' | 'RECRUITER' | 'PROFESSIONAL'): boolean {
-    return !!this.details && (this.details.roles || []).indexOf(role) !== -1;
+  hasRole(role: RoleName): boolean {
+    return this.signedIn && this.authentication.member.roles.includes(role);
   }
 
   /** The first page for this kind of member. */

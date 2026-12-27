@@ -1,6 +1,5 @@
 import { TestBed, tick } from '@angular/core/testing';
 import { nothingElseSent, play, sent, setUp, signIn } from '../../testing/page';
-import { AuthenticationService } from '../authentication.service';
 import { Unread, UnreadService } from './unread.service';
 
 describe('UnreadService', () => {
@@ -39,13 +38,4 @@ describe('UnreadService', () => {
     document.dispatchEvent(new Event('visibilitychange'));
     expect(sent('GET', '/in/1/unread')).toBeTruthy();
   }));
-
-  it('starts from nothing for the next person', () => {
-    service.check();
-    sent('GET', '/in/1/unread').flush({ messages: 1, notifications: 2 });
-    TestBed.inject(AuthenticationService).setLoggedInUser(null);
-    expect(counts).toEqual({ messages: 0, notifications: 0 });
-    service.check();
-    nothingElseSent();
-  });
 });

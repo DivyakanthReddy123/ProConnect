@@ -6,20 +6,14 @@ describe('AdminComponent', () => {
   const people = () => [person(1, 'Ada Admin', { roles: [role('ADMIN')] }), person(2, 'Priya Nair'), person(3, 'Tomas Berg')];
   let page: Page;
 
-  const open = (...roles: string[]) => {
-    signIn(1, ...roles);
+  const open = () => {
+    signIn(1, 'ADMIN');
     setUp([{ path: 'admin', component: AdminComponent }], [AdminComponent]);
     page = new Page().visit('/admin');
   };
 
-  it('sends everyone else to their own start page', play(() => {
-    open('PROFESSIONAL');
-    expect(page.address).toBe('/feed');
-    nothingElseSent();
-  }));
-
   it('lists everyone; administrators can’t be picked', play(() => {
-    open('ADMIN');
+    open();
     page.answer('GET', '/admin/users', people());
     expect(page.texts('app-person strong')).toEqual(['Ada Admin', 'Priya Nair', 'Tomas Berg']);
     page.field('Select everyone').click();
@@ -43,7 +37,7 @@ describe('AdminComponent', () => {
     });
 
     it('waits until someone is selected', play(() => {
-      open('ADMIN');
+      open();
       page.answer('GET', '/admin/users', people()).press('Download JSON');
       expect(page.text).toContain('Select at least one person first.');
       expect(saved).toBeNull();
@@ -51,7 +45,7 @@ describe('AdminComponent', () => {
     }));
 
     it('says so when the records didn’t arrive, and can be tried again', play(() => {
-      open('ADMIN');
+      open();
       page.answer('GET', '/admin/users', people()).field('Select Priya Nair').click();
       page.settle().press('Download JSON').refuse('POST', '/admin/users/export');
       expect(toast()).toBe('The download didn’t start. Please try again.');
@@ -60,7 +54,7 @@ describe('AdminComponent', () => {
 
     describe('of the people who are selected', () => {
       beforeEach(play(() => {
-        open('ADMIN');
+        open();
         page.answer('GET', '/admin/users', people());
         page.field('Select Priya Nair').click();
         page.settle().press('Download JSON');

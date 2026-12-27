@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, HostListener, OnInit } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { ActivatedRouteSnapshot, NavigationEnd, NavigationError, Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
+import { AuthenticationService } from './authentication.service';
 import { AccountService } from './services/account.service';
 import { ToastService } from './shared/toast/toast.service';
 
@@ -15,7 +16,13 @@ export class AppComponent implements OnInit {
   withMenu = false;
   private path: string = null;
 
-  constructor(private router: Router, private title: Title, private account: AccountService, private toast: ToastService) {}
+  constructor(
+    private router: Router,
+    private title: Title,
+    private authentication: AuthenticationService,
+    private account: AccountService,
+    private toast: ToastService
+  ) {}
 
   ngOnInit(): void {
     window.alert = (message?: any) => this.toast.error(String(message || 'Something went wrong'));
@@ -28,6 +35,11 @@ export class AppComponent implements OnInit {
     this.router.events
       .pipe(filter((event) => event instanceof NavigationError && event.error?.name === 'ChunkLoadError'))
       .subscribe(() => this.toast.error('That page didn’t open. Please reload and try again.'));
+  }
+
+  @HostListener('window:storage')
+  followOtherTabs(): void {
+    this.authentication.followOtherTabs();
   }
 
   skipToPage(event: Event): void {

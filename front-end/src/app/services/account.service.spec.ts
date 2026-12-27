@@ -3,7 +3,6 @@ import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { sent, signIn } from '../../testing/page';
 import { asked, askedBy, link, person } from '../../testing/samples';
-import { AuthenticationService } from '../authentication.service';
 import { User } from '../model/user';
 import { AccountService } from './account.service';
 
@@ -33,7 +32,7 @@ describe('AccountService', () => {
     expect(startPage('RECRUITER', 'PROFESSIONAL')).toBe('/recruiter/dashboard');
     expect(startPage('ADMIN')).toBe('/admin');
     start();
-    expect([account.signedIn, account.id, account.startPage]).toEqual([false, null, '/login']);
+    expect([account.signedIn, account.id, account.startPage]).toEqual([false, undefined, '/login']);
   });
 
   it('shows a change at once', () => {
@@ -79,16 +78,5 @@ describe('AccountService', () => {
     sent('GET', '/in/1').flush(person(1, 'Maya Rao'));
     account.load().subscribe((user) => seen.push(user.name)).unsubscribe();
     expect(seen.slice(2)).toEqual(['Maya', 'Maya']);
-  });
-
-  it('forgets the member when they sign out', () => {
-    start(1, 'PROFESSIONAL');
-    load({});
-    TestBed.inject(AuthenticationService).setLoggedInUser(null);
-    expect(account.signedIn).toBeFalse();
-
-    let seen: User = null;
-    account.me$.subscribe((user) => seen = user);
-    expect(seen).toBeNull();
   });
 });

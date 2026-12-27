@@ -1,8 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
 import { finalize, switchMap } from 'rxjs/operators';
 import { User } from '../model/user';
-import { AccountService } from '../services/account.service';
 import { AdminService } from '../services/admin.service';
 import { ToastService } from '../shared/toast/toast.service';
 
@@ -30,14 +28,10 @@ export class AdminComponent implements OnInit {
   /** The download that is on its way. */
   busy: 'json' | 'xml' = null;
 
-  constructor(private account: AccountService, private api: AdminService, private router: Router, private toast: ToastService) {}
+  constructor(private api: AdminService, private toast: ToastService) {}
 
   ngOnInit(): void {
-    if (this.account.hasRole('ADMIN')) {
-      this.load();
-    } else {
-      this.router.navigate([this.account.startPage]);
-    }
+    this.load();
   }
 
   load(): void {

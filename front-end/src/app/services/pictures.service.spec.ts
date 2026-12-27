@@ -1,7 +1,6 @@
 import { SecurityContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
-import { AuthenticationService } from '../authentication.service';
 import { nothingElseSent, sent, setUp, signIn } from '../../testing/page';
 import { PicturesService } from './pictures.service';
 
@@ -36,16 +35,5 @@ describe('PicturesService', () => {
     show(5);
     sent('GET', '/in/1/pictures/5').flush(new Blob(['a photo']));
     expect(read(shown[2])).toMatch(/^blob:/);
-  });
-
-  it('forgets every photo when someone signs out', () => {
-    const revoke = spyOn(URL, 'revokeObjectURL');
-    show(5);
-    sent('GET', '/in/1/pictures/5').flush(new Blob(['a photo']));
-    TestBed.inject(AuthenticationService).setLoggedInUser(null);
-    expect(revoke).toHaveBeenCalledWith(read(shown[0]));
-    show(5);
-    expect(shown[1]).toBeNull();
-    nothingElseSent();
   });
 });

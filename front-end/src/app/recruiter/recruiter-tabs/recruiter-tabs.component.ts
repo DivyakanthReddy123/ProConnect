@@ -1,8 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { AccountService } from '../../services/account.service';
 
-/** The way around the recruiting pages. Takes people who are not signed in to the sign-in page. */
+/** The way around the recruiting pages. */
 @Component({
   selector: 'app-recruiter-tabs',
   template: `
@@ -14,7 +13,7 @@ import { AccountService } from '../../services/account.service';
     </nav>`,
   styles: ['nav { margin-bottom: 32px; }']
 })
-export class RecruiterTabsComponent implements OnInit {
+export class RecruiterTabsComponent {
   readonly path = this.router.url.split(/[?#]/)[0];
   readonly tabs = [
     { name: 'Dashboard', link: '/recruiter/dashboard' },
@@ -22,11 +21,5 @@ export class RecruiterTabsComponent implements OnInit {
     { name: 'Company', link: '/recruiter/profile' }
   ];
 
-  constructor(private account: AccountService, private router: Router) {}
-
-  ngOnInit(): void {
-    if (!this.account.signedIn) {
-      this.router.navigate(['/login']);
-    }
-  }
+  constructor(private router: Router) {}
 }

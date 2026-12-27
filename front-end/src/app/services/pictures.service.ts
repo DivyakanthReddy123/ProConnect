@@ -4,32 +4,19 @@ import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
 import { Observable, of } from 'rxjs';
 import { catchError, map, shareReplay } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { AuthenticationService } from '../authentication.service';
 import { Picture } from '../model/picture';
+import { AccountService } from './account.service';
 
 /** Gets photos, which the server only gives to members, and keeps each of them while the app is open. */
 @Injectable({ providedIn: 'root' })
 export class PicturesService {
   private readonly photos = new Map<number, Observable<SafeUrl>>();
-  private urls: string[] = [];
-  private userId: number = null;
 
-  constructor(private http: HttpClient, private sanitizer: DomSanitizer, authentication: AuthenticationService) {
-    authentication.getLoggedInUser().subscribe((details) => {
-      const userId = details ? details.id : null;
-      if (userId !== this.userId) {
-        // The next person to sign in starts with nothing
-        this.photos.clear();
-        this.urls.forEach((url) => URL.revokeObjectURL(url));
-        this.urls = [];
-        this.userId = userId;
-      }
-    });
-  }
+  constructor(private http: HttpClient, private sanitizer: DomSanitizer, private account: AccountService) {}
 
   /** An address an <img> can show, or null when there is no photo or it cannot be shown. */
   show(picture: Picture): Observable<SafeUrl> {
-    if (!picture || !picture.id || !this.userId) {
+    if (!picture || !picture.id) {
       return of(null);
     }
     if (!this.photos.has(picture.id)) {
@@ -39,12 +26,8 @@ export class PicturesService {
   }
 
   private fetch(id: number): Observable<SafeUrl> {
-    return this.http.get(`${environment.apiUrl}/in/${this.userId}/pictures/${id}`, { responseType: 'blob' }).pipe(
-      map((photo) => {
-        const url = URL.createObjectURL(photo);
-        this.urls.push(url);
-        return this.sanitizer.bypassSecurityTrustUrl(url);
-      }),
+    return this.http.get(`${environment.apiUrl}/in/${this.account.id}/pictures/${id}`, { responseType: 'blob' }).pipe(
+      map((photo) => this.sanitizer.bypassSecurityTrustUrl(URL.createObjectURL(photo))),
       catchError(() => {
         // Asked for again the next time it comes up
         this.photos.delete(id);
