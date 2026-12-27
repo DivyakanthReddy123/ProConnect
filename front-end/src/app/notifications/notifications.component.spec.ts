@@ -1,5 +1,7 @@
-import { Page, play, sent, setUp, signIn } from '../../testing/page';
+import { TestBed } from '@angular/core/testing';
+import { nothingElseSent, Page, play, sent, setUp, signIn } from '../../testing/page';
 import { askedBy, job, person, post } from '../../testing/samples';
+import { UnreadService } from '../services/unread.service';
 import { NotificationsComponent } from './notifications.component';
 
 describe('NotificationsComponent', () => {
@@ -28,6 +30,29 @@ describe('NotificationsComponent', () => {
 
     page.visit('/elsewhere').visit('/notifications');
     expect(page.texts('h2')).toEqual(['Earlier']);
+  }));
+
+  it('shows what happens while it is open', play(() => {
+    open();
+    page.load(me).answer('GET', '/in/1/notifications', notes()).answer('PUT', '/in/1/notifications/seen', null);
+    page.answer('GET', '/in/1/unread', { messages: 0, notifications: 0 });
+    nothingElseSent();
+
+    TestBed.inject(UnreadService).check();
+    page.answer('GET', '/in/1/unread', { messages: 0, notifications: 2 });
+    page.answer('GET', '/in/1', { ...me, userFollowedBy: [askedBy(3, priya)] });
+    const seen = notes().map((note) => ({ ...note, isShown: true }));
+    page.answer('GET', '/in/1/notifications', [...seen, { id: 8, type: 'JOB_POST', isShown: false, new_job: job(10, 'Writer') }]);
+    expect(page.texts('h2')).toEqual(['1 person wants to connect', 'New', 'Earlier']);
+    // What was new when the page opened stays there for this visit
+    expect(page.texts('.option strong')).toEqual(['Writer', 'Designer', 'Priya Nair']);
+    expect(sent('PUT', '/in/1/notifications/seen').request.body).toEqual({ upTo: 8 });
+  }));
+
+  it('leaves everything new when I go before it is here', play(() => {
+    open();
+    page.visit('/elsewhere');
+    expect(sent('GET', '/in/1/notifications').cancelled).toBeTrue();
   }));
 
   it('leads to what it is about', play(() => {

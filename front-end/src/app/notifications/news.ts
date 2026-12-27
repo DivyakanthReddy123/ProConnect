@@ -22,12 +22,12 @@ export interface News {
   query: { post?: number; job?: number };
 }
 
-/** Comments, likes and jobs with the latest first. Likes of the same post share one line. */
-export function newsFrom(notes: Notification[]): News[] {
+/** Comments, likes and jobs with the latest first. Likes of the same post share one line. Some may be new although they were seen. */
+export function newsFrom(notes: Notification[], alsoNew = new Set<number>()): News[] {
   const news: News[] = [];
   const likes = new Map<number, Notification[]>();
   [...notes].sort((a, b) => b.id - a.id).forEach((note) => {
-    const basics = { id: note.id, isNew: !note.isShown };
+    const basics = { id: note.id, isNew: !note.isShown || alsoNew.has(note.id) };
     const { new_comment: comment, new_interest: like, new_job: job } = note;
     if (note.type === 'COMMENT' && comment && comment.post) {
       news.push({

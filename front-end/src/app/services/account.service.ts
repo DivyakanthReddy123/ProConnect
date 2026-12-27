@@ -16,8 +16,8 @@ export class AccountService {
   private readonly me = new BehaviorSubject<User>(null);
   /** Counts the changes made here, to notice a reply that is older than one of them. */
   private changes = 0;
-  /** The first request for the record, while it is on its way. */
-  private first: Observable<User> = null;
+  /** The request for the record, while it is on its way. */
+  private running: Observable<User> = null;
 
   /** The member's own record; waits until it has loaded. */
   readonly me$: Observable<User> = this.me.pipe(filter((user) => !!user));
@@ -54,12 +54,9 @@ export class AccountService {
 
   refresh(): Observable<User> {
     return defer(() => {
-      if (this.me.value) {
-        return this.latest();
-      }
-      // The menu and the page both ask at the start; one request is enough
-      this.first = this.first || this.latest().pipe(finalize(() => this.first = null), share());
-      return this.first;
+      // The menu and a page often ask at the same moment; one request is enough
+      this.running = this.running || this.latest().pipe(finalize(() => this.running = null), share());
+      return this.running;
     });
   }
 

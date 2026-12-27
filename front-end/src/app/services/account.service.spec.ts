@@ -78,5 +78,10 @@ describe('AccountService', () => {
     sent('GET', '/in/1').flush(person(1, 'Maya Rao'));
     account.load().subscribe((user) => seen.push(user.name)).unsubscribe();
     expect(seen.slice(2)).toEqual(['Maya', 'Maya']);
+
+    // The same goes for bringing it up to date
+    account.refresh().subscribe();
+    account.refresh().subscribe();
+    sent('GET', '/in/1').flush(person(1, 'Maya Rao'));
   });
 });

@@ -1,4 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { filter, skip } from 'rxjs/operators';
 import { Notification } from '../model/notification';
 import { User } from '../model/user';
 import { AccountService } from '../services/account.service';
@@ -15,12 +17,17 @@ const STEP = 20;
   templateUrl: './notifications.component.html',
   styleUrls: ['./notifications.component.css']
 })
-export class NotificationsComponent implements OnInit {
+export class NotificationsComponent implements OnInit, OnDestroy {
   readonly requests = requestsTo;
   fresh: News[] = [];
   earlier: News[] = null;
   most = STEP;
   failed = false;
+
+  /** What was new during this visit. It stays marked while the page is open; the next visit finds it among the earlier ones. */
+  private readonly marked = new Set<number>();
+  private loading = Subscription.EMPTY;
+  private subscription: Subscription;
 
   constructor(
     public account: AccountService,
@@ -31,13 +38,24 @@ export class NotificationsComponent implements OnInit {
 
   ngOnInit(): void {
     this.load();
+    // What happens while the page is open shows up by itself
+    this.subscription = this.unread.counts$.pipe(skip(1), filter((counts) => counts.notifications > 0)).subscribe(() => this.load());
+  }
+
+  ngOnDestroy(): void {
+    this.loading.unsubscribe();
+    this.subscription.unsubscribe();
   }
 
   load(): void {
     this.failed = false;
-    this.recent.load('notifications', this.api.getNotifications(this.account.id)).subscribe(
+    this.loading.unsubscribe();
+    // Who wants to connect with me is in my own record
+    this.account.refresh().subscribe({ error: () => null });
+    this.loading = this.recent.load('notifications', this.api.getNotifications(this.account.id)).subscribe(
       (notes) => {
-        const news = newsFrom(notes);
+        notes.filter((note) => !note.isShown).forEach((note) => this.marked.add(note.id));
+        const news = newsFrom(notes, this.marked);
         this.fresh = news.filter((item) => item.isNew);
         this.earlier = news.filter((item) => !item.isNew);
         this.markSeen(notes);
@@ -54,7 +72,6 @@ export class NotificationsComponent implements OnInit {
     return item.id;
   }
 
-  /** What was new stays marked while the page is open; the next visit finds it among the earlier ones. */
   private markSeen(notes: Notification[]): void {
     if (notes.some((note) => !note.isShown)) {
       notes.forEach((note) => note.isShown = true);

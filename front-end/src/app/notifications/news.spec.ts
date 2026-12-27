@@ -19,6 +19,10 @@ describe('newsFrom', () => {
     expect(news[0]).toEqual(jasmine.objectContaining({ who: 'Tomas Berg', did: 'commented on your post', quote: 'Congratulations!', link: '/feed', query: { post: 20 } }));
   });
 
+  it('can keep something marked as new after it was seen', () => {
+    expect(newsFrom([like(30), like(31, priya, post(21, 'Another one', me))], new Set([30])).map((item) => [item.id, item.isNew])).toEqual([[31, false], [30, true]]);
+  });
+
   it('puts the likes of one post on one line', () => {
     expect(line(like(30))).toBe('Priya Nair liked your post');
     expect(newsFrom([like(30), like(31, tomas)]).map((item) => item.who)).toEqual(['Tomas Berg and Priya Nair']);
