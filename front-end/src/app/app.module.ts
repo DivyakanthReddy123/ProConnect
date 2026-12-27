@@ -1,5 +1,4 @@
-import { RouterModule, Routes } from '@angular/router';
-import { NgModule, Component } from '@angular/core';
+import { NgModule } from '@angular/core';
 
 import { BrowserModule } from '@angular/platform-browser';
 import { UserService } from './services/user.service';
@@ -47,58 +46,6 @@ import { SkeletonComponent } from './shared/skeleton/skeleton.component';
 import { ToastComponent } from './shared/toast/toast.component';
 import { PageHeaderComponent } from './shared/page-header/page-header.component';
 
-const appRoutes: Routes = [
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full',
-  },
-  { path: 'users', children: [
-    {path: ':id' , 
-    children: [
-        {path: '', component: UserDetailsComponent},
-        // {path: 'passwordchange', component: ChangePasswordComponent, canActivate: [UserGuard]},
-        // {path: 'edit', component: UserEditComponent, canActivate: [UserGuard]},
-        // { path: 'messages', component: MessagePageComponent, canActivate: [UserGuard]}
-        ] }
-    ] 
-  },
-  {
-    path: 'login',
-    component: LoginComponent,
-  },
-  {
-    path: 'signup',
-    component: SignupComponent,
-  },
-  {
-    path: 'feed',
-    component: FeedComponent,
-  },
-  {
-    path: 'messaging/:id',
-    component: MessagingComponent,
-  },
-  {
-    path: 'messaging',
-    component: MessagingComponent,
-  },
-  { path: 'admin', children: [
-    {path: '', component: AdminComponent},
-    // {path: 'exportdata', component: AppDataExportComponent }
-   ] //, canActivate: [AdminGuard]
-  },
-  { path: 'settings', component: UsersettingsComponent},
-  { path: 'network', component: NetworkComponent},
-  { path: 'notifications', component: NotificationsComponent},
-  { path: 'jobs', component: JobsComponent},
-  { path: 'recruiter/dashboard', component: RecruiterDashboardComponent },
-  { path: 'recruiter/post-job', component: RecruiterPostJobComponent },
-  { path: 'recruiter/jobs', component: RecruiterMyJobsComponent },
-  { path: 'recruiter/jobs/:jobId/applicants', component: RecruiterApplicantsComponent },
-  { path: 'recruiter/profile', component: RecruiterProfileComponent },
-];
-
 @NgModule({
   declarations: [
     AppComponent,
@@ -142,7 +89,6 @@ const appRoutes: Routes = [
     MatFormFieldModule,
     MatGridListModule,
     MatRadioModule,
-    RouterModule.forRoot(appRoutes),
     TooltipModule.forRoot(),
     NgbModule,
   ],
