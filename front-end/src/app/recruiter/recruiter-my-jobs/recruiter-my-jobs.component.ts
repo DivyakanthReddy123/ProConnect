@@ -42,9 +42,8 @@ export class RecruiterMyJobsComponent implements OnInit {
     return [placeOf(job), typeOf(job)].filter(Boolean).join(', ');
   }
 
-  applicants(job: Job): string {
-    const count = job.usersApplied.length;
-    return `${count} applicant${count === 1 ? '' : 's'}`;
+  applicants({ applicants }: Job): string {
+    return `${applicants} applicant${applicants === 1 ? '' : 's'}`;
   }
 
   turn(job: Job): void {

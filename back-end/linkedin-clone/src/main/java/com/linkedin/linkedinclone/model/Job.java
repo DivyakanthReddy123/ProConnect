@@ -1,15 +1,10 @@
 package com.linkedin.linkedinclone.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import lombok.*;
 
 import javax.persistence.*;
 import javax.validation.constraints.Size;
 import java.sql.Timestamp;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
 
 @Entity
 @Data
@@ -62,21 +57,13 @@ public class Job {
     @Column
     private String status = "ACTIVE";
 
-    @ManyToOne(cascade = CascadeType.ALL)
-    @JsonIgnoreProperties(value = {"jobsCreated","jobApplied","recommendedJobs","interestReactions"},allowSetters = true)
+    @ManyToOne
     @EqualsAndHashCode.Exclude
     @ToString.Exclude
     private User userMadeBy;
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"jobApplied","jobsCreated","recommendedJobs","interestReactions"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Set<User> usersApplied = new HashSet<>();
-
-    @ManyToMany(mappedBy="recommendedJobs",fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"recommendedJobs","jobsCreated","jobApplied","interestReactions","usersFollowing","userFollowedBy","posts"},allowSetters = true)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private List<User> recommendedTo = new ArrayList<>();
+    /** Whether people can apply. Jobs from before there was a status count as open. */
+    public boolean isOpen() {
+        return status == null || status.isEmpty() || status.equalsIgnoreCase("ACTIVE");
+    }
 }

@@ -5,7 +5,7 @@ import { RecruiterTabsComponent } from '../recruiter-tabs/recruiter-tabs.compone
 import { RecruiterApplicantsComponent } from './recruiter-applicants.component';
 
 describe('RecruiterApplicantsComponent', () => {
-  const skill = (id: number, description: string, isPublic = 1) => ({ id, description, isPublic } as SkillsAndExperience);
+  const skill = (id: number, description: string) => ({ id, description } as SkillsAndExperience);
   let page: Page;
 
   const open = () => {
@@ -17,12 +17,11 @@ describe('RecruiterApplicantsComponent', () => {
   it('lists who applied, with the skills they show to everyone', play(() => {
     open();
     page.answer('GET', '/in/1/jobs/5/applicants', [
-      person(6, 'Sofia Rossi'), person(5, 'Ben Carter', { skills: [skill(2, 'Excel'), skill(1, 'Research'), skill(3, 'Juggling', 0)] })
+      person(5, 'Ben Carter', { skills: [skill(1, 'Research'), skill(2, 'Excel')] }), person(6, 'Sofia Rossi')
     ]);
     expect(page.text).toContain('Designer');
     expect(page.texts('app-person strong')).toEqual(['Ben Carter', 'Sofia Rossi']);
     expect(page.text).toContain('Research, Excel');
-    expect(page.text).not.toContain('Juggling');
   }));
 
   it('says when nobody has applied yet, or when the list didn’t load', play(() => {

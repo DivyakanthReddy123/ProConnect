@@ -1,11 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { Job } from '../../model/job';
-import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { JobsService } from '../../services/jobs.service';
 import { problemWith } from '../../shared/forms';
 import { ToastService } from '../../shared/toast/toast.service';
-import { companyOf, factsOf, hasApplied, isMine, isOpen } from '../job-facts';
+import { companyOf, factsOf, isMine, isOpen } from '../job-facts';
 
 /** Everything about one job, with the button to apply. */
 @Component({
@@ -32,7 +31,7 @@ export class JobDetailComponent {
     if (isMine(this.job, this.account.id)) {
       return 'mine';
     }
-    if (hasApplied(this.job, this.account.id)) {
+    if (this.job.applied) {
       return 'applied';
     }
     return !isOpen(this.job) ? 'closed' : this.jobSeeker ? 'open' : 'others';
@@ -45,9 +44,9 @@ export class JobDetailComponent {
     }
     this.sending = job;
     this.api.apply(job.id, this.account.id).subscribe(
-      () => {
+      ({ applicants }) => {
         this.sending = null;
-        job.usersApplied = [...(job.usersApplied || []), { id: this.account.id } as User];
+        Object.assign(job, { applicants, applied: true });
         this.applied.emit(job);
         this.toast.success(companyOf(job) ? `Application sent to ${companyOf(job)}` : 'Application sent');
       },

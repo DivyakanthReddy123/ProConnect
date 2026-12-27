@@ -45,7 +45,7 @@ public class PeopleService {
     @Transactional(readOnly = true)
     public MeView me(Long userId) {
         List<LinkView> links = connectionRepository.findAllOf(userId).stream().map(LinkView::of).collect(Collectors.toList());
-        List<JobSummary> jobs = jobsRepository.findByUserMadeByIdOrderByIdDesc(userId).stream().map(JobSummary::of).collect(Collectors.toList());
+        List<JobSummary> jobs = jobsRepository.findPostedBy(userId).stream().map(JobSummary::of).collect(Collectors.toList());
         JobSummary newest = jobsRepository.findOpen(PageRequest.of(0, 1)).stream().map(JobSummary::of).findFirst().orElse(null);
         return new MeView(find(userId), entryRepository.findByOwner(userId), audience.connectionsOf(userId).size(), links, jobs, newest);
     }

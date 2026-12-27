@@ -1,11 +1,9 @@
+import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpResponse } from '@angular/common/http';
-import { Job } from '../model/job';
 import { Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { User } from '../model/user';
-import { lightJob, lightProfile } from '../shared/light';
 import { environment } from '../../environments/environment';
+import { Job } from '../model/job';
+import { User } from '../model/user';
 
 @Injectable({
   providedIn: 'root'
@@ -16,40 +14,44 @@ export class JobsService {
 
   constructor(private http: HttpClient) {}
 
-  addJob(job: Job, userId: number): Observable<HttpResponse<string>> {
-    return this.http.post<string>(`${this.baseUrl}/in/${userId}/new-job`, job, { observe: 'response' });
+  addJob(job: Partial<Job>, userId: number): Observable<Job> {
+    return this.http.post<Job>(`${this.baseUrl}/in/${userId}/new-job`, job);
   }
 
+  /** The open jobs and those I posted or applied for, the latest first. */
   getJobs(userId: number): Observable<Job[]> {
-    return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/jobs`)
-      .pipe(map((jobs) => jobs.map(lightJob)));
+    return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/jobs`);
   }
 
+  /** The open jobs, the best match first. */
   getRecommendedJobs(userId: number): Observable<Job[]> {
-    return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/recommended-jobs`)
-      .pipe(map((jobs) => jobs.map(lightJob)));
+    return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/recommended-jobs`);
   }
 
-  apply(jobId: number, userId: number): Observable<string> {
-    return this.http.put<string>(`${this.baseUrl}/in/${userId}/jobs/make-application/${jobId}`, {});
+  /** Any job, also one that is closed by now. */
+  getJob(jobId: number, userId: number): Observable<Job> {
+    return this.http.get<Job>(`${this.baseUrl}/in/${userId}/jobs/${jobId}`);
+  }
+
+  apply(jobId: number, userId: number): Observable<Job> {
+    return this.http.put<Job>(`${this.baseUrl}/in/${userId}/jobs/make-application/${jobId}`, {});
   }
 
   getRecruiterJobs(userId: number): Observable<Job[]> {
-    return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/recruiter/jobs`)
-      .pipe(map((jobs) => jobs.map(lightJob)));
+    return this.http.get<Job[]>(`${this.baseUrl}/in/${userId}/recruiter/jobs`);
   }
 
+  /** Everyone who applied, by name, with the first skills they show to everyone. */
   getApplicants(userId: number, jobId: number): Observable<User[]> {
-    return this.http.get<User[]>(`${this.baseUrl}/in/${userId}/jobs/${jobId}/applicants`)
-      .pipe(map((people) => people.map(lightProfile)));
+    return this.http.get<User[]>(`${this.baseUrl}/in/${userId}/jobs/${jobId}/applicants`);
   }
 
   /** Changes what is given; anything left out stays as it was. */
-  updateJob(userId: number, jobId: number, job: Partial<Job>): Observable<HttpResponse<string>> {
-    return this.http.put<string>(`${this.baseUrl}/in/${userId}/jobs/${jobId}`, job, { observe: 'response' });
+  updateJob(userId: number, jobId: number, job: Partial<Job>): Observable<Job> {
+    return this.http.put<Job>(`${this.baseUrl}/in/${userId}/jobs/${jobId}`, job);
   }
 
-  deleteJob(userId: number, jobId: number): Observable<HttpResponse<string>> {
-    return this.http.delete<string>(`${this.baseUrl}/in/${userId}/jobs/${jobId}`, { observe: 'response' });
+  deleteJob(userId: number, jobId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/in/${userId}/jobs/${jobId}`);
   }
 }

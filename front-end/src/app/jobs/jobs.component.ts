@@ -8,7 +8,7 @@ import { RecentService } from '../services/recent.service';
 import { newestFirst } from '../shared/dates';
 import { ToastService } from '../shared/toast/toast.service';
 import { Turns } from '../shared/turns';
-import { FILTERS, hasApplied, isMine, isOpen, JobFilter, matchesSearch, placeOf, typeOf } from './job-facts';
+import { FILTERS, isMine, isOpen, JobFilter, matchesSearch, placeOf, typeOf } from './job-facts';
 import { keepApplication, keepSavedJobs, lastApplication, savedJobs } from './kept-jobs';
 
 type Order = 'latest' | 'relevant';
@@ -37,6 +37,8 @@ export class JobsComponent implements OnInit, OnDestroy {
   saved = savedJobs(this.account.id);
   failed = false;
 
+  /** The list has arrived from the server; until then it can be the one from last time. */
+  private upToDate = false;
   private readonly turns: Turns;
   private subscription: Subscription;
 
@@ -61,6 +63,7 @@ export class JobsComponent implements OnInit, OnDestroy {
       }
       this.openFromAddress(Number(params.get('job')) || null);
       this.arrange();
+      this.findMissing();
     });
     this.load();
   }
@@ -81,12 +84,13 @@ export class JobsComponent implements OnInit, OnDestroy {
     const order = this.order;
     const latest = order === 'latest';
     this.failed = false;
+    this.upToDate = false;
     this.recent
       .load(`jobs.${order}`, latest ? this.api.getJobs(this.account.id) : this.api.getRecommendedJobs(this.account.id))
       .subscribe(
         (jobs) => {
           if (order === this.order) {
-            this.jobs = latest ? [...jobs].sort(newestFirst) : jobs;
+            this.jobs = jobs;
             if (latest) {
               this.rememberApplication();
             }
@@ -94,7 +98,12 @@ export class JobsComponent implements OnInit, OnDestroy {
           }
         },
         () => this.failed = this.failed || (order === this.order && (!this.jobs || this.missing)),
-        () => this.checkAddress(order)
+        () => {
+          if (order === this.order) {
+            this.upToDate = true;
+            this.findMissing();
+          }
+        }
       );
   }
 
@@ -124,7 +133,7 @@ export class JobsComponent implements OnInit, OnDestroy {
   }
 
   note(job: Job): string {
-    if (hasApplied(job, this.account.id)) {
+    if (job.applied) {
       return 'Applied';
     }
     return !isOpen(job) ? 'Closed' : isMine(job, this.account.id) ? 'Your post' : '';
@@ -167,8 +176,8 @@ export class JobsComponent implements OnInit, OnDestroy {
   applied(job: Job): void {
     // The list may have been brought up to date while the application was on its way
     const current = (this.jobs || []).find((each) => each.id === job.id);
-    if (current && !hasApplied(current, this.account.id)) {
-      current.usersApplied = job.usersApplied;
+    if (current) {
+      Object.assign(current, { applicants: job.applicants, applied: true });
     }
     keepApplication(this.account.id, job);
   }
@@ -180,7 +189,7 @@ export class JobsComponent implements OnInit, OnDestroy {
   /** Puts the right jobs in the list and one of them in the details. */
   private arrange(): void {
     const jobs = this.jobs || [];
-    const mine = (job: Job) => isMine(job, this.account.id) || hasApplied(job, this.account.id) || this.isSaved(job);
+    const mine = (job: Job) => isMine(job, this.account.id) || job.applied || this.isSaved(job);
     const inReach = jobs.filter((job) => (isOpen(job) || mine(job)) && matchesSearch(job, this.query));
     this.filters = FILTERS.filter((filter) => filter.usual || inReach.some((job) => filter.fits(job, this.saved)));
     this.shown = inReach.filter((job) => this.filter.fits(job, this.saved));
@@ -201,20 +210,41 @@ export class JobsComponent implements OnInit, OnDestroy {
     }
   }
 
-  /** A link can be older than the job it leads to. Only the latest jobs hold every one of them. */
-  private checkAddress(order: Order): void {
-    if (order === this.order && this.missing) {
-      if (order === 'latest') {
-        this.toast.info('That job isn’t here anymore');
-      }
-      this.router.navigate([], { queryParams: { job: null }, queryParamsHandling: 'merge', replaceUrl: true });
+  /** A link can lead to a job that is not in the list, such as a closed one, or to one that is gone. */
+  private findMissing(): void {
+    const id = this.openId;
+    if (!this.upToDate || !this.missing) {
+      return;
     }
+    const stillMissing = () => this.upToDate && this.missing && this.openId === id;
+    this.api.getJob(id, this.account.id).subscribe(
+      (job) => {
+        if (stillMissing()) {
+          this.jobs = [...this.jobs, job];
+          if (this.order === 'latest') {
+            this.jobs.sort(newestFirst);
+          }
+          this.arrange();
+        }
+      },
+      (error) => {
+        if (!stillMissing()) {
+          return;
+        }
+        if (error.status === 404) {
+          this.toast.info('That job isn’t here anymore');
+          this.router.navigate([], { queryParams: { job: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        } else {
+          this.failed = true;
+        }
+      }
+    );
   }
 
   /** The feed shows how the last application is doing. */
   private rememberApplication(): void {
     const kept = lastApplication(this.account.id);
-    const sent = this.jobs.filter((job) => hasApplied(job, this.account.id));
+    const sent = this.jobs.filter((job) => job.applied);
     keepApplication(this.account.id, sent.find((job) => kept && job.id === kept.id) || sent[0] || null);
   }
 }

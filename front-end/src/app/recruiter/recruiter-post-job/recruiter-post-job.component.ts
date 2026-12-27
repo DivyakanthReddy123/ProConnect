@@ -18,17 +18,13 @@ export class RecruiterPostJobComponent implements OnInit {
   readonly modes = ['Remote', 'Hybrid', 'Onsite'];
   /** The most the server keeps in one line, in the list of skills and in the description. */
   readonly longest = { line: 255, skills: 1000, description: 1500 };
-  job = new Job();
+  job: Partial<Job> = { jobType: 'Full-time', workMode: 'Hybrid', status: 'ACTIVE', description: '' };
   sending = false;
   problem = '';
 
   constructor(private account: AccountService, private api: JobsService, private router: Router, private toast: ToastService) {}
 
   ngOnInit(): void {
-    this.job.jobType = 'Full-time';
-    this.job.workMode = 'Hybrid';
-    this.job.status = 'ACTIVE';
-    this.job.description = '';
     this.account.me$.pipe(take(1)).subscribe((me) => {
       this.job.companyName = this.job.companyName || me.currentCompany;
       this.job.location = this.job.location || me.city;

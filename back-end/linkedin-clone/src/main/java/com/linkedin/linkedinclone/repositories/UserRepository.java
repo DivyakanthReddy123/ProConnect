@@ -1,5 +1,6 @@
 package com.linkedin.linkedinclone.repositories;
 
+import com.linkedin.linkedinclone.delivery.Recipient;
 import com.linkedin.linkedinclone.dto.PersonView;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.model.User;
@@ -32,4 +33,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     /** Person and job title. */
     @Query("select u.id, u.currentJob from User u where u.id in :people and u.currentJob is not null")
     List<Object[]> findJobTitles(@Param("people") Collection<Long> people);
+
+    /** Where to reach everyone with this role, except the person who has the news. */
+    @Query("select new com.linkedin.linkedinclone.delivery.Recipient(u.id, u.name, u.username, u.phoneNumber) from User u join u.roles r where r.name = :role and u.id <> :except")
+    List<Recipient> findRecipients(@Param("role") RoleType role, @Param("except") Long except);
 }

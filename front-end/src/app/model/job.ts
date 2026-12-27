@@ -1,6 +1,6 @@
-import { User } from "./user";
+import { User } from './user';
 
-export class Job {
+export interface Job {
   id: number;
   title: string;
   description: string;
@@ -16,5 +16,7 @@ export class Job {
   applicationDeadline: string;
   status: string;
   userMadeBy: User;
-  usersApplied: Array<User> = new Array<User>();
+  /** How many people applied, and whether I am one of them. */
+  applicants: number;
+  applied: boolean;
 }

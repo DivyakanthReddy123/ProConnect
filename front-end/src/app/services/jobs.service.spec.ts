@@ -28,9 +28,13 @@ describe('JobsService', () => {
     expect(found).toEqual(['Designer']);
   });
 
-  it('applies for a job and gets the applicants of one', () => {
+  it('gets one job, applies for it and gets its applicants', () => {
+    api.getJob(5, 1).subscribe((opening) => found = [opening.title]);
+    sent('GET', '/in/1/jobs/5').flush(designer);
+    expect(found).toEqual(['Designer']);
+
     api.apply(5, 1).subscribe();
-    sent('PUT', '/in/1/jobs/make-application/5').flush(null);
+    sent('PUT', '/in/1/jobs/make-application/5').flush(designer);
 
     api.getApplicants(1, 5).subscribe((people) => found = people.map((each) => each.name));
     sent('GET', '/in/1/jobs/5/applicants').flush([person(2, 'Priya Nair')]);

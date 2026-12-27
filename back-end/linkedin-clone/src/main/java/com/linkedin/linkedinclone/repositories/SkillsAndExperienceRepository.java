@@ -17,4 +17,8 @@ public interface SkillsAndExperienceRepository extends JpaRepository<SkillsAndEx
     /** Person and skill, in the order they were added. */
     @Query("select e.userSk.id, e.description from SkillsAndExperience e where e.userSk.id in :people order by e.id")
     List<Object[]> findSkills(@Param("people") Collection<Long> people);
+
+    /** The skills these people show to everyone, in the order they were added. */
+    @Query("select e from SkillsAndExperience e where e.userSk.id in :people and e.isPublic = 1 order by e.id")
+    List<SkillsAndExperience> findPublicSkills(@Param("people") Collection<Long> people);
 }

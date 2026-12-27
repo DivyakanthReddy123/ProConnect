@@ -35,8 +35,6 @@ export const isOpen = (job: Job): boolean => !job.status || job.status.toUpperCa
 
 export const isMine = (job: Job, userId: number): boolean => !!job.userMadeBy && job.userMadeBy.id === userId;
 
-export const hasApplied = (job: Job, userId: number): boolean => (job.usersApplied || []).some((user) => user.id === userId);
-
 /** Who is hiring, with the recruiter's own company as the fallback. */
 export function companyOf(job: Job): string {
   return (job.companyName || (job.userMadeBy && job.userMadeBy.currentCompany) || '').trim();
@@ -51,7 +49,7 @@ export function factsOf(job: Job): { name: string; value: string }[] {
     { name: 'Pay', value: job.salary },
     { name: 'Location', value: job.location },
     { name: 'Type', value: typeOf(job) },
-    { name: 'Applicants', value: String((job.usersApplied || []).length) },
+    { name: 'Applicants', value: String(job.applicants) },
     { name: 'Experience', value: job.experienceRequired },
     { name: 'Openings', value: job.numberOfOpenings > 1 ? String(job.numberOfOpenings) : '' },
     { name: 'Apply by', value: day(job.applicationDeadline) }

@@ -16,17 +16,16 @@ describe('JobsComponent', () => {
     page = new Page().visit(address).answer('GET', '/in/1/jobs', jobs);
   };
   const jobs = () => [
-    job(1, 'Nurse', { userMadeBy: daniel, location: 'Boston', jobType: 'Full-time' }),
+    job(4, 'Job I had', { userMadeBy: daniel, status: 'CLOSED', applicants: 1, applied: true }),
     job(2, 'Writer', { userMadeBy: daniel, workMode: 'Remote', jobType: 'Full-time' }),
-    job(3, 'Filled job', { userMadeBy: daniel, status: 'CLOSED' }),
-    job(4, 'Job I had', { userMadeBy: daniel, status: 'CLOSED', usersApplied: [person(1, 'Maya Rao')] })
+    job(1, 'Nurse', { userMadeBy: daniel, location: 'Boston', jobType: 'Full-time' })
   ];
   const listed = () => page.texts('.option > .option-text > strong');
   const chosen = () => page.find('app-job-detail h2').textContent;
 
   beforeEach(() => spyOnProperty(Turns.prototype, 'onPhone').and.returnValue(false));
 
-  it('lists the newest first and leaves out closed jobs that have nothing to do with me', play(() => {
+  it('lists the jobs and opens the first one', play(() => {
     open('/jobs', jobs());
     expect(listed()).toEqual(['Job I had', 'Writer', 'Nurse']);
     expect(chosen()).toBe('Job I had');
@@ -66,15 +65,16 @@ describe('JobsComponent', () => {
     open('/jobs?job=2', jobs());
     page.press('Apply now');
     expect(page.text).toContain('Sending');
-    page.answer('PUT', '/in/1/jobs/make-application/2', null);
+    page.answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer', { applicants: 5, applied: true }));
     expect(toast()).toBe('Application sent to Northwind');
+    expect(page.texts('.facts dd')).toContain('5');
     expect(page.control('Apply now')).toBeUndefined();
     expect(lastApplication(1)).toEqual({ id: 2, title: 'Writer', company: 'Northwind', open: true });
   }));
 
   it('remembers the job I applied for, not the one I opened since', play(() => {
     open('/jobs?job=2', jobs());
-    page.press('Apply now').visit('/jobs?job=1').answer('PUT', '/in/1/jobs/make-application/2', null);
+    page.press('Apply now').visit('/jobs?job=1').answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer'));
     expect(lastApplication(1).title).toBe('Writer');
     page.visit('/jobs?job=2');
     expect(page.control('Apply now')).toBeUndefined();
@@ -83,29 +83,46 @@ describe('JobsComponent', () => {
   it('marks an application in a list that arrived in the meantime', play(() => {
     open('/jobs?job=2', jobs());
     page.visit('/elsewhere').visit('/jobs?job=2').press('Apply now').answer('GET', '/in/1/jobs', jobs());
-    page.answer('PUT', '/in/1/jobs/make-application/2', null);
+    page.answer('PUT', '/in/1/jobs/make-application/2', job(2, 'Writer'));
     expect(page.control('Apply now')).toBeUndefined();
   }));
 
   it('remembers the last application when the relevant jobs leave it out', play(() => {
     open('/jobs', jobs());
     expect(lastApplication(1).title).toBe('Job I had');
-    page.press('Relevant').answer('GET', '/in/1/recommended-jobs', [jobs()[0]]);
+    page.press('Relevant').answer('GET', '/in/1/recommended-jobs', [jobs()[2]]);
     expect(lastApplication(1).title).toBe('Job I had');
   }));
 
   it('says when the job in a link is gone', play(() => {
     open('/jobs?job=99', jobs());
+    page.refuse('GET', '/in/1/jobs/99', 404);
     expect(toast()).toBe('That job isn’t here anymore');
     expect(page.address).toBe('/jobs');
     expect(chosen()).toBe('Job I had');
+  }));
+
+  it('opens a closed job from a link without putting it in the list', play(() => {
+    open('/jobs?job=3', jobs());
+    page.refuse('GET', '/in/1/jobs/3').press('Try again').answer('GET', '/in/1/jobs', jobs());
+    page.answer('GET', '/in/1/jobs/3', job(3, 'Filled job', { userMadeBy: daniel, status: 'CLOSED' }));
+    expect(chosen()).toBe('Filled job');
+    expect(page.text).toContain('This job is closed.');
+    expect(listed()).toEqual(['Job I had', 'Writer', 'Nurse']);
+  }));
+
+  it('finds a job that was posted while the page was open', play(() => {
+    open('/jobs', jobs());
+    page.visit('/jobs?job=9').answer('GET', '/in/1/jobs/9', job(9, 'Baker', { userMadeBy: daniel }));
+    expect(chosen()).toBe('Baker');
+    expect(listed()).toEqual(['Baker', 'Job I had', 'Writer', 'Nurse']);
   }));
 
   it('waits for a job that is newer than the list from last time', play(() => {
     open('/jobs', jobs());
     page.visit('/elsewhere').visit('/jobs?job=9');
     expect(page.find('app-job-detail')).toBeNull();
-    page.answer('GET', '/in/1/jobs', [...jobs(), job(9, 'Baker')]);
+    page.answer('GET', '/in/1/jobs', [job(9, 'Baker'), ...jobs()]);
     expect(chosen()).toBe('Baker');
   }));
 

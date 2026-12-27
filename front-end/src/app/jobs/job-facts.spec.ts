@@ -1,11 +1,11 @@
 import { job, person } from '../../testing/samples';
-import { companyOf, factsOf, FILTERS, hasApplied, isMine, isOpen, matchesSearch } from './job-facts';
+import { companyOf, factsOf, FILTERS, isMine, isOpen, matchesSearch } from './job-facts';
 
 describe('job facts', () => {
   const daniel = person(7, 'Daniel Osei', { currentCompany: 'Northwind' });
   const designer = job(1, 'Product designer', {
     jobType: 'Full-time', workMode: 'Hybrid', location: 'Boston', salary: '$90k', numberOfOpenings: 1, applicationDeadline: '2026-03-01',
-    userMadeBy: daniel, usersApplied: [person(8, 'Ben Carter')], description: 'Design tools for nurses'
+    userMadeBy: daniel, applicants: 1, description: 'Design tools for nurses'
   });
 
   it('filters by what the recruiter picked, or by the words of an older post', () => {
@@ -26,12 +26,11 @@ describe('job facts', () => {
     expect(matchesSearch(designer, '')).toBeTrue();
   });
 
-  it('knows whether a job is open, mine or applied for', () => {
+  it('knows whether a job is open or mine', () => {
     expect(isOpen(designer)).toBeTrue();
     expect(isOpen(job(2, 'Older post', { status: null }))).toBeTrue();
     expect(isOpen(job(3, 'Filled', { status: 'CLOSED' }))).toBeFalse();
     expect([isMine(designer, 7), isMine(designer, 8)]).toEqual([true, false]);
-    expect([hasApplied(designer, 7), hasApplied(designer, 8)]).toEqual([false, true]);
   });
 
   it('names the company of the recruiter when the job has none', () => {

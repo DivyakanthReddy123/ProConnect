@@ -1,8 +1,7 @@
 package com.linkedin.linkedinclone.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-
-
+import com.linkedin.linkedinclone.enumerations.RoleType;
 import lombok.*;
 import org.hibernate.annotations.Fetch;
 import org.hibernate.annotations.FetchMode;
@@ -11,9 +10,7 @@ import javax.persistence.*;
 import javax.validation.constraints.Email;
 import javax.validation.constraints.NotBlank;
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -113,11 +110,6 @@ public class User {
     @ToString.Exclude
     private Set<Post> posts = new HashSet<>();
 
-    @ManyToMany(cascade = CascadeType.PERSIST,fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"recommendedTo","interestReactions","comments","owner"} , allowSetters = true)
-    @Fetch(value= FetchMode.SELECT)
-    private List<Post> recommendedPosts = new ArrayList<>();
-
     @OneToMany(fetch = FetchType.EAGER, mappedBy="userMadeBy")
     @JsonIgnoreProperties("userMadeBy")
     @EqualsAndHashCode.Exclude
@@ -143,14 +135,6 @@ public class User {
     @JsonIgnoreProperties(value = {"usersApplied","userMadeBy","recommendedTo"})
     private Set<Job> jobsCreated = new HashSet<>();
 
-    @ManyToMany(fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"usersApplied","userMadeBy","recommendedTo"})
-    private Set<Job> jobApplied = new HashSet<>();
-
-    @ManyToMany(cascade = CascadeType.PERSIST,fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"usersApplied","userMadeBy","recommendedTo"} , allowSetters = true)
-    private List<Job> recommendedJobs = new ArrayList<>();
-
     /* ----------- CHAT ----------- */
 
     @OneToMany(fetch = FetchType.EAGER, mappedBy="userMadeBy")
@@ -167,5 +151,9 @@ public class User {
         this.password = password;
         this.name = name;
         this.surname = surname;
+    }
+
+    public boolean is(RoleType role) {
+        return roles.stream().anyMatch((mine) -> mine.getName() == role);
     }
 }

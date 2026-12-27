@@ -5,7 +5,6 @@ import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
 import { JobsService } from '../../services/jobs.service';
 import { RecentService } from '../../services/recent.service';
-import { fullName } from '../../shared/people';
 
 /** Everyone who applied for one job. */
 @Component({
@@ -26,7 +25,7 @@ export class RecruiterApplicantsComponent implements OnInit {
   load(): void {
     this.failed = false;
     this.recent.load(`applicants.${this.jobId}`, this.api.getApplicants(this.account.id, this.jobId)).subscribe(
-      (people) => this.people = [...people].sort((a, b) => fullName(a).localeCompare(fullName(b))),
+      (people) => this.people = people,
       () => this.failed = !this.people
     );
   }
@@ -35,10 +34,8 @@ export class RecruiterApplicantsComponent implements OnInit {
     return (me.jobsCreated || []).find((job) => job.id === this.jobId);
   }
 
-  /** The first skills someone shows to everyone. */
   skills(person: User): string {
-    const shown = (person.skills || []).filter((skill) => skill.isPublic === 1).sort((a, b) => a.id - b.id);
-    return shown.slice(0, 4).map((skill) => skill.description).join(', ');
+    return person.skills.map((skill) => skill.description).join(', ');
   }
 
   byId(_: number, person: User): number {

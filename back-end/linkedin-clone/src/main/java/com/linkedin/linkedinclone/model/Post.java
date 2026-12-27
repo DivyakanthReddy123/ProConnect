@@ -54,14 +54,6 @@ public class Post {
     @ToString.Exclude
     private Set<Picture> pictures = new HashSet<>();
 
-
-    @ManyToMany(mappedBy="recommendedPosts",fetch = FetchType.EAGER)
-    @JsonIgnoreProperties(value = {"recommendedPosts","posts","interestReactions","posts","usersFollowing","userFollowedBy","posts","comments","notifications","interestReactions","jobsCreated","interactions","jobApplied","messages","chats"},allowSetters = true)
-    @Fetch(value= FetchMode.SELECT)
-    @EqualsAndHashCode.Exclude
-    @ToString.Exclude
-    private Set<User> recommendedTo = new HashSet<User>();
-
     public Post(String content) {
         this.content = content;
     }

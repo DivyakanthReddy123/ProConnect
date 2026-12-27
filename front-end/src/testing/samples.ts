@@ -25,7 +25,7 @@ export const asked = (id: number, userFollowed: User, isAccepted = false): Conne
 export const askedBy = (id: number, userFollowing: User, isAccepted = false): Connection => ({ id, isAccepted, userFollowing } as Connection);
 
 export const job = (id: number, title: string, more: Partial<Job> = {}): Job =>
-  ({ id, title, status: 'ACTIVE', timestamp: at(id), usersApplied: [], ...more } as Job);
+  ({ id, title, status: 'ACTIVE', timestamp: at(id), applicants: 0, applied: false, ...more } as Job);
 
 export const post = (id: number, content: string, owner: User, more: Partial<Post> = {}): Post =>
   ({ id, content, owner, timestamp: at(id), comments: [], pictures: [], likes: 0, liked: false, ...more });

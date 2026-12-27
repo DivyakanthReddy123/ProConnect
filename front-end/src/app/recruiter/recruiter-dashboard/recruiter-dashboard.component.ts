@@ -5,8 +5,6 @@ import { AccountService } from '../../services/account.service';
 import { JobsService } from '../../services/jobs.service';
 import { RecentService } from '../../services/recent.service';
 
-const applicants = (job: Job): number => job.usersApplied.length;
-
 /** Where recruiters start: how their jobs are doing, at a glance. */
 @Component({
   selector: 'app-recruiter-dashboard',
@@ -18,7 +16,6 @@ export class RecruiterDashboardComponent implements OnInit {
   readonly isNew = !!(history.state && history.state.isNew);
   readonly open = isOpen;
   readonly place = placeOf;
-  readonly applicants = applicants;
   jobs: Job[] = null;
   stats: { name: string, value: number }[] = [];
   /** The newest jobs, with the most applicants any of them has. */
@@ -39,11 +36,11 @@ export class RecruiterDashboardComponent implements OnInit {
         this.jobs = jobs;
         this.stats = [
           { name: 'Open jobs', value: jobs.filter(isOpen).length },
-          { name: 'Applicants', value: jobs.reduce((sum, job) => sum + applicants(job), 0) },
+          { name: 'Applicants', value: jobs.reduce((sum, job) => sum + job.applicants, 0) },
           { name: 'Jobs posted', value: jobs.length }
         ];
         this.latest = jobs.slice(0, 5);
-        this.most = Math.max(1, ...this.latest.map(applicants));
+        this.most = Math.max(1, ...this.latest.map((job) => job.applicants));
       },
       () => this.failed = !this.jobs
     );

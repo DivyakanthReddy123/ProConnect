@@ -18,8 +18,8 @@
           <span class="muted">{{ place(job) }}</span>
         </span>
         <span class="meter">
-          <span class="bar grow" [style.--share]="applicants(job) / most"></span>
-          <span class="number">{{ applicants(job) }}<span class="sr-only">{{ applicants(job) === 1 ? ' applicant' : ' applicants' }}</span></span>
+          <span class="bar grow" [style.--share]="job.applicants / most"></span>
+          <span class="number">{{ job.applicants }}<span class="sr-only">{{ job.applicants === 1 ? ' applicant' : ' applicants' }}</span></span>
         </span>
       </a>
     </section>
