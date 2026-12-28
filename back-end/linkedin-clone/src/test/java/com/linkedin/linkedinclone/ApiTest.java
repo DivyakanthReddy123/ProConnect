@@ -1,7 +1,5 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.linkedin.linkedinclone.enumerations.RoleType;
 import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.repositories.RoleRepository;
@@ -9,16 +7,19 @@ import com.linkedin.linkedinclone.repositories.UserRepository;
 import com.linkedin.linkedinclone.security.TokenFilter;
 import com.linkedin.linkedinclone.security.TokenService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -51,7 +52,7 @@ public abstract class ApiTest {
     @Autowired
     private MockMvc server;
     @Autowired
-    private ObjectMapper json;
+    private JsonMapper json;
     @Autowired
     private RoleRepository roleRepository;
     @Autowired
@@ -145,7 +146,7 @@ public abstract class ApiTest {
         return body == null ? request : request.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsBytes(body));
     }
 
-    private Reply send(MockHttpServletRequestBuilder request, String token) throws Exception {
+    private Reply send(AbstractMockHttpServletRequestBuilder<?> request, String token) throws Exception {
         if (token != null) {
             request.header(HttpHeaders.AUTHORIZATION, token);
         }
@@ -172,7 +173,7 @@ public abstract class ApiTest {
 
         /** Why the server said no. */
         public String message() throws Exception {
-            return json.readTree(text).path("message").asText();
+            return json.readTree(text).path("message").asString();
         }
 
         public String header(String name) {
@@ -190,7 +191,7 @@ public abstract class ApiTest {
         private Member(Reply reply, String name) throws Exception {
             this.id = reply.body().get("id").asLong();
             this.name = name;
-            this.email = reply.body().path("username").asText();
+            this.email = reply.body().path("username").asString();
             this.token = reply.header(HttpHeaders.AUTHORIZATION);
         }
 
@@ -287,7 +288,7 @@ public abstract class ApiTest {
 
     protected static JsonNode find(JsonNode list, String field, String value) {
         for (JsonNode item : list) {
-            if (value.equals(item.path(field).asText())) {
+            if (value.equals(item.path(field).asString())) {
                 return item;
             }
         }
@@ -296,7 +297,7 @@ public abstract class ApiTest {
 
     protected static List<String> all(JsonNode list, String field) {
         List<String> values = new ArrayList<>();
-        list.forEach((item) -> values.add(item.path(field).asText()));
+        list.forEach((item) -> values.add(item.path(field).asString()));
         return values;
     }
 }

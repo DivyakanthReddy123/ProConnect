@@ -1,6 +1,5 @@
 package com.linkedin.linkedinclone.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.linkedin.linkedinclone.dto.Problem;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,6 +12,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -22,7 +22,7 @@ import java.nio.charset.StandardCharsets;
 @RequiredArgsConstructor
 public class Refusals implements AuthenticationEntryPoint, AccessDeniedHandler {
 
-    private final ObjectMapper json;
+    private final JsonMapper json;
 
     @Override
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException problem) throws IOException {

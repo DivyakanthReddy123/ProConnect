@@ -1,10 +1,10 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Map;
 
@@ -30,7 +30,7 @@ class AccountTest extends ApiTest {
         Reply reply = signUp(details);
 
         assertEquals("[RECRUITER]", all(reply.body().get("roles"), "name").toString());
-        assertEquals("Northwind", reply.body().get("currentCompany").asText());
+        assertEquals("Northwind", reply.body().get("currentCompany").asString());
         assertNotNull(reply.header(HttpHeaders.AUTHORIZATION));
         assertFalse(reply.text.contains("assword"), reply.text);
     }
@@ -44,7 +44,7 @@ class AccountTest extends ApiTest {
         long id = signUp(details).body().get("id").asLong();
 
         assertTrue(id != maya.id);
-        assertEquals("Maya", maya.get("/in/{me}").body().get("name").asText());
+        assertEquals("Maya", maya.get("/in/{me}").body().get("name").asString());
         assertEquals(200, signIn(maya.email, PASSWORD).status);
     }
 
@@ -96,7 +96,7 @@ class AccountTest extends ApiTest {
         assertEquals("Wrong password!", changeEmail(maya, "a guess", "new." + maya.email).message());
         assertEquals(200, changeEmail(maya, PASSWORD, "new." + maya.email).status);
 
-        assertEquals("new." + maya.email, maya.get("/in/{me}").body().get("username").asText());
+        assertEquals("new." + maya.email, maya.get("/in/{me}").body().get("username").asString());
         assertEquals(200, signIn("new." + maya.email, PASSWORD).status);
         assertEquals(401, signIn(maya.email, PASSWORD).status);
     }

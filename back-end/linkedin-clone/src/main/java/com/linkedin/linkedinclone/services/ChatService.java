@@ -64,7 +64,7 @@ public class ChatService {
     public MessageView write(Long userId, Long chatId, String content) {
         Message message = new Message(content.trim(), new Timestamp(System.currentTimeMillis()));
         message.setChat(chatWith(userId, chatId));
-        message.setUserMadeBy(userRepository.getById(userId));
+        message.setUserMadeBy(userRepository.getReferenceById(userId));
         messageRepository.save(message);
         markSeen(userId, chatId, message.getId());
         return MessageView.of(message);

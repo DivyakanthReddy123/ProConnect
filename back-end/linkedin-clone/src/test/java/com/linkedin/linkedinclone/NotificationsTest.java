@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,10 +21,10 @@ class NotificationsTest extends ApiTest {
 
         JsonNode notes = maya.get("/in/{me}/notifications").body();
         assertEquals("[JOB_POST, COMMENT, INTEREST]", all(notes, "type").toString());
-        assertEquals("Backend engineer", notes.get(0).get("new_job").get("title").asText());
-        assertEquals("Daniel", notes.get(0).get("new_job").get("userMadeBy").get("name").asText());
-        assertEquals("Congratulations!", notes.get(1).get("new_comment").get("content").asText());
-        assertEquals("Priya", notes.get(2).get("new_interest").get("userMadeBy").get("name").asText());
+        assertEquals("Backend engineer", notes.get(0).get("new_job").get("title").asString());
+        assertEquals("Daniel", notes.get(0).get("new_job").get("userMadeBy").get("name").asString());
+        assertEquals("Congratulations!", notes.get(1).get("new_comment").get("content").asString());
+        assertEquals("Priya", notes.get(2).get("new_interest").get("userMadeBy").get("name").asString());
         assertEquals(post, notes.get(2).get("new_interest").get("post").get("id").asLong());
         assertFalse(notes.get(0).get("isShown").asBoolean());
         assertEquals(3, unread(maya));

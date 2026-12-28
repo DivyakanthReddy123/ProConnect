@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -19,9 +19,9 @@ class MainRoutesTest extends ApiTest {
         maya.put("/in/{me}/feed/post-interested/" + post, body()).body();
 
         JsonNode seen = find(maya.get("/in/{me}/feed-posts").body(), "content", "Nine screens became three");
-        assertEquals("Priya", seen.get("owner").get("name").asText());
-        assertEquals("Well done", seen.get("comments").get(0).get("content").asText());
-        assertEquals("Maya", seen.get("comments").get(0).get("userMadeBy").get("name").asText());
+        assertEquals("Priya", seen.get("owner").get("name").asString());
+        assertEquals("Well done", seen.get("comments").get(0).get("content").asString());
+        assertEquals("Maya", seen.get("comments").get(0).get("userMadeBy").get("name").asString());
         assertEquals(2, priya.get("/in/{me}/notifications").body().size());
     }
 
@@ -35,7 +35,7 @@ class MainRoutesTest extends ApiTest {
         maya.post("/in/{me}/chat/" + chat + "/new-message", body("content", "Hello", "timestamp", "2026-01-05T09:00:00Z")).body();
 
         JsonNode message = omar.chatWith(maya).get("messages").get(0);
-        assertEquals("Hello", message.get("content").asText());
+        assertEquals("Hello", message.get("content").asString());
         assertEquals(maya.id, message.get("userMadeBy").get("id").asLong());
     }
 
@@ -47,7 +47,7 @@ class MainRoutesTest extends ApiTest {
 
         maya.put("/in/{me}/jobs/make-application/" + job, body()).body();
 
-        assertEquals("Daniel", find(maya.get("/in/{me}/jobs").body(), "id", String.valueOf(job)).get("userMadeBy").get("name").asText());
+        assertEquals("Daniel", find(maya.get("/in/{me}/jobs").body(), "id", String.valueOf(job)).get("userMadeBy").get("name").asString());
         assertEquals("[Maya]", all(daniel.get("/in/{me}/jobs/" + job + "/applicants").body(), "name").toString());
         assertEquals(403, maya.post("/in/{me}/new-job", body("title", "Mine", "description", "Not allowed")).status);
     }

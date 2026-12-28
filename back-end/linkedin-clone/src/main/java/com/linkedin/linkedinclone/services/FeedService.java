@@ -102,7 +102,7 @@ public class FeedService {
         // A photo that is turned down stops the post before anything is saved, also in tables that cannot take something back
         List<Picture> pictures = Stream.of(photos == null ? new MultipartFile[0] : photos).map(pictureService::from).collect(Collectors.toList());
         Post post = new Post(content.trim());
-        post.setOwner(userRepository.getById(userId));
+        post.setOwner(userRepository.getReferenceById(userId));
         post.setTimestamp(now());
         postRepository.save(post);
         for (Picture picture : pictures) {
@@ -118,7 +118,7 @@ public class FeedService {
         Post post = find(userId, postId);
         List<InterestReaction> mine = likeRepository.findByPostIdAndUserMadeById(postId, userId);
         if (mine.isEmpty()) {
-            User user = userRepository.getById(userId);
+            User user = userRepository.getReferenceById(userId);
             InterestReaction like = new InterestReaction(user, post);
             like.setTimestamp(now());
             likeRepository.save(like);
@@ -161,7 +161,7 @@ public class FeedService {
     @Transactional
     public CommentView comment(Long userId, Long postId, String content) {
         Post post = find(userId, postId);
-        Comment comment = new Comment(content.trim(), userRepository.getById(userId), post);
+        Comment comment = new Comment(content.trim(), userRepository.getReferenceById(userId), post);
         comment.setTimestamp(now());
         commentRepository.save(comment);
         if (!post.getOwner().getId().equals(userId)) {

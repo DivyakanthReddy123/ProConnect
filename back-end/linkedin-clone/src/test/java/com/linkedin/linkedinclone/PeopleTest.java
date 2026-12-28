@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -90,9 +90,9 @@ class PeopleTest extends ApiTest {
         JsonNode suggestions = maya.get("/in/{me}/network/suggestions").body();
 
         assertEquals(2, suggestions.size());
-        assertEquals("Sofia", suggestions.get(0).get("user").get("name").asText());
+        assertEquals("Sofia", suggestions.get(0).get("user").get("name").asString());
         assertEquals(2, suggestions.get(0).get("shared").asInt());
-        assertEquals("Ben", suggestions.get(1).get("user").get("name").asText());
+        assertEquals("Ben", suggestions.get(1).get("user").get("name").asString());
         assertEquals(1, suggestions.get(1).get("shared").asInt());
         assertEquals(0, leo.get("/in/{me}/network/suggestions").body().size());
     }
@@ -177,9 +177,9 @@ class PeopleTest extends ApiTest {
         maya.put("/in/{me}/editJob", body("website", "")).body();
 
         JsonNode me = maya.get("/in/{me}").body();
-        assertEquals("Designer", me.get("currentJob").asText());
-        assertEquals("Boston", me.get("city").asText());
-        assertEquals("", me.get("website").asText());
+        assertEquals("Designer", me.get("currentJob").asString());
+        assertEquals("Boston", me.get("city").asString());
+        assertEquals("", me.get("website").asString());
         assertTrue(me.get("currentCompany").isNull());
 
         Reply tooLong = maya.put("/in/{me}/editJob", body("city", String.join("", java.util.Collections.nCopies(256, "a"))));

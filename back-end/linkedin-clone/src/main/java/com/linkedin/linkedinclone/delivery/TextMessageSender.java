@@ -2,12 +2,14 @@ package com.linkedin.linkedinclone.delivery;
 
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
 import java.util.stream.Stream;
@@ -19,12 +21,12 @@ public class TextMessageSender {
 
     private static final String ADDRESS = "https://api.twilio.com/2010-04-01/Accounts/{account}/Messages.json";
 
-    private final RestTemplate twilio;
+    private final RestClient twilio;
     private final boolean on;
     private final String account;
     private final String from;
 
-    public TextMessageSender(RestTemplateBuilder builder,
+    public TextMessageSender(RestClient.Builder builder,
                              @Value("${app.notifications.sms.enabled:false}") boolean on,
                              @Value("${twilio.account-sid:}") String account,
                              @Value("${twilio.auth-token:}") String token,
@@ -32,8 +34,9 @@ public class TextMessageSender {
         this.on = on && Stream.of(account, token, from).noneMatch((setting) -> setting.trim().isEmpty());
         this.account = account;
         this.from = from;
-        this.twilio = (this.on ? builder.basicAuthentication(account, token) : builder)
-                .connectTimeout(Duration.ofSeconds(5)).readTimeout(Duration.ofSeconds(10)).build();
+        HttpClientSettings patience = HttpClientSettings.defaults().withTimeouts(Duration.ofSeconds(5), Duration.ofSeconds(10));
+        RestClient.Builder client = builder.requestFactory(ClientHttpRequestFactoryBuilder.detect().build(patience));
+        this.twilio = (this.on ? client.defaultHeaders((headers) -> headers.setBasicAuth(account, token)) : client).build();
     }
 
     public void send(String to, String text) {
@@ -45,7 +48,7 @@ public class TextMessageSender {
         message.add("To", to);
         message.add("Body", text);
         try {
-            twilio.postForEntity(ADDRESS, message, String.class, account);
+            twilio.post().uri(ADDRESS, account).contentType(MediaType.APPLICATION_FORM_URLENCODED).body(message).retrieve().toBodilessEntity();
         } catch (RestClientException problem) {
             log.warn("A text message was not sent: {}", problem.getMessage());
         }

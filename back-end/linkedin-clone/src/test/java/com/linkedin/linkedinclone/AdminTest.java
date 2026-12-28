@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -44,11 +44,11 @@ class AdminTest extends ApiTest {
         assertEquals("[Daniel, Maya]", all(reply.body(), "name").toString());
         assertEquals("[Nurse]", all(reply.body().get(0).get("jobsCreated"), "title").toString());
         JsonNode record = reply.body().get(1);
-        assertEquals(maya.email + " 555-0100", record.get("username").asText() + " " + record.get("phoneNumber").asText());
+        assertEquals(maya.email + " 555-0100", record.get("username").asString() + " " + record.get("phoneNumber").asString());
         assertEquals("[Java]", all(record.get("skills"), "description").toString());
         assertEquals("[Omar]", all(record.get("network"), "name").toString());
         assertEquals("[My first post]", all(record.get("posts"), "content").toString());
-        assertEquals("Well done, Written by Omar", record.get("comments").get(0).get("content").asText() + ", " + record.get("comments").get(0).get("post").asText());
+        assertEquals("Well done, Written by Omar", record.get("comments").get(0).get("content").asString() + ", " + record.get("comments").get(0).get("post").asString());
         assertEquals("[Written by Omar]", all(record.get("likes"), "post").toString());
         assertEquals("[Nurse]", all(record.get("jobsApplied"), "title").toString());
         assertFalse(reply.text.contains("password"));

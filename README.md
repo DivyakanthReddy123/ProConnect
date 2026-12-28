@@ -29,7 +29,7 @@ This project made by <a href="https://github.com/DivyakanthReddy123">Divyakanth 
 
 # Set up
 
-You need Java 17 or newer, MySQL 8, and Node.js 16 with npm.
+You need Java 17 or newer, MySQL 8.4 or newer, and Node.js 16 with npm.
 
 1. __Settings.__ In `back-end/linkedin-clone/src/main/resources`, copy `application.properties.example` to `application.properties` and fill in what is yours. Git leaves your copy alone.
 2. __A key for HTTPS.__ Run this at the top of the project to make a key for your own computer. It asks for a password, which also goes into your settings as `server.ssl.key-store-password`.

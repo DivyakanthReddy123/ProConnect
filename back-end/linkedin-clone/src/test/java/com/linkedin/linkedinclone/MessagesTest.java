@@ -1,8 +1,8 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -91,9 +91,9 @@ class MessagesTest extends ApiTest {
         JsonNode second = omar.post("/in/{me}/chat/" + chat + "/new-message",
                 body("id", first, "content", "  Hi  ", "timestamp", "2001-01-01T00:00:00Z", "userMadeBy", body("id", maya.id))).body();
 
-        assertEquals("Hi", second.get("content").asText());
+        assertEquals("Hi", second.get("content").asString());
         assertEquals(omar.id, second.get("userMadeBy").get("id").asLong());
-        assertTrue(second.get("timestamp").asText().startsWith("20") && !second.get("timestamp").asText().startsWith("2001"));
+        assertTrue(second.get("timestamp").asString().startsWith("20") && !second.get("timestamp").asString().startsWith("2001"));
         assertEquals("[Hello, Hi]", all(maya.get("/in/{me}/chat/" + chat).body().get("messages"), "content").toString());
     }
 

@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Starts with a database of its own that has nobody in it, and with emails off, the way the settings start out. */
 @TestPropertySource(properties = {
-        "spring.datasource.url=jdbc:h2:mem:first-start;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
+        "spring.datasource.url=jdbc:h2:mem:first-start;MODE=MySQL;NON_KEYWORDS=USER;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE",
         "app.admin.email=boss@example.com", "app.admin.password=chosen for this test",
         "app.notifications.email.enabled=false"
 })

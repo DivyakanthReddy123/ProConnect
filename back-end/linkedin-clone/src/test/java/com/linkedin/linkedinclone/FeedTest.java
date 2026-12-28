@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import java.util.Collections;
 
@@ -28,7 +28,7 @@ class FeedTest extends ApiTest {
         JsonNode feed = maya.get("/in/{me}/feed-posts").body();
 
         assertEquals("[" + unknown + ", " + hers + ", " + mine + "]", all(feed, "id").toString());
-        assertEquals("Priya", feed.get(0).get("likedBy").get("name").asText());
+        assertEquals("Priya", feed.get(0).get("likedBy").get("name").asString());
         assertTrue(feed.get(1).get("likedBy").isNull());
         assertEquals(3, maya.get("/in/{me}/recommended-posts").body().size());
         assertEquals("[]", professional("Newcomer").get("/in/{me}/feed-posts").text);
@@ -45,7 +45,7 @@ class FeedTest extends ApiTest {
 
         JsonNode likes = maya.put("/in/{me}/feed/post-interested/" + post, body()).body();
         assertEquals("2 true", likes.get("likes") + " " + likes.get("liked"));
-        assertEquals("INTEREST", priya.get("/in/{me}/notifications").body().get(0).get("type").asText());
+        assertEquals("INTEREST", priya.get("/in/{me}/notifications").body().get(0).get("type").asString());
         assertTrue(maya.get("/in/{me}/feed/is-interested/" + post).body().get("liked").asBoolean());
         JsonNode seen = maya.get("/in/{me}/feed-posts").body().get(0);
         assertEquals("2 true", seen.get("likes") + " " + seen.get("liked"));
@@ -62,9 +62,9 @@ class FeedTest extends ApiTest {
 
         JsonNode comment = maya.put("/in/{me}/feed/new-comment/" + post, body("content", " First! ", "timestamp", "1999-01-01T00:00:00Z")).body();
 
-        assertEquals("First!", comment.get("content").asText());
-        assertEquals("Maya", comment.get("userMadeBy").get("name").asText());
-        assertFalse(comment.get("timestamp").asText().startsWith("1999"));
+        assertEquals("First!", comment.get("content").asString());
+        assertEquals("Maya", comment.get("userMadeBy").get("name").asString());
+        assertFalse(comment.get("timestamp").asString().startsWith("1999"));
         assertEquals(comment, maya.get("/in/{me}/feed-posts").body().get(0).get("comments").get(0));
         assertEquals(0, maya.get("/in/{me}/notifications").body().size());
     }
@@ -81,12 +81,12 @@ class FeedTest extends ApiTest {
         JsonNode shown = find(maya.get("/in/{me}/feed-posts").body(), "content", "What do you think?");
         assertEquals(23, shown.get("commentCount").asInt());
         assertEquals(20, shown.get("comments").size());
-        assertEquals("Comment 4", shown.get("comments").get(0).get("content").asText());
-        assertEquals("Comment 23", shown.get("comments").get(19).get("content").asText());
+        assertEquals("Comment 4", shown.get("comments").get(0).get("content").asString());
+        assertEquals("Comment 23", shown.get("comments").get(19).get("content").asString());
 
         JsonNode all = maya.get("/in/{me}/feed/comments/" + post).body();
         assertEquals(23, all.size());
-        assertEquals("Comment 1", all.get(0).get("content").asText());
+        assertEquals("Comment 1", all.get(0).get("content").asString());
         assertEquals(shown.get("comments").get(19), all.get(22));
         assertEquals(404, professional("Stranger").get("/in/{me}/feed/comments/" + post).status);
     }
@@ -114,8 +114,8 @@ class FeedTest extends ApiTest {
         // Who wrote it and when is not up to the person who sends it
         long someoneElse = professional("Priya").id;
         JsonNode post = maya.upload("/in/{me}/feed/new-post", body("content", "Mine", "owner", body("id", someoneElse), "timestamp", "1999-01-01T00:00:00Z")).body();
-        assertEquals("Maya", post.get("owner").get("name").asText());
-        assertFalse(post.get("timestamp").asText().startsWith("1999"));
+        assertEquals("Maya", post.get("owner").get("name").asString());
+        assertFalse(post.get("timestamp").asString().startsWith("1999"));
     }
 
     @Test
@@ -126,13 +126,13 @@ class FeedTest extends ApiTest {
         }
         JsonNode first = maya.get("/in/{me}/feed-posts").body();
         assertEquals(30, first.size());
-        assertEquals("Post 32", first.get(0).get("content").asText());
+        assertEquals("Post 32", first.get(0).get("content").asString());
         JsonNode second = maya.get("/in/{me}/feed-posts?page=1").body();
         assertEquals("[Post 2, Post 1]", all(second, "content").toString());
 
         JsonNode fromAnAlert = maya.get("/in/{me}/feed-posts?with=" + second.get(1).get("id")).body();
         assertEquals(31, fromAnAlert.size());
-        assertEquals("Post 1", fromAnAlert.get(0).get("content").asText());
+        assertEquals("Post 1", fromAnAlert.get(0).get("content").asString());
         assertEquals(30, maya.get("/in/{me}/feed-posts?with=" + first.get(3).get("id")).body().size());
         assertEquals(32, maya.get("/in/{me}/recommended-posts").body().size());
     }
@@ -146,7 +146,7 @@ class FeedTest extends ApiTest {
         maya.share("Reading list for product managers");
 
         JsonNode relevant = maya.get("/in/{me}/recommended-posts").body();
-        assertEquals("Two backend jobs, Java and Spring", relevant.get(0).get("content").asText());
+        assertEquals("Two backend jobs, Java and Spring", relevant.get(0).get("content").asString());
         assertEquals(3, relevant.size());
         // Asking for them leaves nothing behind that makes other replies grow
         assertFalse(maya.get("/in/{me}").text.contains("garden party"));

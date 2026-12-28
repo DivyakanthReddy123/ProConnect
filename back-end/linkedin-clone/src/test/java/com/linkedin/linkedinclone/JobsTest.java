@@ -1,7 +1,7 @@
 package com.linkedin.linkedinclone;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 import java.util.List;
 
@@ -24,7 +24,7 @@ class JobsTest extends ApiTest {
         Reply jobs = professional("Priya").get("/in/{me}/jobs");
         JsonNode seen = find(jobs.body(), "id", String.valueOf(job));
         assertEquals("1 false", seen.get("applicants") + " " + seen.get("applied"));
-        assertEquals("Daniel", seen.get("userMadeBy").get("name").asText());
+        assertEquals("Daniel", seen.get("userMadeBy").get("name").asString());
         assertFalse(jobs.text.contains("Maya"));
         assertFalse(jobs.text.contains(daniel.email));
         assertEquals(seen.get("applicants"), daniel.get("/in/{me}/recruiter/jobs").body().get(0).get("applicants"));
@@ -93,7 +93,7 @@ class JobsTest extends ApiTest {
         Member priya = professional("Priya");
         long job = daniel.offer("Backend engineer");
         maya.put("/in/{me}/jobs/make-application/" + job, body()).body();
-        assertEquals("CLOSED", daniel.put("/in/{me}/jobs/" + job, body("status", "CLOSED")).body().get("status").asText());
+        assertEquals("CLOSED", daniel.put("/in/{me}/jobs/" + job, body("status", "CLOSED")).body().get("status").asString());
 
         String id = String.valueOf(job);
         assertTrue(all(maya.get("/in/{me}/jobs").body(), "id").contains(id));
@@ -101,7 +101,7 @@ class JobsTest extends ApiTest {
         assertFalse(all(priya.get("/in/{me}/jobs").body(), "id").contains(id));
         assertFalse(all(maya.get("/in/{me}/recommended-jobs").body(), "id").contains(id));
         // Someone with a link to it can still see that it is closed
-        assertEquals("CLOSED", priya.get("/in/{me}/jobs/" + job).body().get("status").asText());
+        assertEquals("CLOSED", priya.get("/in/{me}/jobs/" + job).body().get("status").asString());
     }
 
     @Test
@@ -119,10 +119,10 @@ class JobsTest extends ApiTest {
         // Who posted it and when is not up to the person who sends it
         JsonNode job = daniel.post("/in/{me}/new-job", body("title", " Nurse ", "description", "Care", "companyName", "", "timestamp", "1999-01-01T00:00:00Z",
                 "userMadeBy", body("id", 1), "id", 1)).body();
-        assertEquals("Nurse Northwind Boston ACTIVE", job.get("title").asText() + " " + job.get("companyName").asText() + " "
-                + job.get("location").asText() + " " + job.get("status").asText());
+        assertEquals("Nurse Northwind Boston ACTIVE", job.get("title").asString() + " " + job.get("companyName").asString() + " "
+                + job.get("location").asString() + " " + job.get("status").asString());
         assertEquals(daniel.id, job.get("userMadeBy").get("id").asLong());
-        assertFalse(job.get("timestamp").asText().startsWith("1999"));
+        assertFalse(job.get("timestamp").asString().startsWith("1999"));
     }
 
     @Test
@@ -132,14 +132,14 @@ class JobsTest extends ApiTest {
         String address = "/in/{me}/jobs/" + job.get("id");
 
         JsonNode changed = daniel.put(address, body("salary", "", "location", "Boston")).body();
-        assertEquals("Nurse||Boston|2|ACTIVE", changed.get("title").asText() + "|" + changed.get("salary").asText() + "|" + changed.get("location").asText()
-                + "|" + changed.get("numberOfOpenings") + "|" + changed.get("status").asText());
+        assertEquals("Nurse||Boston|2|ACTIVE", changed.get("title").asString() + "|" + changed.get("salary").asString() + "|" + changed.get("location").asString()
+                + "|" + changed.get("numberOfOpenings") + "|" + changed.get("status").asString());
 
         assertEquals("Please enter the job title", daniel.put(address, body("title", " ")).message());
         assertEquals(400, daniel.put(address, body("status", "DELETED")).status);
         Reply someoneElse = recruiter("Rita").put(address, body("title", "Mine"));
         assertEquals("403 You can update only your own job posts.", someoneElse.status + " " + someoneElse.message());
-        assertEquals("Nurse", daniel.get(address).body().get("title").asText());
+        assertEquals("Nurse", daniel.get(address).body().get("title").asString());
     }
 
     @Test
@@ -160,7 +160,7 @@ class JobsTest extends ApiTest {
         JsonNode notes = maya.get("/in/{me}/notifications").body();
         assertEquals("[" + other + "]", "[" + notes.get(0).get("new_job").get("id") + "]");
         assertEquals(1, notes.size());
-        assertEquals("Daniel", daniel.get("/in/{me}").body().get("name").asText());
+        assertEquals("Daniel", daniel.get("/in/{me}").body().get("name").asString());
     }
 
     @Test
@@ -230,8 +230,8 @@ class JobsTest extends ApiTest {
         daniel.put("/in/{me}/jobs/" + nurse, body("status", "CLOSED")).body();
 
         JsonNode last = maya.get("/in/{me}").body().get("lastApplication");
-        assertEquals("Nurse CLOSED", last.get("title").asText() + " " + last.get("status").asText());
+        assertEquals("Nurse CLOSED", last.get("title").asString() + " " + last.get("status").asString());
         daniel.delete("/in/{me}/jobs/" + nurse);
-        assertEquals("Baker", maya.get("/in/{me}").body().get("lastApplication").get("title").asText());
+        assertEquals("Baker", maya.get("/in/{me}").body().get("lastApplication").get("title").asString());
     }
 }

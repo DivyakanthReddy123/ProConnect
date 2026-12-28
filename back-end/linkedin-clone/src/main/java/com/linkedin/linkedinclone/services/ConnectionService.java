@@ -59,7 +59,7 @@ public class ConnectionService {
         if (!links.isEmpty()) {
             return LinkView.of(links.get(0));
         }
-        User user = userRepository.getById(userId);
+        User user = userRepository.getReferenceById(userId);
         Connection request = connectionRepository.save(new Connection(user, other));
         notificationRepository.save(new Notification(other, request));
         events.publishEvent(Letter.aboutRequest(user, other));

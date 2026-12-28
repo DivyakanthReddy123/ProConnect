@@ -4,14 +4,12 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.algorithms.Algorithm;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.http.HttpEntity;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -28,8 +26,8 @@ class SecurityTest extends ApiTest {
 
     @Value("${app.jwt.secret}")
     private String secret;
-    @Autowired
-    private TestRestTemplate browser;
+    @LocalServerPort
+    private int port;
 
     @Test
     void visitorsAreAskedToSignIn() throws Exception {
@@ -82,12 +80,9 @@ class SecurityTest extends ApiTest {
     @Test
     void aMistakeDoesNotLookLikeBeingSignedOut() throws Exception {
         Member maya = professional("Maya");
-        HttpHeaders headers = new HttpHeaders();
-        headers.set(HttpHeaders.AUTHORIZATION, maya.token);
+        RestTestClient browser = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
 
-        ResponseEntity<String> reply = browser.exchange("/in/" + maya.id + "/nothing", HttpMethod.GET, new HttpEntity<>(headers), String.class);
-
-        assertEquals(404, reply.getStatusCodeValue(), reply.getBody());
+        browser.get().uri("/in/" + maya.id + "/nothing").header(HttpHeaders.AUTHORIZATION, maya.token).exchange().expectStatus().isNotFound();
     }
 
     @Test

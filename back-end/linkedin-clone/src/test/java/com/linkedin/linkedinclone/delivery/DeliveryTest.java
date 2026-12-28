@@ -4,10 +4,10 @@ import com.linkedin.linkedinclone.ApiTest;
 import com.linkedin.linkedinclone.Mailbox;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -71,6 +71,6 @@ class DeliveryTest extends ApiTest {
         assertDoesNotThrow(() -> new EmailSender(broken, false, "site@example.com").send("maya@example.com", "Hello", "Hi"));
         assertDoesNotThrow(() -> new EmailSender(null, true, "site@example.com").send("maya@example.com", "Hello", "Hi"));
         // Without an account there is nothing to send text messages with
-        assertDoesNotThrow(() -> new TextMessageSender(new RestTemplateBuilder(), true, "", "", "").send("555-0100", "Hi"));
+        assertDoesNotThrow(() -> new TextMessageSender(RestClient.builder(), true, "", "", "").send("555-0100", "Hi"));
     }
 }
