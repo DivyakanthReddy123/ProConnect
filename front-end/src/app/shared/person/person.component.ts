@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { User } from '../../model/user';
 
 /** A person in a list: photo, name and what they do. Put what can be done about them inside. */
@@ -13,6 +13,7 @@ import { User } from '../../model/user';
       <span class="muted small" *ngIf="note">{{ note }}</span>
     </div>
     <div class="row-end"><ng-content></ng-content></div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PersonComponent {

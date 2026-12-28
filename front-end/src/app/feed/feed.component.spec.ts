@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Page, play, setUp, signIn, toast } from '../../testing/page';
 import { at, job, person, post } from '../../testing/samples';
 import { CreatePostComponent } from '../create-post/create-post.component';
@@ -7,7 +7,7 @@ import { FeedComponent } from './feed.component';
 import { HighlightComponent } from './highlight/highlight.component';
 import { SuggestionsComponent } from './suggestions/suggestions.component';
 
-@Component({ selector: 'app-post', template: '{{ post.content }}{{ wanted ? " (wanted)" : "" }}<button (click)="like()">Like {{ post.content }}</button>', standalone: false })
+@Component({ selector: 'app-post', template: '{{ post.content }}{{ wanted ? " (wanted)" : "" }}<button (click)="like()">Like {{ post.content }}</button>', changeDetection: ChangeDetectionStrategy.Eager, standalone: false })
 class PostStubComponent {
   @Input() post: Post;
   @Input() wanted: boolean;

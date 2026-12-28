@@ -1,4 +1,4 @@
-import { AfterContentInit, AfterViewChecked, Component, ContentChild, ElementRef, HostListener, Input, Optional } from '@angular/core';
+import { AfterContentInit, AfterViewChecked, ChangeDetectionStrategy, Component, ContentChild, ElementRef, HostListener, Input, Optional } from '@angular/core';
 import { NgForm, NgModel } from '@angular/forms';
 
 let made = 0;
@@ -16,6 +16,7 @@ let made = 0;
       <p class="hint" *ngIf="hint && !error" [id]="id + '-hint'">{{ hint }}</p>
       <p class="error" *ngIf="error" [id]="id + '-error'">{{ error }}</p>
     </div>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class FieldComponent implements AfterContentInit, AfterViewChecked {

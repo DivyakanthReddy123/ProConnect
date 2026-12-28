@@ -1,6 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
-import { Component, Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Type } from '@angular/core';
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -18,10 +18,10 @@ import { environment } from '../environments/environment';
 
 const SERVER = environment.apiUrl;
 
-@Component({ selector: 'app-window', template: '<router-outlet></router-outlet>', standalone: false })
+@Component({ selector: 'app-window', template: '<router-outlet></router-outlet>', changeDetection: ChangeDetectionStrategy.Eager, standalone: false })
 class WindowComponent {}
 
-@Component({ selector: 'app-another-page', template: 'Another page', standalone: false })
+@Component({ selector: 'app-another-page', template: 'Another page', changeDetection: ChangeDetectionStrategy.Eager, standalone: false })
 export class AnotherPageComponent {}
 
 /** Starts a spec with this member signed in, or with nobody. To call first: the services look when they are made. */

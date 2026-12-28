@@ -1,4 +1,4 @@
-import { Component, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef } from '@angular/core';
 
 /** A password input with a button to read what you typed. */
 @Component({
@@ -13,6 +13,7 @@ import { Component, ElementRef } from '@angular/core';
     :host ::ng-deep .input { padding-right: 56px; }
     button { position: absolute; top: 4px; right: 5px; }
   `],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RevealComponent {

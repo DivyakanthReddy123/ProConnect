@@ -20,7 +20,7 @@
     <p class="muted">Changing it signs you out everywhere else. <a routerLink="/forgot-password" [state]="{ email: shown.me?.username }">Forgot your current one?</a></p>
     <form #passwordForm="ngForm" (ngSubmit)="changePassword(passwordForm, $event)" novalidate>
       <!-- Lets password managers know whose password this is -->
-      <input class="sr-only" type="email" autocomplete="username" [value]="shown.me?.username" readonly tabindex="-1" aria-hidden="true">
+      <input class="sr-only" type="email" autocomplete="username" [value]="shown.me?.username || ''" readonly tabindex="-1" aria-hidden="true">
       <app-field label="Current password" missing="Please enter your current password" [problem]="mistyped === 'password' ? 'That isn’t your current password' : ''">
         <app-reveal><input class="input" type="password" name="current" [(ngModel)]="password.current" (ngModelChange)="mistyped = null" required autocomplete="current-password"></app-reveal>
       </app-field>

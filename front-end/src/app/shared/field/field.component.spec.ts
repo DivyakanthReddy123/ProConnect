@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Page, play, setUp } from '../../../testing/page';
 import { focusFirstProblem } from '../forms';
@@ -14,6 +14,7 @@ import { focusFirstProblem } from '../forms';
       </app-field>
       <button>Send</button>
     </form>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class FormComponent {

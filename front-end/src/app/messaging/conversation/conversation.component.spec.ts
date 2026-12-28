@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { nothingElseSent, Page, play, sent, setUp, signIn, toast } from '../../../testing/page';
 import { chat, message, person } from '../../../testing/samples';
 import { ConversationComponent } from './conversation.component';
@@ -11,6 +11,7 @@ const at = (day: number, hour: number, minute: number) => new Date(2026, 0, day,
     <app-conversation [chat]="chat" [messages]="chat.messages" [person]="person"></app-conversation>
     <button (click)="talkTo(tomas)">Tomas</button>
     <button (click)="talkTo(priya)">Priya</button>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class TwoConversationsComponent {

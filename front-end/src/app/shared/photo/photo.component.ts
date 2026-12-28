@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, Input, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { SafeUrl } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { Picture } from '../../model/picture';
@@ -15,6 +15,7 @@ import { PicturesService } from '../../services/pictures.service';
     :host([hidden]) { display: none; }
     img { display: block; width: 100%; height: 100%; max-height: 460px; object-fit: cover; animation: fade .3s backwards; }
   `],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PhotoComponent implements OnInit, OnDestroy {

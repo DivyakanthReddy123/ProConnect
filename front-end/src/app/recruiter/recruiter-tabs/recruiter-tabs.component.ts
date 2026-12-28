@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { Router } from '@angular/router';
 
 /** The way around the recruiting pages. */
@@ -12,6 +12,7 @@ import { Router } from '@angular/router';
       <a *ngIf="path !== '/recruiter/post-job'" class="btn btn-primary" routerLink="/recruiter/post-job"><app-icon name="plus"></app-icon>Post a job</a>
     </nav>`,
   styles: ['nav { margin-bottom: 32px; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RecruiterTabsComponent {

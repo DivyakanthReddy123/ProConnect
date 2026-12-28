@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 
 let made = 0;
 
@@ -13,6 +13,7 @@ let made = 0;
       </div>
       <ng-content></ng-content>
     </dialog>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class DialogComponent {

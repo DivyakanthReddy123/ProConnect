@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { take } from 'rxjs/operators';
 import { AccountService } from '../../services/account.service';
 import { UserService } from '../../services/user.service';
@@ -10,6 +10,7 @@ import { ToastService } from '../../shared/toast/toast.service';
   selector: 'app-recruiter-profile',
   templateUrl: './recruiter-profile.component.html',
   styleUrls: ['./recruiter-profile.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RecruiterProfileComponent implements OnInit {

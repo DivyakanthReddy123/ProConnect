@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { AccountService } from '../services/account.service';
 import { FeedService } from '../services/feed.service';
 import { problemWith } from '../shared/forms';
@@ -14,6 +14,7 @@ interface Photo {
   selector: 'app-create-post',
   templateUrl: './create-post.component.html',
   styleUrls: ['./create-post.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class CreatePostComponent implements OnDestroy {

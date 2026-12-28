@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { EMPTY, merge, Observable, Subject, Subscription } from 'rxjs';
@@ -24,6 +24,7 @@ const NEW_ENTRY = { description: '', isPublic: 1 } as SkillsAndExperience;
   selector: 'app-user-details',
   templateUrl: './user-details.component.html',
   styleUrls: ['./user-details.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UserDetailsComponent implements OnInit, OnDestroy {

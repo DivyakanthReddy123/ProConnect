@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { finalize, switchMap } from 'rxjs/operators';
 import { User } from '../model/user';
 import { AdminService } from '../services/admin.service';
@@ -13,6 +13,7 @@ const isAdmin = (user: User): boolean => (user.roles || []).some((role) => role.
   selector: 'app-admin',
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class AdminComponent implements OnInit {

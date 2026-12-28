@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { isOpen, placeOf } from '../../jobs/job-facts';
 import { Job } from '../../model/job';
 import { AccountService } from '../../services/account.service';
@@ -10,6 +10,7 @@ import { RecentService } from '../../services/recent.service';
   selector: 'app-recruiter-dashboard',
   templateUrl: './recruiter-dashboard.component.html',
   styleUrls: ['./recruiter-dashboard.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RecruiterDashboardComponent implements OnInit {

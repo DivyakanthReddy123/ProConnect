@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SharedModule } from './shared.module';
 
@@ -12,6 +12,7 @@ import { SharedModule } from './shared.module';
       <button hidden>Not to be seen</button>
     </main>
     <button>Outside</button>`,
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 class ButtonsComponent {

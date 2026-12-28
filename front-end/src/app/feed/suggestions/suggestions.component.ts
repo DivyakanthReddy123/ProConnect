@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { Suggestion } from '../../model/suggestion';
 import { AccountService } from '../../services/account.service';
 import { NetworkService } from '../../services/network.service';
@@ -30,6 +30,7 @@ import { RecentService } from '../../services/recent.service';
     .row-text .muted { font-size: 14px; }
     .all { display: inline-block; padding: 10px 0; }
   `],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class SuggestionsComponent implements OnInit {

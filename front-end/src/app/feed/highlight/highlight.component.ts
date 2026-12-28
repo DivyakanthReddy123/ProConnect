@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { map } from 'rxjs/operators';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
@@ -18,6 +18,7 @@ interface Highlight {
   selector: 'app-highlight',
   templateUrl: './highlight.component.html',
   styleUrls: ['./highlight.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class HighlightComponent {

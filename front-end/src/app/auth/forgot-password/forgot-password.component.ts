@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { AuthenticationService } from '../../authentication.service';
 import { focusFirstProblem, problemWith } from '../../shared/forms';
@@ -7,6 +7,7 @@ import { focusFirstProblem, problemWith } from '../../shared/forms';
 @Component({
   selector: 'app-forgot-password',
   templateUrl: './forgot-password.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ForgotPasswordComponent {

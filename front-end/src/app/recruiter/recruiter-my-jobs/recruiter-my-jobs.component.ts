@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ViewChild } from '@angular/core';
 import { isOpen, placeOf, typeOf } from '../../jobs/job-facts';
 import { Job } from '../../model/job';
 import { AccountService } from '../../services/account.service';
@@ -12,6 +12,7 @@ import { ToastService } from '../../shared/toast/toast.service';
   selector: 'app-recruiter-my-jobs',
   templateUrl: './recruiter-my-jobs.component.html',
   styleUrls: ['./recruiter-my-jobs.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RecruiterMyJobsComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Job } from '../../model/job';
 import { User } from '../../model/user';
@@ -10,6 +10,7 @@ import { RecentService } from '../../services/recent.service';
 @Component({
   selector: 'app-recruiter-applicants',
   templateUrl: './recruiter-applicants.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RecruiterApplicantsComponent implements OnInit {

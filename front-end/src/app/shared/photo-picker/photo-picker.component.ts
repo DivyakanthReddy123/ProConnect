@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnChanges, OnDestroy, Output } from '@angular/core';
 import { User } from '../../model/user';
 import { isPhoto } from '../pictures';
 
@@ -28,6 +28,7 @@ import { isPhoto } from '../pictures';
     .choose:focus-within { outline: 3px solid var(--button); outline-offset: 2px; }
   `],
   host: { '[class.is-large]': '!!person' },
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class PhotoPickerComponent implements OnChanges, OnDestroy {

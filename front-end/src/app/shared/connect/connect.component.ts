@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { Connection } from '../../model/connection';
 import { User } from '../../model/user';
 import { AccountService } from '../../services/account.service';
@@ -12,6 +12,7 @@ import { ToastService } from '../toast/toast.service';
   selector: 'app-connect',
   templateUrl: './connect.component.html',
   styles: [':host { display: contents; }'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class ConnectComponent {

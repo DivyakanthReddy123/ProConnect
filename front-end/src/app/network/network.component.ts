@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { of, Subscription } from 'rxjs';
 import { catchError, distinctUntilChanged, map, switchMap, take, tap } from 'rxjs/operators';
@@ -15,6 +15,7 @@ const STEP = 10;
   selector: 'app-network',
   templateUrl: './network.component.html',
   styleUrls: ['./network.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class NetworkComponent implements OnInit, OnDestroy {

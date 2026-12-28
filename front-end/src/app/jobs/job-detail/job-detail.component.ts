@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Job } from '../../model/job';
 import { AccountService } from '../../services/account.service';
 import { JobsService } from '../../services/jobs.service';
@@ -11,6 +11,7 @@ import { companyOf, factsOf, isMine, isOpen } from '../job-facts';
   selector: 'app-job-detail',
   templateUrl: './job-detail.component.html',
   styleUrls: ['./job-detail.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class JobDetailComponent {

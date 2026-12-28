@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EMPTY, Observable, Subscription } from 'rxjs';
 import { catchError, exhaustMap, tap, timeout } from 'rxjs/operators';
@@ -23,6 +23,7 @@ const OFTEN = 5 * 1000;
   selector: 'app-messaging',
   templateUrl: './messaging.component.html',
   styleUrls: ['./messaging.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class MessagingComponent implements OnInit, OnDestroy {

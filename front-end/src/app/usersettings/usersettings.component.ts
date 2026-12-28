@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { AuthenticationService } from '../authentication.service';
 import { AccountService } from '../services/account.service';
@@ -13,6 +13,7 @@ type Part = 'email' | 'password';
   selector: 'app-usersettings',
   templateUrl: './usersettings.component.html',
   styleUrls: ['./usersettings.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class UsersettingsComponent {

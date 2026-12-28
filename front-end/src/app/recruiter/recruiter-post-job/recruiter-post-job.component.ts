@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
 import { NgForm } from '@angular/forms';
 import { Router } from '@angular/router';
 import { take } from 'rxjs/operators';
@@ -12,6 +12,7 @@ import { ToastService } from '../../shared/toast/toast.service';
   selector: 'app-recruiter-post-job',
   templateUrl: './recruiter-post-job.component.html',
   styleUrls: ['./recruiter-post-job.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
 export class RecruiterPostJobComponent implements OnInit {
