@@ -1,7 +1,7 @@
 import { Directive, DoCheck, ElementRef } from '@angular/core';
 
 /** Keeps a text box as tall as what is written in it. */
-@Directive({ selector: 'textarea[appGrow]' })
+@Directive({ selector: 'textarea[appGrow]', standalone: false })
 export class GrowDirective implements DoCheck {
   private written = '';
 

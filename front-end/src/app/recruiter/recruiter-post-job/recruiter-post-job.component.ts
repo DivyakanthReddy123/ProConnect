@@ -11,7 +11,8 @@ import { ToastService } from '../../shared/toast/toast.service';
 @Component({
   selector: 'app-recruiter-post-job',
   templateUrl: './recruiter-post-job.component.html',
-  styleUrls: ['./recruiter-post-job.component.css']
+  styleUrls: ['./recruiter-post-job.component.css'],
+  standalone: false
 })
 export class RecruiterPostJobComponent implements OnInit {
   readonly types = ['Full-time', 'Internship', 'Part-time', 'Contract'];

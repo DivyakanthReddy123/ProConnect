@@ -8,6 +8,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       <circle cx="11" cy="11" r="8"></circle><circle cx="19" cy="19" r="8"></circle>
     </svg>`,
   styles: [':host { display: inline-flex; flex: none; color: var(--gold); }'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class LogoComponent {}

@@ -6,7 +6,8 @@ import { focusFirstProblem, problemWith } from '../../shared/forms';
 /** Sends a link to choose a new password. The server never says whether there is an account, so neither does the page. */
 @Component({
   selector: 'app-forgot-password',
-  templateUrl: './forgot-password.component.html'
+  templateUrl: './forgot-password.component.html',
+  standalone: false
 })
 export class ForgotPasswordComponent {
   /** What someone had typed already when they noticed. */

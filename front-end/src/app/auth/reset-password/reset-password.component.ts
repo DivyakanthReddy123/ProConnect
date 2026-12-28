@@ -7,7 +7,8 @@ import { focusFirstProblem, problemWith } from '../../shared/forms';
 /** Where the link in the email leads. */
 @Component({
   selector: 'app-reset-password',
-  templateUrl: './reset-password.component.html'
+  templateUrl: './reset-password.component.html',
+  standalone: false
 })
 export class ResetPasswordComponent implements OnInit {
   password = { next: '', again: '' };

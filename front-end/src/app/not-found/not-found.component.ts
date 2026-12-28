@@ -8,7 +8,8 @@ import { AccountService } from '../services/account.service';
       <app-empty-state [main]="true" heading="This page isn’t here" text="The link may be old, or there’s a typo in the address.">
         <a class="btn btn-primary" [routerLink]="account.startPage">{{ account.signedIn ? 'Go to your start page' : 'Sign in' }}</a>
       </app-empty-state>
-    </div>`
+    </div>`,
+  standalone: false
 })
 export class NotFoundComponent {
   constructor(public account: AccountService) {}

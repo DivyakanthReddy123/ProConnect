@@ -27,7 +27,8 @@ import { isPhoto } from '../pictures';
     .choose { display: inline-block; margin-right: 18px; border-radius: 6px; cursor: pointer; }
     .choose:focus-within { outline: 3px solid var(--button); outline-offset: 2px; }
   `],
-  host: { '[class.is-large]': '!!person' }
+  host: { '[class.is-large]': '!!person' },
+  standalone: false
 })
 export class PhotoPickerComponent implements OnChanges, OnDestroy {
   /** Someone who may have a photo already. Left out for a new member. */

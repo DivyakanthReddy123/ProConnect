@@ -29,7 +29,8 @@ import { RecentService } from '../../services/recent.service';
     .row-text, .row-text strong { font-size: 15px; }
     .row-text .muted { font-size: 14px; }
     .all { display: inline-block; padding: 10px 0; }
-  `]
+  `],
+  standalone: false
 })
 export class SuggestionsComponent implements OnInit {
   people: Suggestion[] = null;

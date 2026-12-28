@@ -34,7 +34,8 @@ const FIND_PEOPLE: SearchPlace = { label: 'People matching', icon: 'network', li
 /** The menu: a column on the left, or a top bar with tabs at the bottom on phones. */
 @Component({
   selector: 'app-navbar',
-  templateUrl: './navbar.component.html'
+  templateUrl: './navbar.component.html',
+  standalone: false
 })
 export class NavbarComponent implements OnInit, OnDestroy {
   items: NavItem[] = [];

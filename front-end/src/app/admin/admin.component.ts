@@ -12,7 +12,8 @@ const isAdmin = (user: User): boolean => (user.roles || []).some((role) => role.
 @Component({
   selector: 'app-admin',
   templateUrl: './admin.component.html',
-  styleUrls: ['./admin.component.css']
+  styleUrls: ['./admin.component.css'],
+  standalone: false
 })
 export class AdminComponent implements OnInit {
   readonly isAdmin = isAdmin;

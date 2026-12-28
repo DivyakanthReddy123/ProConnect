@@ -18,10 +18,10 @@ import { environment } from '../environments/environment';
 
 const SERVER = environment.apiUrl;
 
-@Component({ template: '<router-outlet></router-outlet>' })
+@Component({ template: '<router-outlet></router-outlet>', standalone: false })
 class WindowComponent {}
 
-@Component({ template: 'Another page' })
+@Component({ template: 'Another page', standalone: false })
 export class AnotherPageComponent {}
 
 /** Starts a spec with this member signed in, or with nobody. To call first: the services look when they are made. */

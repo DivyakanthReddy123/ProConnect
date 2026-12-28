@@ -14,7 +14,8 @@ const STEP = 10;
 @Component({
   selector: 'app-network',
   templateUrl: './network.component.html',
-  styleUrls: ['./network.component.css']
+  styleUrls: ['./network.component.css'],
+  standalone: false
 })
 export class NetworkComponent implements OnInit, OnDestroy {
   readonly connections = connectionsOf;

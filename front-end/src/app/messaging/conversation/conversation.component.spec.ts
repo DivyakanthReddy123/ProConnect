@@ -10,7 +10,8 @@ const at = (day: number, hour: number, minute: number) => new Date(2026, 0, day,
   template: `
     <app-conversation [chat]="chat" [messages]="chat.messages" [person]="person"></app-conversation>
     <button (click)="talkTo(tomas)">Tomas</button>
-    <button (click)="talkTo(priya)">Priya</button>`
+    <button (click)="talkTo(priya)">Priya</button>`,
+  standalone: false
 })
 class TwoConversationsComponent {
   readonly priya = priya;

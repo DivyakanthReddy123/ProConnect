@@ -9,7 +9,8 @@ import { ToastService } from '../../shared/toast/toast.service';
 @Component({
   selector: 'app-recruiter-profile',
   templateUrl: './recruiter-profile.component.html',
-  styleUrls: ['./recruiter-profile.component.css']
+  styleUrls: ['./recruiter-profile.component.css'],
+  standalone: false
 })
 export class RecruiterProfileComponent implements OnInit {
   readonly longest = 255;

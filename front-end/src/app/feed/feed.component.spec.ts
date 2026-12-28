@@ -7,7 +7,7 @@ import { FeedComponent } from './feed.component';
 import { HighlightComponent } from './highlight/highlight.component';
 import { SuggestionsComponent } from './suggestions/suggestions.component';
 
-@Component({ selector: 'app-post', template: '{{ post.content }}{{ wanted ? " (wanted)" : "" }}<button (click)="like()">Like {{ post.content }}</button>' })
+@Component({ selector: 'app-post', template: '{{ post.content }}{{ wanted ? " (wanted)" : "" }}<button (click)="like()">Like {{ post.content }}</button>', standalone: false })
 class PostStubComponent {
   @Input() post: Post;
   @Input() wanted: boolean;

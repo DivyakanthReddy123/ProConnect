@@ -10,7 +10,8 @@ import { companyOf, factsOf, isMine, isOpen } from '../job-facts';
 @Component({
   selector: 'app-job-detail',
   templateUrl: './job-detail.component.html',
-  styleUrls: ['./job-detail.component.css']
+  styleUrls: ['./job-detail.component.css'],
+  standalone: false
 })
 export class JobDetailComponent {
   readonly company = companyOf;

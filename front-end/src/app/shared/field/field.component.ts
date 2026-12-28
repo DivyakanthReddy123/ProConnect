@@ -15,7 +15,8 @@ let made = 0;
       <ng-content></ng-content>
       <p class="hint" *ngIf="hint && !error" [id]="id + '-hint'">{{ hint }}</p>
       <p class="error" *ngIf="error" [id]="id + '-error'">{{ error }}</p>
-    </div>`
+    </div>`,
+  standalone: false
 })
 export class FieldComponent implements AfterContentInit, AfterViewChecked {
   @Input() label = '';

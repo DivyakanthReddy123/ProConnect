@@ -11,7 +11,8 @@ import { ToastService } from '../toast/toast.service';
 @Component({
   selector: 'app-connect',
   templateUrl: './connect.component.html',
-  styles: [':host { display: contents; }']
+  styles: [':host { display: contents; }'],
+  standalone: false
 })
 export class ConnectComponent {
   @Input() person: User;

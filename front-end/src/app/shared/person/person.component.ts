@@ -12,7 +12,8 @@ import { User } from '../../model/user';
       <span class="muted">{{ person | roleLine }}</span>
       <span class="muted small" *ngIf="note">{{ note }}</span>
     </div>
-    <div class="row-end"><ng-content></ng-content></div>`
+    <div class="row-end"><ng-content></ng-content></div>`,
+  standalone: false
 })
 export class PersonComponent {
   @Input() person: User;

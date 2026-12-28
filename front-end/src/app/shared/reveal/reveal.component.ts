@@ -12,7 +12,8 @@ import { Component, ElementRef } from '@angular/core';
     :host { position: relative; display: block; }
     :host ::ng-deep .input { padding-right: 56px; }
     button { position: absolute; top: 4px; right: 5px; }
-  `]
+  `],
+  standalone: false
 })
 export class RevealComponent {
   shown = false;

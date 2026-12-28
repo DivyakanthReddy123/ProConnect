@@ -14,7 +14,8 @@ import { PicturesService } from '../../services/pictures.service';
     :host(.is-loading) { min-height: 260px; }
     :host([hidden]) { display: none; }
     img { display: block; width: 100%; height: 100%; max-height: 460px; object-fit: cover; animation: fade .3s backwards; }
-  `]
+  `],
+  standalone: false
 })
 export class PhotoComponent implements OnInit, OnDestroy {
   @Input() picture: Picture;

@@ -13,7 +13,8 @@ import { focusFirstProblem } from '../forms';
         <input name="email" type="email" [(ngModel)]="email" email>
       </app-field>
       <button>Send</button>
-    </form>`
+    </form>`,
+  standalone: false
 })
 class FormComponent {
   name = '';

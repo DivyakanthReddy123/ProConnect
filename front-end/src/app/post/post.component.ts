@@ -11,7 +11,8 @@ import { ToastService } from '../shared/toast/toast.service';
 @Component({
   selector: 'app-post',
   templateUrl: './post.component.html',
-  styleUrls: ['./post.component.css']
+  styleUrls: ['./post.component.css'],
+  standalone: false
 })
 export class PostComponent implements OnInit {
   /** The most the server keeps. */

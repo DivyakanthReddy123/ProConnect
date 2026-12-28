@@ -53,7 +53,8 @@ export type IconName = keyof typeof PATHS;
       <path [attr.d]="path"></path>
     </svg>`,
   styles: [':host { display: inline-flex; flex: none; }'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class IconComponent {
   @Input() name: IconName;

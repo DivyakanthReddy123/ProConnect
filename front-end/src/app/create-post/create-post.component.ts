@@ -13,7 +13,8 @@ interface Photo {
 @Component({
   selector: 'app-create-post',
   templateUrl: './create-post.component.html',
-  styleUrls: ['./create-post.component.css']
+  styleUrls: ['./create-post.component.css'],
+  standalone: false
 })
 export class CreatePostComponent implements OnDestroy {
   /** The most the server keeps. */

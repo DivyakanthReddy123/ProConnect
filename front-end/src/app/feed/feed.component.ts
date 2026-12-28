@@ -14,7 +14,8 @@ type Order = 'latest' | 'relevant';
 @Component({
   selector: 'app-feed',
   templateUrl: './feed.component.html',
-  styleUrls: ['./feed.component.css']
+  styleUrls: ['./feed.component.css'],
+  standalone: false
 })
 export class FeedComponent implements OnInit {
   /** Set by the sign-up page: nobody comes "back" on their first visit. */

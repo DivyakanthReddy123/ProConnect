@@ -9,7 +9,8 @@ import { RecentService } from '../../services/recent.service';
 @Component({
   selector: 'app-recruiter-dashboard',
   templateUrl: './recruiter-dashboard.component.html',
-  styleUrls: ['./recruiter-dashboard.component.css']
+  styleUrls: ['./recruiter-dashboard.component.css'],
+  standalone: false
 })
 export class RecruiterDashboardComponent implements OnInit {
   /** Set by the sign-up page: nobody comes "back" on their first visit. */

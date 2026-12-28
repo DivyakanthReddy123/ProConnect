@@ -12,7 +12,8 @@ type Part = 'email' | 'password';
 @Component({
   selector: 'app-usersettings',
   templateUrl: './usersettings.component.html',
-  styleUrls: ['./usersettings.component.css']
+  styleUrls: ['./usersettings.component.css'],
+  standalone: false
 })
 export class UsersettingsComponent {
   email = { address: '', password: '' };

@@ -11,7 +11,8 @@ import { SharedModule } from './shared.module';
       </section>
       <button hidden>Not to be seen</button>
     </main>
-    <button>Outside</button>`
+    <button>Outside</button>`,
+  standalone: false
 })
 class ButtonsComponent {
   names = ['One', 'Two', 'Three'];

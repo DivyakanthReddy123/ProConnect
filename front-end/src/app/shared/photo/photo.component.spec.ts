@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { sent, setUp, signIn } from '../../../testing/page';
 
-@Component({ template: '<app-photo [picture]="{ id: 5 }" about="Our new office"></app-photo>' })
+@Component({ template: '<app-photo [picture]="{ id: 5 }" about="Our new office"></app-photo>', standalone: false })
 class PostWithAPhotoComponent {}
 
 /** The browser says when something comes into view, a moment after it is on the page. */

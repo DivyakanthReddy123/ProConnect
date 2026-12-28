@@ -22,7 +22,8 @@ const OFTEN = 5 * 1000;
 @Component({
   selector: 'app-messaging',
   templateUrl: './messaging.component.html',
-  styleUrls: ['./messaging.component.css']
+  styleUrls: ['./messaging.component.css'],
+  standalone: false
 })
 export class MessagingComponent implements OnInit, OnDestroy {
   readonly last = lastOf;

@@ -10,7 +10,8 @@ import { fullName, initials } from '../people';
   selector: 'app-avatar',
   templateUrl: './avatar.component.html',
   styleUrls: ['./avatar.component.css'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class AvatarComponent implements OnChanges {
   @Input() user: User;

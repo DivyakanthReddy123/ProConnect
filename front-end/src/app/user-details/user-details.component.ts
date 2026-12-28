@@ -23,7 +23,8 @@ const NEW_ENTRY = { description: '', isPublic: 1 } as SkillsAndExperience;
 @Component({
   selector: 'app-user-details',
   templateUrl: './user-details.component.html',
-  styleUrls: ['./user-details.component.css']
+  styleUrls: ['./user-details.component.css'],
+  standalone: false
 })
 export class UserDetailsComponent implements OnInit, OnDestroy {
   /** Entries are kept in a column with room for this much. */

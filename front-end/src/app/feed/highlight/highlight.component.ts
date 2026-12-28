@@ -17,7 +17,8 @@ interface Highlight {
 @Component({
   selector: 'app-highlight',
   templateUrl: './highlight.component.html',
-  styleUrls: ['./highlight.component.css']
+  styleUrls: ['./highlight.component.css'],
+  standalone: false
 })
 export class HighlightComponent {
   readonly card$ = this.account.me$.pipe(map((me) => this.account.hasRole('RECRUITER') ? forRecruiter(me) : forProfessional(me)));

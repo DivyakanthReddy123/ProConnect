@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { Page, play, setUp } from '../../../testing/page';
 
-@Component({ template: '<app-reveal><input type="password" aria-label="Password"></app-reveal>' })
+@Component({ template: '<app-reveal><input type="password" aria-label="Password"></app-reveal>', standalone: false })
 class PasswordComponent {}
 
 describe('RevealComponent', () => {

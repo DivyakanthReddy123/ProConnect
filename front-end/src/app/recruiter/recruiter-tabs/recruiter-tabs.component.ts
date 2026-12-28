@@ -11,7 +11,8 @@ import { Router } from '@angular/router';
       </div>
       <a *ngIf="path !== '/recruiter/post-job'" class="btn btn-primary" routerLink="/recruiter/post-job"><app-icon name="plus"></app-icon>Post a job</a>
     </nav>`,
-  styles: ['nav { margin-bottom: 32px; }']
+  styles: ['nav { margin-bottom: 32px; }'],
+  standalone: false
 })
 export class RecruiterTabsComponent {
   readonly path = this.router.url.split(/[?#]/)[0];

@@ -9,7 +9,8 @@ import { RecentService } from '../../services/recent.service';
 /** Everyone who applied for one job. */
 @Component({
   selector: 'app-recruiter-applicants',
-  templateUrl: './recruiter-applicants.component.html'
+  templateUrl: './recruiter-applicants.component.html',
+  standalone: false
 })
 export class RecruiterApplicantsComponent implements OnInit {
   readonly jobId = Number(this.route.snapshot.paramMap.get('jobId'));

@@ -22,7 +22,8 @@ const PAUSE = 10 * 60 * 1000;
 @Component({
   selector: 'app-conversation',
   templateUrl: './conversation.component.html',
-  styleUrls: ['./conversation.component.css']
+  styleUrls: ['./conversation.component.css'],
+  standalone: false
 })
 export class ConversationComponent implements OnChanges, OnDestroy {
   /** The most the server keeps. */

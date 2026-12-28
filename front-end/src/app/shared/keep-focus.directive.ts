@@ -10,7 +10,7 @@ const CAPTURE = { capture: true };
  * Buttons such as "Connect" or "Show more" are out of use while they work, and often gone afterwards. The browser then forgets
  * where the keyboard was. This brings it back, or to what took the button’s place, or else to what comes next.
  */
-@Directive({ selector: '[appKeepFocus]' })
+@Directive({ selector: '[appKeepFocus]', standalone: false })
 export class KeepFocusDirective implements OnInit, OnDestroy {
   /** What the keyboard was at last, its place among the others, the page it is on and the dialog it is in, if any. */
   private used: HTMLElement = null;

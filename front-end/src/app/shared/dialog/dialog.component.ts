@@ -12,7 +12,8 @@ let made = 0;
         <button type="button" class="btn btn-quiet btn-round" aria-label="Close" (click)="close()"><app-icon name="close"></app-icon></button>
       </div>
       <ng-content></ng-content>
-    </dialog>`
+    </dialog>`,
+  standalone: false
 })
 export class DialogComponent {
   @Input() heading = '';
