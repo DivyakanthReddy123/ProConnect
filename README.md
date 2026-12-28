@@ -29,7 +29,7 @@ This project made by <a href="https://github.com/DivyakanthReddy123">Divyakanth 
 
 # Set up
 
-You need Java 17 or newer, MySQL 8.4 or newer, and Node.js 16 with npm.
+You need Java 17 or newer, MySQL 8.4 or newer, and Node.js 22 (22.22.3 or newer) or 24 (24.15 or newer) with npm.
 
 1. __Settings.__ In `back-end/linkedin-clone/src/main/resources`, copy `application.properties.example` to `application.properties` and fill in what is yours. Git leaves your copy alone.
 2. __A key for HTTPS.__ Run this at the top of the project to make a key for your own computer. It asks for a password, which also goes into your settings as `server.ssl.key-store-password`.
@@ -54,6 +54,7 @@ __Tests:__ `./mvnw test` in `back-end/linkedin-clone` and `npm test` in `front-e
 
 ## Updating from an older version
 
+* Java 17, MySQL 8.4 and Node.js 22.22.3 are the oldest versions that work now. Keep a copy of your database before you update MySQL, for example with `mysqldump -u root -p linkedin_db > linkedin_db.sql`. Then run `npm install` in `front-end` again.
 * The HTTPS key that used to be in this repository is gone, because everyone could read it. Make your own (step 2) and copy the `server.ssl` lines from the example into your settings.
 * Set `app.jwt.secret` in your settings. Everyone has to sign in once more.
 * Set `app.admin.email` and `app.admin.password` in your settings before you start. Everyone could read the old administrator's password on this page, so the first start replaces it with yours, or with a random one that it writes to the log once. If you gave that administrator another email address, change the password yourself under Settings.
