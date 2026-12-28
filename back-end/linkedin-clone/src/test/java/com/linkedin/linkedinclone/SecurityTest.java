@@ -9,14 +9,19 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
+import tools.jackson.databind.JsonNode;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Who gets in and who does not. Runs a real server too, because some answers only take shape there. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
@@ -80,9 +85,25 @@ class SecurityTest extends ApiTest {
     @Test
     void aMistakeDoesNotLookLikeBeingSignedOut() throws Exception {
         Member maya = professional("Maya");
-        RestTestClient browser = RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
+        browser().get().uri("/in/" + maya.id + "/nothing").header(HttpHeaders.AUTHORIZATION, maya.token).exchange().expectStatus().isNotFound();
+    }
 
-        browser.get().uri("/in/" + maya.id + "/nothing").header(HttpHeaders.AUTHORIZATION, maya.token).exchange().expectStatus().isNotFound();
+    @Test
+    void onlyJsonIsRead() {
+        browser().post().uri("/login").contentType(MediaType.APPLICATION_YAML).body("username: maya@example.com").exchange()
+                .expectStatus().isEqualTo(HttpStatus.UNSUPPORTED_MEDIA_TYPE);
+    }
+
+    @Test
+    void theDocumentationOnlyDescribesTheAnswers() throws Exception {
+        JsonNode described = visitor(HttpMethod.GET, "/v3/api-docs", null).body().at("/components/schemas");
+
+        assertTrue(described.has("PersonView"));
+        assertFalse(described.has("User"), "Everyone can read the documentation");
+    }
+
+    private RestTestClient browser() {
+        return RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build();
     }
 
     @Test
