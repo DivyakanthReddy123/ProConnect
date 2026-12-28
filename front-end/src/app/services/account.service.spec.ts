@@ -1,4 +1,5 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { sent, signIn } from '../../testing/page';
@@ -13,7 +14,10 @@ describe('AccountService', () => {
 
   const start = (id?: number, ...roles: string[]) => {
     signIn(id, ...roles);
-    TestBed.resetTestingModule().configureTestingModule({ imports: [HttpClientTestingModule, RouterTestingModule] });
+    TestBed.resetTestingModule().configureTestingModule({
+      imports: [RouterTestingModule],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    });
     account = TestBed.inject(AccountService);
     account.me$.subscribe((user) => me = user);
   };

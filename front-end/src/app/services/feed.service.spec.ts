@@ -1,4 +1,5 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed, tick } from '@angular/core/testing';
 import { play, sent } from '../../testing/page';
 import { person, photo, post } from '../../testing/samples';
@@ -9,7 +10,7 @@ describe('FeedService', () => {
   let api: FeedService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ imports: [HttpClientTestingModule] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     api = TestBed.inject(FeedService);
   });
 

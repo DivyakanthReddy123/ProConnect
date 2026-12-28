@@ -1,4 +1,5 @@
-import { HttpClientTestingModule, HttpTestingController, TestRequest } from '@angular/common/http/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting, TestRequest } from '@angular/common/http/testing';
 import { Component, Type } from '@angular/core';
 import { ComponentFixture, discardPeriodicTasks, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { Router, Routes } from '@angular/router';
@@ -37,9 +38,9 @@ export function setUp(routes: Routes, parts: Type<any>[]): void {
     declarations: [WindowComponent, AnotherPageComponent, ...parts],
     imports: [
       SharedModule,
-      HttpClientTestingModule,
       RouterTestingModule.withRoutes([...routes, { path: '**', component: AnotherPageComponent }])
-    ]
+    ],
+    providers: [provideHttpClient(), provideHttpClientTesting()]
   });
 }
 
