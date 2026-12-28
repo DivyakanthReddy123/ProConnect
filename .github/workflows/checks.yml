@@ -22,6 +22,14 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw --batch-mode --no-transfer-progress test
+      # Says on the page of the check which tests failed and why, because the log gets long
+      - if: failure()
+        run: |
+          cat target/surefire-reports/*.txt | awk '
+            function note() { if (test) print "::error title=" test "::" substr(why, 1, 300) "%0A" cause }
+            / <<< (FAILURE|ERROR)!$/ { note(); test = $1; cause = ""; getline why; next }
+            /^Caused by: /           { cause = $0 }
+            END                      { note() }'
 
   front-end:
     name: Front end
