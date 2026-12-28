@@ -46,7 +46,8 @@ describe('AppComponent', () => {
   [
     'Failed to fetch dynamically imported module: http://localhost/jobs.js',
     'error loading dynamically imported module: http://localhost/jobs.js',
-    'Importing a module script failed.'
+    'Importing a module script failed.',
+    '\'text/html\' is not a valid JavaScript MIME type for module script \'http://localhost/jobs.js\'.'
   ].forEach((words) => it(`says so when a page does not arrive: ${words}`, play(() => {
     signIn();
     const page = open('/login');

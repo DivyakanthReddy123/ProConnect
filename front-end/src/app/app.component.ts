@@ -6,8 +6,8 @@ import { AuthenticationService } from './authentication.service';
 import { AccountService } from './services/account.service';
 import { ToastService } from './shared/toast/toast.service';
 
-/** What Chrome and Firefox, or Safari, say about code that did not arrive. */
-const NOT_ARRIVED = /dynamically imported module|module script failed/i;
+/** What Chrome and Firefox, or Safari, say about code that did not arrive. The last one is for a host that sends its start page instead. */
+const NOT_ARRIVED = /dynamically imported module|module script failed|valid JavaScript MIME type/i;
 const PAGES_WITHOUT_MENU = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
 
 @Component({
