@@ -6,7 +6,7 @@
       <strong><a class="plain-link" [routerLink]="['/users', post.owner.id]">{{ post.owner | fullName }}</a></strong>
       <span class="muted">{{ post.owner | roleLine }}</span>
     </div>
-    <time class="muted small" [attr.datetime]="post.timestamp" [title]="post.timestamp | date: 'medium'">{{ post.timestamp | ago }}</time>
+    <time class="muted small" [attr.datetime]="post.timestamp" [title]="post.timestamp | date: 'MMM d, y, h:mm:ss a'">{{ post.timestamp | ago }}</time>
   </header>
 
   <p class="lead prose">{{ post.content }}</p>

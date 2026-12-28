@@ -20,7 +20,7 @@
       <div class="run" [class.is-mine]="run.mine">
         <span class="sr-only">{{ run.mine ? 'You' : person.name }}</span>
         <p *ngFor="let message of run.messages; trackBy: byId" class="prose" [class.is-latest]="message === latest">{{ message.content }}</p>
-        <time class="muted small" [attr.datetime]="run.messages[run.messages.length - 1].timestamp">{{ run.messages[run.messages.length - 1].timestamp | date: 'shortTime' }}</time>
+        <time class="muted small" [attr.datetime]="run.messages[run.messages.length - 1].timestamp">{{ run.messages[run.messages.length - 1].timestamp | date: 'h:mm a' }}</time>
       </div>
     </ng-container>
   </div>

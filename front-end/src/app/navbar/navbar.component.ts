@@ -96,9 +96,9 @@ export class NavbarComponent implements OnInit, OnDestroy {
     this.authentication.logout();
   }
 
-  @HostListener('document:click', ['$event.target'])
-  closeMenu(target: Node): void {
-    if (this.menuOpen && !this.host.nativeElement.querySelector('.account').contains(target)) {
+  @HostListener('document:click', ['$event'])
+  closeMenu(event: Event): void {
+    if (this.menuOpen && !this.host.nativeElement.querySelector('.account').contains(event.target)) {
       this.menuOpen = false;
     }
   }
