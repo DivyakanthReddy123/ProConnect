@@ -5,7 +5,7 @@ import { PostComponent } from './post.component';
 
 const [me, priya, tomas] = [person(1, 'Maya Rao'), person(2, 'Priya Nair'), person(3, 'Tomas Berg')];
 
-@Component({ template: '<app-post [post]="post" [wanted]="wanted"></app-post>', standalone: false })
+@Component({ selector: 'app-feed-with-one-post', template: '<app-post [post]="post" [wanted]="wanted"></app-post>', standalone: false })
 class FeedWithOnePostComponent {
   post = post(7, 'We shipped it', priya, {
     likes: 1,
@@ -14,20 +14,20 @@ class FeedWithOnePostComponent {
   wanted = false;
 }
 
-@Component({ template: '<app-post [post]="post" [wanted]="true"></app-post>', standalone: false })
+@Component({ selector: 'app-feed-from-an-alert', template: '<app-post [post]="post" [wanted]="true"></app-post>', standalone: false })
 class FeedFromAnAlertComponent extends FeedWithOnePostComponent {}
 
-@Component({ template: '<app-post [post]="post"></app-post>', standalone: false })
+@Component({ selector: 'app-post-from-a-friend-of-a-friend', template: '<app-post [post]="post"></app-post>', standalone: false })
 class PostFromAFriendOfAFriendComponent {
   post = post(8, 'Hiring two engineers', priya, { likedBy: tomas });
 }
 
-@Component({ template: '<app-post [post]="post"></app-post>', standalone: false })
+@Component({ selector: 'app-post-with-many-comments', template: '<app-post [post]="post"></app-post>', standalone: false })
 class PostWithManyCommentsComponent {
   post = post(9, 'Any advice?', priya, { comments: [{ id: 22, content: 'Latest', timestamp: at(22), userMadeBy: tomas }], commentCount: 22 });
 }
 
-@Component({ template: '<app-post [post]="post"></app-post>', standalone: false })
+@Component({ selector: 'app-new-post', template: '<app-post [post]="post"></app-post>', standalone: false })
 class NewPostComponent {
   post = post(10, 'Good morning', priya, { timestamp: new Date() });
 }
