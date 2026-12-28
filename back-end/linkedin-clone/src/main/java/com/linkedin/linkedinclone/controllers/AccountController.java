@@ -11,6 +11,7 @@ import com.linkedin.linkedinclone.model.User;
 import com.linkedin.linkedinclone.security.TokenFilter;
 import com.linkedin.linkedinclone.security.TokenService;
 import com.linkedin.linkedinclone.services.AccountService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -22,8 +23,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.validation.Valid;
 
 /** Signing up, signing in and the settings. Whoever is signed in afterwards gets their token in the Authorization header. */
 @RestController

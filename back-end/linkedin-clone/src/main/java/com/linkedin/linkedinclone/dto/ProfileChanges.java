@@ -1,8 +1,7 @@
 package com.linkedin.linkedinclone.dto;
 
+import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-import javax.validation.constraints.Size;
 
 /** What someone changes about their work, city and links. What is left out stays as it was; an empty text removes it. */
 @Data

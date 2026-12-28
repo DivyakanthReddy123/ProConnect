@@ -1,11 +1,10 @@
 package com.linkedin.linkedinclone;
 
+import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import javax.persistence.EntityManagerFactory;
 
 import java.util.concurrent.Callable;
 

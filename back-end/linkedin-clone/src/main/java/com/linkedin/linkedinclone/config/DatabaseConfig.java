@@ -11,9 +11,6 @@ public class DatabaseConfig {
     /** Fetches what a list refers to in groups, such as everyone in a list of notifications, instead of one by one. */
     @Bean
     public HibernatePropertiesCustomizer inGroups() {
-        return (settings) -> {
-            settings.put(AvailableSettings.DEFAULT_BATCH_FETCH_SIZE, 50);
-            settings.put(AvailableSettings.BATCH_FETCH_STYLE, "PADDED");
-        };
+        return (settings) -> settings.put(AvailableSettings.DEFAULT_BATCH_FETCH_SIZE, 50);
     }
 }

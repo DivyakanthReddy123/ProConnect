@@ -5,7 +5,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.springframework.util.SocketUtils;
+import org.springframework.test.util.TestSocketUtils;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 class HttpsConfigTest {
 
-    private static final int SAFE = SocketUtils.findAvailableTcpPort(20000, 40000);
-    private static final int PLAIN = SocketUtils.findAvailableTcpPort(40001, 60000);
+    private static final int SAFE = TestSocketUtils.findAvailableTcpPort();
+    private static final int PLAIN = TestSocketUtils.findAvailableTcpPort();
     private static final String PASSWORD = UUID.randomUUID().toString();
 
     @TempDir

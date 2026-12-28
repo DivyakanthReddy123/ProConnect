@@ -1,8 +1,8 @@
 package com.linkedin.linkedinclone.dto;
 
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
-import javax.validation.constraints.NotEmpty;
 import java.util.List;
 
 /** The people someone picked from a list. */

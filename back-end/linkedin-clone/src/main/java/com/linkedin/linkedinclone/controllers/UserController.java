@@ -8,6 +8,7 @@ import com.linkedin.linkedinclone.dto.ProfileView;
 import com.linkedin.linkedinclone.dto.Ref;
 import com.linkedin.linkedinclone.services.PeopleService;
 import com.linkedin.linkedinclone.services.ProfileService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -19,8 +20,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import javax.validation.Valid;
 
 @RestController
 @RequiredArgsConstructor

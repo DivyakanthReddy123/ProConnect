@@ -5,6 +5,7 @@ import com.linkedin.linkedinclone.dto.DashboardView;
 import com.linkedin.linkedinclone.dto.JobDetails;
 import com.linkedin.linkedinclone.dto.JobView;
 import com.linkedin.linkedinclone.services.JobsService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -15,7 +16,6 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
 import java.util.List;
 
 @RestController

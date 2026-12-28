@@ -6,12 +6,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.expression.WebExpressionAuthorizationManager;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -28,20 +31,20 @@ public class WebSecurity {
     @Bean
     public SecurityFilterChain rules(HttpSecurity http, TokenService tokens, Refusals refusals) throws Exception {
         return http
-                .cors().and()
+                .cors(Customizer.withDefaults())
                 // Another site has nothing to borrow, because nothing is kept in cookies
-                .csrf().disable()
-                .logout().disable()
-                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS).and()
+                .csrf(AbstractHttpConfigurer::disable)
+                .logout(AbstractHttpConfigurer::disable)
+                .sessionManagement((sessions) -> sessions.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .addFilterBefore(new TokenFilter(tokens), UsernamePasswordAuthenticationFilter.class)
-                .exceptionHandling().authenticationEntryPoint(refusals).accessDeniedHandler(refusals).and()
-                .authorizeRequests()
-                .antMatchers(HttpMethod.POST, "/login", "/signup", "/forgot-password", "/reset-password").permitAll()
-                // "/error" is where the server itself goes to say what went wrong
-                .antMatchers("/error", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
-                .antMatchers("/in/{id}/**").access("isAuthenticated() and principal.toString() == #id")
-                .antMatchers("/admin/**").hasAuthority(RoleType.ADMIN.name())
-                .anyRequest().authenticated().and()
+                .exceptionHandling((problems) -> problems.authenticationEntryPoint(refusals).accessDeniedHandler(refusals))
+                .authorizeHttpRequests((requests) -> requests
+                        .requestMatchers(HttpMethod.POST, "/login", "/signup", "/forgot-password", "/reset-password").permitAll()
+                        // "/error" is where the server itself goes to say what went wrong
+                        .requestMatchers("/error", "/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
+                        .requestMatchers("/in/{id}/**").access(new WebExpressionAuthorizationManager("isAuthenticated() and principal.toString() == #id"))
+                        .requestMatchers("/admin/**").hasAuthority(RoleType.ADMIN.name())
+                        .anyRequest().authenticated())
                 .build();
     }
 

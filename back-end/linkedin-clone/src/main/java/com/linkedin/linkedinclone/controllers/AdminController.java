@@ -4,13 +4,13 @@ import com.linkedin.linkedinclone.dto.AccountView;
 import com.linkedin.linkedinclone.dto.Picked;
 import com.linkedin.linkedinclone.dto.RecordView;
 import com.linkedin.linkedinclone.services.AdminService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
 import java.util.List;
 
 /** For administrators only; see the rules in WebSecurity. */

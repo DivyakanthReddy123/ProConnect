@@ -1,9 +1,8 @@
 package com.linkedin.linkedinclone.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Data;
-
-import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.Size;
 
 /** What someone wrote: a post, a comment or a message. Who wrote it and when is for the server to say. */
 @Data

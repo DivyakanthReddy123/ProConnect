@@ -5,6 +5,7 @@ import com.linkedin.linkedinclone.dto.MessageView;
 import com.linkedin.linkedinclone.dto.NewText;
 import com.linkedin.linkedinclone.dto.Seen;
 import com.linkedin.linkedinclone.services.ChatService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -14,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import javax.validation.Valid;
 import java.util.List;
 
 @RestController

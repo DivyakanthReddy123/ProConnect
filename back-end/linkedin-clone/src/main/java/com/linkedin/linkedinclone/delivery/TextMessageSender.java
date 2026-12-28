@@ -33,7 +33,7 @@ public class TextMessageSender {
         this.account = account;
         this.from = from;
         this.twilio = (this.on ? builder.basicAuthentication(account, token) : builder)
-                .setConnectTimeout(Duration.ofSeconds(5)).setReadTimeout(Duration.ofSeconds(10)).build();
+                .connectTimeout(Duration.ofSeconds(5)).readTimeout(Duration.ofSeconds(10)).build();
     }
 
     public void send(String to, String text) {

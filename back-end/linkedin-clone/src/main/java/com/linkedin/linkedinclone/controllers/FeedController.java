@@ -5,6 +5,7 @@ import com.linkedin.linkedinclone.dto.LikesView;
 import com.linkedin.linkedinclone.dto.NewText;
 import com.linkedin.linkedinclone.dto.PostView;
 import com.linkedin.linkedinclone.services.FeedService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +18,6 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.Valid;
 import java.util.List;
 
 @RestController

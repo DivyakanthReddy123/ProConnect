@@ -1,8 +1,7 @@
 package com.linkedin.linkedinclone.dto;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.Data;
-
-import javax.validation.constraints.NotNull;
 
 /** Everything up to and including this message or notification has been on screen. */
 @Data
