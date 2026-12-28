@@ -7,10 +7,13 @@ import { NavbarComponent } from './navbar/navbar.component';
 
 describe('AppComponent', () => {
   const alert = window.alert;
+  /** What went wrong with the code of the jobs page. */
+  let problem: Error;
   const open = (address: string): Page => {
     setUp([
       { path: 'login', component: AnotherPageComponent, data: { title: 'Sign in' } },
-      { path: 'feed', component: AnotherPageComponent, data: { title: 'Home' } }
+      { path: 'feed', component: AnotherPageComponent, data: { title: 'Home' } },
+      { path: 'jobs', loadChildren: () => Promise.reject(problem) }
     ], [AppComponent, NavbarComponent]);
     return new Page(AppComponent).visit(address);
   };
@@ -38,6 +41,19 @@ describe('AppComponent', () => {
     expect(document.activeElement).toBe(page.find('#page'));
     expect(document.title).toBe('ProConnect');
   }));
+
+  // As Chrome, Firefox and Safari put it
+  [
+    'Failed to fetch dynamically imported module: http://localhost/jobs.js',
+    'error loading dynamically imported module: http://localhost/jobs.js',
+    'Importing a module script failed.'
+  ].forEach((words) => it(`says so when a page does not arrive: ${words}`, play(() => {
+    signIn();
+    const page = open('/login');
+    problem = new TypeError(words);
+    expect(() => page.visit('/jobs')).toThrowError(new RegExp(words.slice(0, 20)));
+    expect(toast()).toBe('That page didn’t open. Please reload and try again.');
+  })));
 
   it('hears about signing in or out in another tab', play(() => {
     signIn();

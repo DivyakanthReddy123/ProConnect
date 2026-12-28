@@ -6,6 +6,8 @@ import { AuthenticationService } from './authentication.service';
 import { AccountService } from './services/account.service';
 import { ToastService } from './shared/toast/toast.service';
 
+/** What Chrome and Firefox, or Safari, say about code that did not arrive. */
+const NOT_ARRIVED = /dynamically imported module|module script failed/i;
 const PAGES_WITHOUT_MENU = ['/', '/login', '/signup', '/forgot-password', '/reset-password'];
 
 @Component({
@@ -34,7 +36,7 @@ export class AppComponent implements OnInit {
 
     // An area that has not arrived yet cannot open without a connection
     this.router.events
-      .pipe(filter((event) => event instanceof NavigationError && event.error?.name === 'ChunkLoadError'))
+      .pipe(filter((event) => event instanceof NavigationError && NOT_ARRIVED.test(event.error?.message)))
       .subscribe(() => this.toast.error('That page didn’t open. Please reload and try again.'));
   }
 
