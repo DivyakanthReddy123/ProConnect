@@ -4,9 +4,15 @@ import com.linkedin.linkedinclone.model.Picture;
 import com.linkedin.linkedinclone.repositories.PictureRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.web.servlet.client.RestTestClient;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
 import tools.jackson.databind.JsonNode;
 
 import java.io.ByteArrayOutputStream;
@@ -18,7 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/** Photos travel on their own, once, to the people who may see them. */
+/** Photos travel on their own, once, to the people who may see them. Runs a real server too, because it limits what comes in. */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class PicturesTest extends ApiTest {
 
     private static final int[] PNG = {0x89, 'P', 'N', 'G'};
@@ -26,6 +33,8 @@ class PicturesTest extends ApiTest {
 
     @Autowired
     private PictureRepository pictureRepository;
+    @LocalServerPort
+    private int port;
 
     @Test
     void aProfilePhotoIsShownToEveryoneWhoIsSignedIn() throws Exception {
@@ -92,6 +101,22 @@ class PicturesTest extends ApiTest {
         assertEquals("Photos need to be JPEG or PNG", page.message());
         assertEquals(400, large.status);
         assertEquals("This photo is too large. Please choose one under 200 kB.", large.message());
+    }
+
+    @Test
+    void aPostCanHaveManyPhotos() throws Exception {
+        Member maya = professional("Maya");
+        MultiValueMap<String, Object> post = new LinkedMultiValueMap<>();
+        post.add("object", body("content", "Our whole trip"));
+        for (int i = 0; i < 60; i++) {
+            post.add("imageFile", photo(JPEG, 500).getResource());
+        }
+
+        RestTestClient.bindToServer().baseUrl("http://localhost:" + port).build().post().uri("/in/" + maya.id + "/feed/new-post")
+                .header(HttpHeaders.AUTHORIZATION, maya.token).contentType(MediaType.MULTIPART_FORM_DATA).body(post)
+                .exchange().expectStatus().isOk();
+
+        assertEquals(60, find(maya.get("/in/{me}/feed-posts").body(), "content", "Our whole trip").get("pictures").size());
     }
 
     @Test
