@@ -18,7 +18,7 @@ export class SessionInterceptor implements HttpInterceptor {
     return next.handle(request.clone({ setHeaders: { Authorization: token } })).pipe(catchError((problem) => {
       // A token that has been replaced since then says nothing about this session
       if (problem.status !== 401 || token !== this.authentication.member?.token) {
-        return throwError(problem);
+        return throwError(() => problem);
       }
       this.authentication.ended();
       // The page is about to go away, so there is nothing left to tell it

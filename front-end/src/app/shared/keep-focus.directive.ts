@@ -1,6 +1,6 @@
 import { Directive, ElementRef, NgZone, OnDestroy, OnInit } from '@angular/core';
 import { fromEvent, merge, Subscription } from 'rxjs';
-import { mapTo } from 'rxjs/operators';
+import { map } from 'rxjs/operators';
 
 /** Everything the keyboard can stop at, and what a script can bring it to. */
 const STOPS = 'a[href], button, input, select, textarea, [tabindex]';
@@ -30,8 +30,8 @@ export class KeepFocusDirective implements OnInit, OnDestroy {
     const host = this.host.nativeElement;
     this.zone.runOutsideAngular(() => {
       this.listening = merge(
-        fromEvent(document, 'keydown', CAPTURE).pipe(mapTo(true)),
-        fromEvent(document, 'pointerdown', CAPTURE).pipe(mapTo(false))
+        fromEvent(document, 'keydown', CAPTURE).pipe(map(() => true)),
+        fromEvent(document, 'pointerdown', CAPTURE).pipe(map(() => false))
       ).subscribe((byKeyboard) => this.byKeyboard = byKeyboard);
       this.listening.add(fromEvent(host, 'focusin').subscribe((event) => this.remember(event.target as HTMLElement)));
       this.changes = new MutationObserver(() => this.look());

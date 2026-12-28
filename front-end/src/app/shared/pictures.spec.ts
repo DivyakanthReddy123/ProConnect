@@ -1,3 +1,4 @@
+import { firstValueFrom } from 'rxjs';
 import { fitPhoto, formWith, isPhoto } from './pictures';
 
 describe('pictures', () => {
@@ -16,7 +17,7 @@ describe('pictures', () => {
     expect(fitted.size).toBeLessThan(200 * 1000);
     expect([fitted.name, fitted.type]).toEqual(['holiday.jpg', 'image/jpeg']);
 
-    const form = await formWith([small, large], { content: 'Hello' }).toPromise();
+    const form = await firstValueFrom(formWith([small, large], { content: 'Hello' }));
     expect((form.getAll('imageFile') as File[]).map((file) => file.size)).toEqual([small.size, fitted.size]);
     expect(await new Response(form.get('object') as Blob).json()).toEqual({ content: 'Hello' });
   });
