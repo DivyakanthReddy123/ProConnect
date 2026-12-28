@@ -17,6 +17,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
 import java.util.UUID;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -24,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 class HttpsConfigTest {
 
-    private static final int SAFE = TestSocketUtils.findAvailableTcpPort();
-    private static final int PLAIN = TestSocketUtils.findAvailableTcpPort();
+    private static final int SAFE = freePort();
+    private static final int PLAIN = freePort();
     private static final String PASSWORD = UUID.randomUUID().toString();
 
     @TempDir
@@ -44,6 +45,11 @@ class HttpsConfigTest {
         settings.add("server.ssl.key-store-type", () -> "PKCS12");
         settings.add("server.ssl.key-alias", () -> "proconnect");
         settings.add("server.ssl.key-store-password", () -> PASSWORD);
+    }
+
+    /** Connections to other computers get their ports from 32768 on, so one of those could be taken before the server starts. */
+    private static int freePort() {
+        return IntStream.generate(TestSocketUtils::findAvailableTcpPort).filter((port) -> port < 32768).findFirst().getAsInt();
     }
 
     private static Path key() {
