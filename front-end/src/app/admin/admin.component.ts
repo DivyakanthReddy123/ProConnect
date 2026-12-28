@@ -85,7 +85,7 @@ export class AdminComponent implements OnInit {
 
 /** The code for XML is only loaded when someone asks for it. */
 async function toXml(records: object[]): Promise<string> {
-  const { parse } = await import('js2xmlparser');
+  const { parse } = await import('./xml');
   return parse('users', { user: records });
 }
 

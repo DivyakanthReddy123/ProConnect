@@ -1,3 +1,4 @@
+import { TestRequest } from '@angular/common/http/testing';
 import { nothingElseSent, Page, play, sent, setUp, signIn, toast } from '../../testing/page';
 import { person, role } from '../../testing/samples';
 import { AdminComponent } from './admin.component';
@@ -24,6 +25,7 @@ describe('AdminComponent', () => {
   describe('download', () => {
     let saved: Blob;
     let name: string;
+    let started: Promise<void>;
 
     beforeEach(() => {
       saved = null;
@@ -31,9 +33,10 @@ describe('AdminComponent', () => {
         saved = blob;
         return '#';
       });
-      spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function(this: HTMLAnchorElement) {
+      started = new Promise((done) => spyOn(HTMLAnchorElement.prototype, 'click').and.callFake(function(this: HTMLAnchorElement) {
         name = this.download;
-      });
+        done();
+      }));
     });
 
     it('waits until someone is selected', play(() => {
@@ -52,22 +55,29 @@ describe('AdminComponent', () => {
       expect(page.control('Download JSON').disabled).toBeFalse();
     }));
 
-    describe('of the people who are selected', () => {
+    const files = [
+      { button: 'Download JSON', file: 'users.json', record: '"name": "Priya"' },
+      { button: 'Download XML', file: 'users.xml', record: '<name>Priya</name>' }
+    ];
+    files.forEach(({ button, file, record }) => describe(`with “${button}”`, () => {
+      let request: TestRequest;
+
       beforeEach(play(() => {
         open();
         page.answer('GET', '/admin/users', people());
         page.field('Select Priya Nair').click();
-        page.settle().press('Download JSON');
-        const request = sent('POST', '/admin/users/export');
-        expect(request.request.body).toEqual({ ids: [2] });
-        request.flush([{ id: 2, name: 'Priya' }]);
-        page.settle();
+        page.settle().press(button);
+        request = sent('POST', '/admin/users/export');
       }));
 
-      it('saves their records', async () => {
-        expect(name).toBe('users.json');
-        expect((await new Response(saved).json()).map((each: any) => each.name)).toEqual(['Priya']);
+      it('saves the records of the people who are selected', async () => {
+        expect(request.request.body).toEqual({ ids: [2] });
+        request.flush([{ id: 2, name: 'Priya' }]);
+        // The code for XML really loads here, so the file takes a moment
+        await started;
+        expect(name).toBe(file);
+        expect(await new Response(saved).text()).toContain(record);
       });
-    });
+    }));
   });
 });
