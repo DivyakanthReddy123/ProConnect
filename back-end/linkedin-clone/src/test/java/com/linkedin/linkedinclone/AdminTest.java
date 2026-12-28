@@ -55,4 +55,14 @@ class AdminTest extends ApiTest {
         assertFalse(reply.text.contains("Between us"));
         assertTrue(ada.post("/admin/users/export", body("ids", Collections.emptyList())).message().contains("Select at least one person"));
     }
+
+    /** People read the file this makes, so the name comes first and the rest stays where it was. */
+    @Test
+    void aRecordIsWrittenInItsOwnOrder() throws Exception {
+        Member maya = professional("Maya");
+        maya.share("Good morning");
+        String record = admin("Ada").post("/admin/users/export", body("ids", Collections.singletonList(maya.id))).text;
+        assertTrue(record.startsWith("[{\"id\":" + maya.id + ",\"name\":\"Maya\",\"surname\":"), record);
+        assertTrue(record.matches(".*\\{\"timestamp\":\"[-0-9]+T[.:0-9]+\\+00:00\",\"content\":\"Good morning\"}.*"), record);
+    }
 }
